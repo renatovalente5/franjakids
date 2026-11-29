@@ -4,9 +4,10 @@
     "crianca-e-familia/t-shirts-de-crianca"
   ],
   "preco": 12,
-  "resumo": "Com uma menina ou um menino rodeados de profissões. Juntamos o nome, se quiseres.",
+  "resumo": "Uma t-shirt que inspira os mais pequenos a sonhar sem limites, com ilustrações de diferentes prodissões. Disponível na versão menina ou menino.",
   "fotos": [
-    "t-shirt-eu-posso-ser-tudo-1"
+    "t-shirt-eu-posso-ser-tudo-1",
+    "t-shirt-eu-posso-ser-tudo-4f7d2e4f"
   ],
   "tamanhos": "crianca",
   "opcoes": [
@@ -24,11 +25,6 @@
       ]
     }
   ],
-  "personalizacao": {
-    "rotulo": "Nome",
-    "pista": "Opcional",
-    "max": 20
-  },
   "destaque": true,
   "publicado": true,
   "ordem": 210
