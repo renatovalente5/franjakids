@@ -51,7 +51,7 @@
   "personalizacao": {
     "rotulo": "Países e frase pretendida",
     "pista": "Ex.: Portugal e França — Entre o fado e a chanson eu nasci. Deixe em branco para manter o modelo esc",
-    "max": 150
+    "max": 100
   },
   "detalhes": [
     "100% Algodão"
