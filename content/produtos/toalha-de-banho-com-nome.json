@@ -1,13 +1,13 @@
 {
-  "nome": "Toalha de banho com capuz e nome",
+  "nome": "Conjunto de toalha de banho com capuz e fralda personalizada",
   "categorias": [
-    "personalizados/toalhas-de-banho",
-    "bebe/toalhas-de-banho-e-fraldinhas"
+    "bebe/toalhas-de-banho-e-fraldinhas",
+    "personalizados/toalhas-de-banho"
   ],
-  "preco": null,
-  "resumo": "Toalha de 80 × 80 cm com capuz e a fralda a condizer, com o nome bordado.",
+  "preco": 6.9,
+  "resumo": "Toalha de banho de 80 × 80 cm com capuz e fralda de 60 × 60 cm a condizer, com personalização ao seu gosto.",
   "fotos": [
-    "toalha-de-banho-com-nome-1"
+    "toalha-de-banho-com-nome-dbe0a03c"
   ],
   "cores": [
     {
@@ -26,14 +26,37 @@
       "nome": "Verde"
     }
   ],
+  "opcoes": [
+    {
+      "nome": "Selecione o artigo",
+      "valores": [
+        {
+          "nome": "Fraldinha sem personalização",
+          "suplemento": 0
+        },
+        {
+          "nome": "Fraldinha personalizada",
+          "suplemento": 3
+        },
+        {
+          "nome": "Toalha sem personalização",
+          "suplemento": 4
+        },
+        {
+          "nome": "Toalha personalizada",
+          "suplemento": 8
+        }
+      ]
+    }
+  ],
   "personalizacao": {
-    "rotulo": "Nome a bordar",
+    "rotulo": "Nome personalizado",
     "pista": "Até 15 letras",
-    "max": 15,
-    "obrigatoria": true
+    "max": 15
   },
   "detalhes": [
-    "Toalha 80 × 80 cm e fralda 60 × 60 cm"
+    "Toalha 80 × 80 cm e fralda 60 × 60 cm",
+    "100% Algodão"
   ],
   "destaque": false,
   "publicado": true,

@@ -235,10 +235,6 @@
     "alt": "T-shirt com «Sonha grande, brilha ainda mais» e um arco-íris",
     "foco": "50% 45%"
   },
-  "toalha-de-banho-com-nome-1": {
-    "alt": "Toalha de banho com capuz cor-de-rosa e fralda a condizer, com o nome «Maria Clara»",
-    "foco": "50% 45%"
-  },
   "vais-ser-avo": {
     "alt": "Caixa de cartão com «Vais ser avó» escrito na tampa e, lá dentro, um body personalizado",
     "foco": "50% 55%"
@@ -357,6 +353,10 @@
   },
   "body-tios-preparem-o-colinho-342c35db": {
     "alt": "Body «Tios, preparem o colinho»",
+    "foco": "50% 50%"
+  },
+  "toalha-de-banho-com-nome-dbe0a03c": {
+    "alt": "Toalha de banho com capuz e nome",
     "foco": "50% 50%"
   }
 }
