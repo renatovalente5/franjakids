@@ -1,36 +1,73 @@
 {
-  "nome": "Camisolas «Papa» e «Mini»",
+  "nome": "Camisolas com carapuço «Mamã, Papá e Mini»",
   "categorias": [
     "crianca-e-familia/sweatshirts-de-crianca",
     "crianca-e-familia/sweatshirts-de-adulto",
     "presentes/papas",
     "colecoes/dia-do-pai"
   ],
-  "preco": null,
-  "resumo": "Para o pai e o filho (ou a filha) andarem a condizer.",
+  "preco": 16,
+  "resumo": "Camisolas com carapuço, cardadas e confortáveis, perfeitas para combinar em família. Disponíveis nas versões «Mamã», «Papá» e «Mini», em várias cores e tamanhos. Personalização incluída. Vendidas individualmente.",
   "fotos": [
-    "camisola-papa-mini-1"
+    "camisola-papa-mini-1",
+    "camisola-papa-mini-7650fc14"
   ],
   "tamanhos": "camisola",
+  "suplementosTamanho": {
+    "S": 2,
+    "M": 2,
+    "L": 2,
+    "XL": 2
+  },
   "cores": [
     {
-      "nome": "Azul-escuro"
+      "nome": "Azul marinho"
+    },
+    {
+      "nome": "Azul Bebé"
+    },
+    {
+      "nome": "Azul Royal"
     },
     {
       "nome": "Preto"
     },
     {
-      "nome": "Cinzento"
+      "nome": "Branco"
     },
     {
-      "nome": "Branco"
+      "nome": "Vermelho"
+    },
+    {
+      "nome": "Rosa Bebé"
+    },
+    {
+      "nome": "Fúcsia"
     }
   ],
-  "personalizacao": {
-    "rotulo": "Tamanho da outra camisola",
-    "pista": "Cada camisola é um artigo; diz-nos o tamanho da outra",
-    "max": 30
-  },
+  "opcoes": [
+    {
+      "nome": "Modelo",
+      "valores": [
+        {
+          "nome": "Mamã",
+          "suplemento": 0
+        },
+        {
+          "nome": "Papá",
+          "suplemento": 0
+        },
+        {
+          "nome": "Mini",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
+  "detalhes": [
+    "100% Poliéster",
+    "Interior cardado"
+  ],
   "destaque": false,
   "publicado": true,
   "ordem": 270

@@ -52,8 +52,8 @@
     }
   ],
   "personalizacao": {
-    "rotulo": "Nome ou frase",
-    "pista": "Exactamente como queres que fique",
+    "rotulo": "Nome a personalizar",
+    "pista": "Escreva o nome exatamente como pretende que apareça na camisola, incluindo acentos.",
     "max": 30,
     "obrigatoria": true
   },
