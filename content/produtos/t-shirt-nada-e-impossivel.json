@@ -1,19 +1,17 @@
 {
-  "nome": "T-shirt «Nada é impossível»",
+  "nome": "T-shirt infantil «Nada é impossível»",
   "categorias": [
     "crianca-e-familia/t-shirts-de-crianca"
   ],
   "preco": 12,
-  "resumo": "Uma estrela e uma frase para levar para a escola.",
+  "resumo": "Uma t-shirt com estrelas, corações e uma mensagem especial para incentivar os mais pequenos a acreditar em si próprios e nos seus sonhos.",
   "fotos": [
     "t-shirt-nada-e-impossivel-1"
   ],
   "tamanhos": "crianca",
-  "personalizacao": {
-    "rotulo": "Nome",
-    "pista": "Opcional",
-    "max": 20
-  },
+  "detalhes": [
+    "100% Algodão"
+  ],
   "destaque": false,
   "publicado": true,
   "ordem": 230
