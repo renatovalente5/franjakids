@@ -119,10 +119,6 @@
     "alt": "Duas camisolas cor-de-rosa com carapuço com os nomes «Juliana» e «Carolina»",
     "foco": "50% 45%"
   },
-  "camisola-com-nome-2": {
-    "alt": "Camisola branca com «Promovida a irmã mais velha»",
-    "foco": "50% 45%"
-  },
   "camisola-com-nome-3": {
     "alt": "Camisolas azul e cor-de-rosa com os nomes «Gustavo» e «Carolina»",
     "foco": "50% 45%"
@@ -361,6 +357,38 @@
   },
   "t-shirt-eu-posso-ser-tudo-4f7d2e4f": {
     "alt": "T-shirt «Eu posso ser tudo o que eu quiser»",
+    "foco": "50% 50%"
+  },
+  "camisola-com-nome-6db95f09": {
+    "alt": "Camisola com carapuço e nome",
+    "foco": "50% 50%"
+  },
+  "camisola-com-nome-477cf41d": {
+    "alt": "Camisola com carapuço e nome",
+    "foco": "50% 50%"
+  },
+  "camisola-com-nome-f3d6f682": {
+    "alt": "Camisola com carapuço e nome",
+    "foco": "50% 50%"
+  },
+  "camisola-com-nome-444d62f9": {
+    "alt": "Camisola com carapuço e nome",
+    "foco": "50% 50%"
+  },
+  "camisola-com-nome-e0c7e101": {
+    "alt": "Camisola com carapuço e nome",
+    "foco": "50% 50%"
+  },
+  "camisola-com-nome-77c42506": {
+    "alt": "Camisola com carapuço e nome",
+    "foco": "50% 50%"
+  },
+  "camisola-com-nome-1be2a8cd": {
+    "alt": "Camisola com carapuço e nome",
+    "foco": "50% 50%"
+  },
+  "camisola-com-nome-2553e0cd": {
+    "alt": "Camisola com carapuço e nome",
     "foco": "50% 50%"
   }
 }

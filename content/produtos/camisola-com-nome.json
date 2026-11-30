@@ -1,16 +1,23 @@
 {
-  "nome": "Camisola com carapuço e nome",
+  "nome": "Camisola com carapuço personalizada com nome",
   "categorias": [
     "crianca-e-familia/sweatshirts-de-crianca",
     "crianca-e-familia/sweatshirts-de-adulto",
     "presentes/irmaos"
   ],
-  "preco": null,
-  "resumo": "Cardada por dentro, quentinha e com carapuço. Para crianças e adultos, em várias cores.",
+  "preco": 16,
+  "resumo": "Quentinha, confortável e cardada por dentro, personalizada com o nome à sua escolha. Disponível em várias cores e tamanhos para crianças e adultos, perfeita para combinar em família.",
   "fotos": [
     "camisola-com-nome-1",
-    "camisola-com-nome-2",
-    "camisola-com-nome-3"
+    "camisola-com-nome-3",
+    "camisola-com-nome-6db95f09",
+    "camisola-com-nome-477cf41d",
+    "camisola-com-nome-f3d6f682",
+    "camisola-com-nome-444d62f9",
+    "camisola-com-nome-e0c7e101",
+    "camisola-com-nome-77c42506",
+    "camisola-com-nome-1be2a8cd",
+    "camisola-com-nome-2553e0cd"
   ],
   "tamanhos": "camisola",
   "cores": [
@@ -21,10 +28,10 @@
       "nome": "Fúcsia"
     },
     {
-      "nome": "Azul"
+      "nome": "Azul bebé"
     },
     {
-      "nome": "Azul-escuro"
+      "nome": "Azul marinho"
     },
     {
       "nome": "Branco"
