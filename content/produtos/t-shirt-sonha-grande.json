@@ -1,19 +1,17 @@
 {
-  "nome": "T-shirt «Sonha grande, brilha ainda mais»",
+  "nome": "T-shirt infantil «Sonha grande, brilha ainda mais»",
   "categorias": [
     "crianca-e-familia/t-shirts-de-crianca"
   ],
   "preco": 12,
-  "resumo": "Um arco-íris para os sonhos grandes.",
+  "resumo": "Uma t-shirt cheia de cor e magia, com um arco-íris que inspira os mais pequenos a sonhar e a brilhar.",
   "fotos": [
     "t-shirt-sonha-grande-1"
   ],
   "tamanhos": "crianca",
-  "personalizacao": {
-    "rotulo": "Nome",
-    "pista": "Opcional",
-    "max": 20
-  },
+  "detalhes": [
+    "100% Algodão"
+  ],
   "destaque": false,
   "publicado": true,
   "ordem": 220
