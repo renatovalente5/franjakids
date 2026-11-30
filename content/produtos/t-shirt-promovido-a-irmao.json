@@ -1,12 +1,12 @@
 {
-  "nome": "T-shirt «Fui promovido a irmão mais velho»",
+  "nome": "T-shirt infantil «Fui promovido a irmão mais velho»",
   "categorias": [
     "crianca-e-familia/t-shirts-de-crianca",
     "presentes/irmaos",
     "presentes/anunciar-gravidez"
   ],
   "preco": 12,
-  "resumo": "Para o mano mais velho dar a notícia. Também em «irmã».",
+  "resumo": "Uma forma amorosa e divertida de anunciar a chegada de um bebé à família e celebrar a promoção mais especial de todas: ser irmão mais velho! Disponível também na versão de irmã mais velha em tons de Rosa.",
   "fotos": [
     "t-shirt-promovido-a-irmao-1"
   ],
@@ -26,11 +26,9 @@
       ]
     }
   ],
-  "personalizacao": {
-    "rotulo": "Data ou nome",
-    "pista": "Opcional",
-    "max": 30
-  },
+  "detalhes": [
+    "100% Algodão"
+  ],
   "destaque": false,
   "publicado": true,
   "ordem": 240
