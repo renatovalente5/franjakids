@@ -174,9 +174,27 @@ function emailCliente(env, enc, { assunto, titulo, frase, nota = '', comEntrega 
 
 /* ---------------------------------------------------------------- o email à loja */
 
+/* O «RESPONDER PARA» DO EMAIL À LOJA (30 nov 2026). Responder ao email da loja respondia ao cliente (o reply_to
+   com o email dele). Com a caixa da loja no domínio do remetente (geral@ e encomendas@franjakids.com), a Hostinger
+   põe esse email no Spam: diz vir de dentro e manda responder para fora, o desenho das burlas que fingem vir de
+   dentro. Provado com o mesmo email: com o reply_to do cliente, Spam; sem ele, ou de outro domínio, a caixa de
+   entrada. Aí o email à loja vai sem ele, e o rodapé diz onde está o email do cliente. Com a caixa noutro domínio
+   (um Gmail, por exemplo), fica como estava. Um subdomínio conta como o mesmo domínio. */
+function dominioDoEndereco(endereco) {
+  const v = String(endereco || '').trim().toLowerCase();
+  const i = v.lastIndexOf('@');
+  return i > 0 ? v.slice(i + 1) : '';
+}
+function respondeAoCliente(env) {
+  const loja = dominioDoEndereco(env.STORE_EMAIL);
+  const remetente = dominioDoEndereco(remetenteDe(env).email);
+  if (!loja || !remetente) return true;
+  return !(loja === remetente || loja.endsWith(`.${remetente}`) || remetente.endsWith(`.${loja}`));
+}
+
 /* Tudo o que a loja precisa para fazer, enviar e faturar: as linhas com o texto da personalização,
    a entrega com a morada, a oferta, as notas e o cliente com o telefone e o NIF. Responder a este
-   email responde ao cliente (reply_to). */
+   email responde ao cliente (reply_to), menos com a caixa da loja no domínio do remetente (acima). */
 function emailLoja(env, enc, { assunto, titulo, cabecalho, rodape = [] }) {
   const c = enc.cliente || {};
   const of = oferta(enc);
@@ -216,7 +234,8 @@ function emailLoja(env, enc, { assunto, titulo, cabecalho, rodape = [] }) {
   ].join('');
   const html = documento({
     assunto, preheader: cabecalho, titulo, subtitulo: `Encomenda ${enc.encomenda} · ${dataPT(enc.criada_em)}`, corpo,
-    logo: logoDe(env), marca: marcaDe(env), rodape: 'Email automático da loja online. Responder a este email é responder ao cliente.',
+    logo: logoDe(env), marca: marcaDe(env),
+    rodape: `Email automático da loja online. ${respondeAoCliente(env) ? 'Responder a este email é responder ao cliente.' : 'Para escrever ao cliente, carregue no email dele, em «Cliente».'}`,
   });
   return { assunto, texto, html };
 }
@@ -416,7 +435,7 @@ export async function avisar(env, aviso, enc, extras = {}) {
   const email = (enc.cliente || {}).email;
   const [cliente, loja] = await Promise.all([
     !m.cliente ? 'não se aplica' : !email ? 'sem email' : extras.semCliente ? String(extras.semCliente) : enviar(env, { para: email, ...m.cliente, responderA: env.STORE_EMAIL || undefined }),
-    !m.loja ? 'não se aplica' : !env.STORE_EMAIL ? 'sem destinatário' : enviar(env, { para: env.STORE_EMAIL, ...m.loja, responderA: email || undefined }),
+    !m.loja ? 'não se aplica' : !env.STORE_EMAIL ? 'sem destinatário' : enviar(env, { para: env.STORE_EMAIL, ...m.loja, responderA: respondeAoCliente(env) ? email || undefined : undefined }),
   ]);
   return { em: new Date().toISOString(), cliente, loja };
 }

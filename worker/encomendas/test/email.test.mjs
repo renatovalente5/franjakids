@@ -299,3 +299,32 @@ test('com o binding EMAIL da Cloudflare: sai por ele, com o remetente e o reply-
   const recusa = await avisar(envFalso({ EMAIL: { send: async () => { const e = new Error('não'); e.code = 'E_SENDER_NOT_VERIFIED'; throw e; } }, MAIL_FROM: 'x@franjakids.com' }), 'pronta', { ...enc, entrega: 'mao' });
   assert.equal(recusa.cliente, 'falhou');
 });
+
+/* O SPAM DA CAIXA DA LOJA (30 nov 2026): a Hostinger põe no Spam um email que diz vir do domínio da própria caixa
+   (encomendas@franjakids.com → geral@franjakids.com) e manda responder para fora (o cliente) — é o desenho das
+   burlas que fingem vir de dentro. Provado com o mesmo email: com o «Responder para» do cliente, Spam; sem ele, ou
+   de outro domínio, a caixa de entrada. Com a caixa da loja no domínio do remetente, o email à loja vai sem o
+   cliente no «Responder para», e o rodapé diz onde está o email dele; com a caixa noutro domínio, fica como estava. */
+test('a caixa da loja no domínio do remetente: o email à loja vai sem o cliente no «Responder para» (a Hostinger punha-o no Spam)', async () => {
+  const enviados = [];
+  const EMAIL = { send: async (m) => { enviados.push(m); return { messageId: 'm1' }; } };
+  const r = await avisar(envFalso({ EMAIL, MAIL_FROM: 'Franja Kids <encomendas@franjakids.com>', STORE_EMAIL: 'geral@franjakids.com' }), 'registada', enc);
+  assert.equal(r.cliente, 'enviado');
+  assert.equal(r.loja, 'enviado');
+  const aLoja = enviados.find((m) => m.to === 'geral@franjakids.com');
+  assert.equal(aLoja.replyTo, undefined, 'sem o cliente no «Responder para»');
+  assert.match(aLoja.html, /Para escrever ao cliente, carregue no email dele, em «Cliente»\./);
+  assert.doesNotMatch(aLoja.html, /Responder a este email é responder ao cliente/);
+  assert.match(aLoja.html, /href="mailto:maria@exemplo\.pt"/, 'o email do cliente continua no email, a um toque');
+  assert.equal(enviados.find((m) => m.to === 'maria@exemplo.pt').replyTo, 'geral@franjakids.com', 'o cliente continua a responder à loja');
+  // um subdomínio do remetente conta como o mesmo domínio, e as maiúsculas não contam
+  enviados.length = 0;
+  await avisar(envFalso({ EMAIL, MAIL_FROM: 'encomendas@franjakids.com', STORE_EMAIL: 'Loja@Mail.FranjaKids.com' }), 'registada', enc);
+  assert.equal(enviados.find((m) => m.to === 'Loja@Mail.FranjaKids.com').replyTo, undefined);
+  // com a caixa noutro domínio (um Gmail, por exemplo), responder ao email da loja continua a ser responder ao cliente
+  enviados.length = 0;
+  await avisar(envFalso({ EMAIL, MAIL_FROM: 'Franja Kids <encomendas@franjakids.com>', STORE_EMAIL: 'loja@exemplo.pt' }), 'registada', enc);
+  const fora = enviados.find((m) => m.to === 'loja@exemplo.pt');
+  assert.equal(fora.replyTo, 'maria@exemplo.pt');
+  assert.match(fora.html, /Responder a este email é responder ao cliente\./);
+});
