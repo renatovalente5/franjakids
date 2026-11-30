@@ -1,5 +1,5 @@
 {
-  "nome": "Caixa surpresa personalizada",
+  "nome": "Caixa Surpresa Personalizada",
   "categorias": [
     "presentes/caixas-presente",
     "presentes/anunciar-gravidez",
@@ -7,15 +7,34 @@
     "presentes/padrinhos"
   ],
   "preco": 3.5,
-  "resumo": "Uma caixa de cartão com a tua frase na tampa, para entregar a notícia.",
+  "resumo": "Uma caixa personalizada com uma mensagem especial para anunciar uma gravidez ou surpreender alguém que amas.",
   "fotos": [
     "caixa-surpresa-1",
     "caixa-surpresa-2"
   ],
+  "opcoes": [
+    {
+      "nome": "Onde queres a personalização?",
+      "valores": [
+        {
+          "nome": "Exterior da tampa",
+          "suplemento": 0
+        },
+        {
+          "nome": "Interior da tampa",
+          "suplemento": 0
+        },
+        {
+          "nome": "Exterior e interior ds tampa",
+          "suplemento": 0.5
+        }
+      ]
+    }
+  ],
   "personalizacao": {
-    "rotulo": "Frase da tampa",
-    "pista": "Por exemplo: Vais ser avó",
-    "max": 120,
+    "rotulo": "Mensagem a personalizar",
+    "pista": "Indique a frase e se pretende no interior ou exterior da tampa. Caso pretenda ambas, identifique.",
+    "max": 200,
     "obrigatoria": true
   },
   "destaque": false,
