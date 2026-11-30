@@ -845,7 +845,9 @@
     const pedido = id && q.get('c') ? `e=${encodeURIComponent(id)}&c=${encodeURIComponent(q.get('c'))}${s ? `&s=${encodeURIComponent(s)}` : ''}` : s ? `s=${encodeURIComponent(s)}` : '';
     // a encomenda está feita: o carrinho e o que o finalizar guardou para o «voltar» já não servem
     const feita = () => { gravar([]); try { for (const k of ['franja:pagamento', 'franja:finalizar', 'franja:cupao']) sessionStorage.removeItem(k); } catch { /* sem armazenamento */ } };
-    const simples = (n) => `<p>Recebemos a tua encomenda${n ? ` <strong>${esc(n)}</strong>` : ''}. Mandámos-te um email com o resumo; se não o vires, espreita o spam.</p>`;
+    // 30 nov 2026: o Hotmail do Samuel pôs o «Pagamento recebido» no Lixo (o domínio é novo). A pedido dele, a página diz onde procurar.
+    const ESPREITA = '<p class="obrigado__email">Se não vires os nossos emails na caixa de entrada, espreita no Spam ou no Lixo.</p>';
+    const simples = (n) => `<p>Recebemos a tua encomenda${n ? ` <strong>${esc(n)}</strong>` : ''}. Mandámos-te um email com o resumo.</p>${ESPREITA}`;
     // aberta à mão (sem encomenda no endereço), não diz que recebeu nada
     if (!pedido) corpo.innerHTML = '<p>Aqui aparece a tua encomenda logo depois de a fazeres. Se já encomendaste, tens o resumo no teu email.</p>';
     else if (!API) corpo.innerHTML = simples(id);
@@ -876,7 +878,7 @@
         const levantamento = e.entrega === 'mao' ? '<p>Quando a encomenda estiver pronta, contactamos-te pelo WhatsApp para combinar o levantamento.</p>' : '';
         const validade = mb && mb.validade ? new Date(mb.validade * 1000).toLocaleDateString('pt-PT', { timeZone: 'Europe/Lisbon' }) : '';
         const caixaMB = mb ? `<dl class="obrigado__multibanco" data-multibanco><dt>Entidade</dt><dd>${esc(mb.entidade)}</dd><dt>Referência</dt><dd>${esc(mb.referencia)}</dd><dt>Valor</dt><dd>${euro(e.total_cents / 100)}</dd>${validade ? `<dt>Válida até</dt><dd>${esc(validade)}</dd>` : ''}</dl>` : '';
-        corpo.innerHTML = `<p>${e.cliente?.nome ? `${esc(e.cliente.nome)}, recebemos` : 'Recebemos'} a tua encomenda <strong>${esc(e.encomenda)}</strong>.</p><p>${proximo}</p>${levantamento}${caixaMB}
+        corpo.innerHTML = `<p>${e.cliente?.nome ? `${esc(e.cliente.nome)}, recebemos` : 'Recebemos'} a tua encomenda <strong>${esc(e.encomenda)}</strong>.</p><p>${proximo}</p>${levantamento}${caixaMB}${ESPREITA}
           <ul class="obrigado__linhas">${linhas}</ul>
           <dl class="obrigado__totais"><dt>Artigos</dt><dd>${euro(e.artigos_cents / 100)}</dd>${e.cupao && e.desconto_cents > 0 ? `<dt>Cupão ${esc(e.cupao)}</dt><dd>−${euro(e.desconto_cents / 100)}</dd>` : ''}<dt>Portes</dt><dd>${e.portes_por_confirmar ? 'A confirmar' : e.portes_cents ? euro(e.portes_cents / 100) : e.cupao_portes ? 'Grátis (cupão)' : 'Grátis'}</dd><dt>Total</dt><dd>${euro(e.total_cents / 100)}${e.portes_por_confirmar ? ' + portes' : ''}</dd></dl>`;
       }).catch((estado) => {
