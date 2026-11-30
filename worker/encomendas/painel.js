@@ -7,6 +7,8 @@
  *   GET  /painel/encomendas/<id>
  *   POST /painel/encomendas/<id>/estado   { estado, nota?, por, avisar? }
  *   POST /painel/encomendas/<id>/nota     { texto, por }
+ *   POST /painel/encomendas/<id>/reembolso { por }   pede à Stripe o reembolso do que falta devolver (o estado
+ *                                          muda no webhook: charge.refunded → «reembolsada»)
  *   GET    /painel/cupoes                 os cupões, com os usos e a frase (cupoes.js)
  *   PUT    /painel/cupoes/<CÓDIGO>        cria ou muda um cupão (a regra: cupoes.js, validarRegra) → a regra gravada
  *   DELETE /painel/cupoes/<CÓDIGO>        apaga um cupão (as encomendas que o usaram ficam como estão)
@@ -16,7 +18,7 @@
  */
 
 import { json, lerCorpoJson } from './http.js';
-import { lerEncomenda, alterarEncomenda, mudarEstado, razaoParaNao, resumoDeMetadados, RE_ID, iguais, agoraISO } from './encomenda.js';
+import { lerEncomenda, alterarEncomenda, mudarEstado, anotarHistorico, razaoParaNao, resumoDeMetadados, RE_ID, iguais, agoraISO } from './encomenda.js';
 import { lerCatalogo, modoDe } from './catalogo.js';
 import { avisar } from './email.js';
 import { limpar } from './contas.js';
@@ -43,7 +45,7 @@ export async function rotaPainel(request, env, url, caminho) {
   if (resto === '/avisos') return request.method === 'GET' ? listarAvisos(env) : json({ erro: 'Método não permitido.' }, 405);
   const ra = /^\/avisos\/([a-z0-9-]+)\/enviar$/.exec(resto);
   if (ra) return request.method === 'POST' ? enviarAvisos(env, ra[1]) : json({ erro: 'Método não permitido.' }, 405);
-  const r = /^\/encomendas\/([^/]+)(?:\/(estado|nota))?$/.exec(resto);
+  const r = /^\/encomendas\/([^/]+)(?:\/(estado|nota|reembolso))?$/.exec(resto);
   if (!r) return json({ erro: 'Rota desconhecida.' }, 404);
   const id = r[1];
   if (!RE_ID.test(id)) return json({ erro: 'Encomenda não encontrada.' }, 404);
@@ -53,7 +55,7 @@ export async function rotaPainel(request, env, url, caminho) {
     return enc ? json(enc) : json({ erro: 'Encomenda não encontrada.' }, 404);
   }
   if (request.method !== 'POST') return json({ erro: 'Método não permitido.' }, 405);
-  return r[2] === 'estado' ? mudar(request, env, id) : anotar(request, env, id);
+  return r[2] === 'estado' ? mudar(request, env, id) : r[2] === 'nota' ? anotar(request, env, id) : reembolsar(request, env, id);
 }
 
 /* ---------------------------------------------------------------- saúde
@@ -200,6 +202,48 @@ async function mudar(request, env, id) {
     if (r2.enc) enc = r2.enc;
   }
   return json(enc);
+}
+
+/* ---------------------------------------------------------------- o reembolso
+   O botão «Reembolsar» do painel (30 nov 2026; antes, só no Dashboard da Stripe). Devolve o que falta devolver de uma
+   encomenda PAGA pela Stripe (o valor todo, ou o resto de um reembolso parcial). A Idempotency-Key leva o número e o
+   que já se devolveu: dois cliques, ou o painel a repetir o pedido, nunca devolvem duas vezes. O estado NÃO muda aqui:
+   muda no webhook (charge.refunded → «reembolsada», com o email «Reembolso feito» ao cliente), como quando se
+   reembolsa no Dashboard; aqui fica no histórico quem pediu, e o reembolso da Stripe em stripe.reembolso. Uma recusa
+   da Stripe (a chave sem a permissão dos reembolsos, um pagamento que já não se devolve) é 409, com a frase. */
+export const PAGOU = (enc) => Boolean(enc && enc.stripe && enc.stripe.pago_em) || (enc && Array.isArray(enc.historico) ? enc.historico : []).some((h) => h && h.estado === 'paga');
+async function reembolsar(request, env, id) {
+  const { corpo, resposta } = await lerCorpoJson(request);
+  if (resposta) return resposta;
+  const por = limpar(corpo.por, 160) || 'painel';
+  const enc = await lerEncomenda(env, id);
+  if (!enc) return json({ erro: 'Encomenda não encontrada.' }, 404);
+  const pi = enc.stripe && typeof enc.stripe.payment_intent === 'string' ? enc.stripe.payment_intent : '';
+  const devolvido = Number.isInteger(enc.stripe && enc.stripe.reembolsado_cents) ? enc.stripe.reembolsado_cents : 0;
+  if (!pi || !PAGOU(enc)) return json({ erro: 'Esta encomenda não foi paga pela Stripe: não há nada a reembolsar.' }, 409);
+  if (enc.estado === 'reembolsada' || devolvido >= enc.total_cents) return json({ erro: 'Esta encomenda já foi reembolsada.' }, 409);
+  if (!env.STRIPE_SECRET_KEY) return json({ erro: 'A Stripe não está ligada neste Worker.' }, 409);
+  let reembolso;
+  try {
+    reembolso = await stripeFetch(env, '/refunds', {
+      body: { payment_intent: pi, reason: 'requested_by_customer', metadata: { encomenda: id } },
+      idempotencyKey: `reembolso-${id}-${devolvido}`,
+    });
+  } catch (e) {
+    console.error('o reembolso não se fez', id, e.status, e.codigo, e.message);
+    const semPermissao = e.status === 401 || e.status === 403 || /permission/i.test(String(e.message));
+    return json({ erro: semPermissao
+      ? 'A Stripe não deixou: a chave do Worker das encomendas não tem a permissão dos reembolsos. Fale com o Renato.'
+      : `A Stripe recusou o reembolso: ${String(e.message).slice(0, 200)}` }, 409);
+  }
+  const em = agoraISO();
+  const valor = Number.isInteger(reembolso && reembolso.amount) ? reembolso.amount : enc.total_cents - devolvido;
+  const r = await alterarEncomenda(env, id, (x) => {
+    x.stripe = { ...(x.stripe || {}), reembolso: { id: reembolso && reembolso.id, estado: reembolso && reembolso.status, valor_cents: valor, pedido_em: em, por } };
+    anotarHistorico(x, { por, nota: `Reembolso de ${(valor / 100).toFixed(2).replace('.', ',')} € pedido à Stripe.`, em });
+    return {};
+  }, { em });
+  return json(r.enc || enc);
 }
 
 /* ---------------------------------------------------------------- uma nota */

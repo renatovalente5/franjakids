@@ -206,6 +206,12 @@ enviado) e `stripe.reembolsado_cents`.
   → a encomenda inteira depois de mudar. Só as transições do painel (tabela acima); outra, 409.
   Manda o email ao cliente que a transição pede (§6) — `"avisar": false` não manda.
 - `POST /painel/encomendas/<id>/nota` `{ "texto": "…", "por": "…" }` → acrescenta a `notas_painel`.
+- `POST /painel/encomendas/<id>/reembolso` `{ "por": "…" }` (30 nov 2026, o botão «Reembolsar» do painel) → pede à
+  Stripe (`POST /v1/refunds`, com a `Idempotency-Key` `reembolso-<id>-<já devolvido>`) o reembolso do que falta
+  devolver de uma encomenda paga pela Stripe, e grava `stripe.reembolso` `{ id, estado, valor_cents, pedido_em, por }`
+  e uma linha no histórico. O estado NÃO muda aqui: muda no webhook (`charge.refunded` → `reembolsada`, com o email ao
+  cliente). 409 `{ erro }` se não foi paga pela Stripe, se já foi reembolsada, ou se a Stripe recusar (a chave
+  restrita precisa de «Refunds: Write»).
 - `GET /painel/saude` → `{ ok, modo, stripe, webhook, email, dona, catalogo }` (booleanos; `catalogo` é
   `"ok"` ou o erro de ler o catálogo publicado).
 
