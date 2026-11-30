@@ -307,7 +307,7 @@ export function produto({ loja, catalogo, produtos, seccoes, api }, p) {
   if (p._cores.length) {
     // marcada à partida: a primeira cor que não está esgotada
     const primeira = Math.max(0, p._cores.findIndex((c) => !c.esgotado));
-    grupos.push(grupo('Cor', p._cores.map((c, i) => ({ nome: c.nome, marcada: i === primeira, esgotado: c.esgotado === true, amostra: catalogo.cores?.[c.nome], foto: c.foto ? fotos.indexOf(c.foto) : null })), { campo: 'cor', amostras: true }));
+    grupos.push(grupo('Cor', p._cores.map((c, i) => ({ nome: c.nome, marcada: i === primeira, esgotado: c.esgotado === true, amostra: R.amostraDaCor(catalogo.cores, c.nome), foto: c.foto ? fotos.indexOf(c.foto) : null })), { campo: 'cor', amostras: true }));
   }
   for (const o of p._opcoes) {
     // marcada por omissão: a primeira sem acréscimo (e sem estar esgotada) — o preço anunciado é o que se paga

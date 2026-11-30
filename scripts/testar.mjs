@@ -321,6 +321,25 @@ teste('pré-visualização: a ficha com escolhas, a sem preço pede por mensagem
   assert.match(pagina('termos/index.html'), /\[por confirmar: NIF\]/);
 });
 
+teste('amostraDaCor: a bolinha da cor sem ligar a maiúsculas («Rosa bebé» na paleta como «Rosa Bebé», 30 nov 2026)', () => {
+  const paleta = { 'Rosa Bebé': '#F4C2C2', 'Branco e Rosa': '#FFF0F3', Rosa: '#E8A0B0', rosa: '#000000' };
+  assert.equal(R.amostraDaCor(paleta, 'Rosa bebé'), '#F4C2C2');
+  assert.equal(R.amostraDaCor(paleta, ' Branco e rosa '), '#FFF0F3');
+  assert.equal(R.amostraDaCor(paleta, 'rosa'), '#000000', 'o nome exacto ganha');
+  for (const n of ['Verde', '', undefined]) assert.equal(R.amostraDaCor(paleta, n), undefined, String(n));
+  assert.equal(R.amostraDaCor(null, 'Rosa'), undefined);
+  /* E na loja de hoje: nenhuma cor de um produto fica sem amostra por causa das maiúsculas. */
+  const ler = (c) => fs.readFileSync(path.join(RAIZ, c), 'utf8');
+  const cat = R.catalogoDe(ler('content/catalogo.json'));
+  for (const f of fs.readdirSync(path.join(RAIZ, 'content/produtos')).filter((x) => x.endsWith('.json'))) {
+    const a = JSON.parse(ler(`content/produtos/${f}`));
+    for (const c of Array.isArray(a.cores) ? a.cores : []) {
+      const k = Object.keys(cat.cores).find((x) => x.toLocaleLowerCase('pt-PT') === String(c.nome).trim().toLocaleLowerCase('pt-PT'));
+      if (k) assert.ok(R.amostraDaCor(cat.cores, c.nome), `${f}: ${c.nome}`);
+    }
+  }
+});
+
 teste('rotuloDizOpcional: o «(opcional)» que a loja já escreveu no rótulo não se repete (23 nov 2026)', () => {
   for (const r of ['Pedido dos manos (opcional)', 'Pedido Personalizado (Opcional)', 'Opcional: o nome', 'Nome, opcional']) assert.ok(R.rotuloDizOpcional(r), r);
   for (const r of ['Nome do bebé', 'Escreve opcionalmente o nome', '', undefined]) assert.ok(!R.rotuloDizOpcional(r), String(r));

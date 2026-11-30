@@ -153,6 +153,16 @@ const ausente = (x) => x === null || x === undefined;
 const vazio = (x) => ausente(x) || (typeof x === 'string' && x.trim() === '') || (Array.isArray(x) && x.length === 0);
 const temTexto = (x) => typeof x === 'string' && x.trim() !== '';
 const tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+/** A amostra (#hex) de uma cor na paleta, sem ligar a maiúsculas, ou undefined. A loja escreve «Rosa bebé» nos
+    produtos e tem «Rosa Bebé» na paleta (30 nov 2026: 15 cores ficavam sem a bolinha); o painel já as contava
+    assim (usamCor). O nome exacto ganha a um que só difere nas maiúsculas. */
+export function amostraDaCor(cores, nome) {
+  if (!eObjecto(cores) || typeof nome !== 'string' || !nome.trim()) return undefined;
+  const n = nome.trim();
+  if (tem(cores, n)) return cores[n];
+  const k = Object.keys(cores).find((x) => x.trim().toLocaleLowerCase('pt-PT') === n.toLocaleLowerCase('pt-PT'));
+  return k === undefined ? undefined : cores[k];
+}
 const duasCasas = (n) => Math.abs(Math.round(n * 100) - n * 100) < 1e-6;
 const bytesDe = (s) => new TextEncoder().encode(s).length;
 const numeroEm = (n, [min, max]) => typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max && duasCasas(n);
@@ -717,7 +727,7 @@ export function problemasDoArtigo(a, ctx = {}) {
         if (nomes.has(k)) avisa(`${onde}.nome:repetido`, `${onde}.nome`, `A cor «${c.nome.trim()}» está repetida.`);
         nomes.add(k);
         if (!ausente(c.foto) && c.foto !== '' && !lista.includes(c.foto)) avisa(`${onde}.foto`, `${onde}.foto`, `A fotografia da cor «${c.nome.trim()}» já não é uma das fotografias do produto: escolha outra, ou nenhuma.`);
-        if (cat && !tem(cat.cores, c.nome.trim()) && noSite(a)) lembra(`cor-sem-amostra:${k}`, `${onde}.nome`, `A cor «${c.nome.trim()}» não tem amostra: na ficha aparece só o nome. Pode juntá-la em Categorias › Cores.`);
+        if (cat && amostraDaCor(cat.cores, c.nome) === undefined && noSite(a)) lembra(`cor-sem-amostra:${k}`, `${onde}.nome`, `A cor «${c.nome.trim()}» não tem amostra: na ficha aparece só o nome. Pode juntá-la em Categorias › Cores.`);
       });
     }
   }
