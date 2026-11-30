@@ -45,6 +45,10 @@
         {
           "nome": "Toalha personalizada",
           "suplemento": 8
+        },
+        {
+          "nome": "Conjunto de Toalha e Fraldinha sem personalização",
+          "suplemento": 0
         }
       ]
     }
