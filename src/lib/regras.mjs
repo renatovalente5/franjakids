@@ -314,7 +314,8 @@ export function seccoesDe(c) {
     const vistos = new Set();
     const itens = (Array.isArray(s.itens) ? s.itens : [])
       .filter((i) => { if (!eObjecto(i) || !slugValido(i.id) || vistos.has(i.id)) return false; vistos.add(i.id); return true; })
-      .map((i) => ({ id: i.id, nome: temTexto(i.nome) ? i.nome.trim() : i.id, frase: temTexto(i.frase) ? i.frase.trim() : '', foto: temTexto(i.foto) ? i.foto.trim() : null }));
+      .map((i) => ({ id: i.id, nome: temTexto(i.nome) ? i.nome.trim() : i.id, frase: temTexto(i.frase) ? i.frase.trim() : '', foto: temTexto(i.foto) ? i.foto.trim() : null,
+        ...(CORES_DOS_CARTOES.includes(i.cor) ? { cor: i.cor } : {}) }));
     out.push({ id: s.id, nome: temTexto(s.nome) ? s.nome.trim() : s.id, frase: temTexto(s.frase) ? s.frase.trim() : '', foto: temTexto(s.foto) ? s.foto.trim() : null, itens });
   }
   return out;
@@ -906,6 +907,10 @@ export function problemasDaLoja(d, { producao = false } = {}) {
 /* ------------------------------------------------------------------ */
 
 export const SECCOES_CATALOGO = Object.freeze({ seccoes: 'Menu', tamanhos: 'Tamanhos', cores: 'Cores' });
+/* A COR DO CARTÃO de uma categoria dos Presentes em «Para quem é?», na página inicial (30 nov 2026: «Dá para
+   escolher se quero verde ou rosa no Backoffice?»). Sem nenhuma, a automática: o xadrez das 2 colunas do
+   telemóvel, pela posição (src/paginas.mjs). */
+export const CORES_DOS_CARTOES = Object.freeze(['rosa', 'verde']);
 
 export function problemasDoCatalogo(c, { fotos = null } = {}) {
   const ficheiro = FICHEIROS.catalogo;
@@ -958,6 +963,7 @@ export function problemasDoCatalogo(c, { fotos = null } = {}) {
         }
         if (!ausente(it.frase) && it.frase !== '' && !textoNumaLinha(it.frase, TAMANHOS.frase)) avisa(`${kj}.frase`, 'seccoes', `${kj}.frase`, `A frase da categoria «${temTexto(it.nome) ? it.nome.trim() : it.id}» tem de ser um texto numa linha, até ${TAMANHOS.frase} caracteres.`);
         if (!ausente(it.foto) && it.foto !== '' && !fotoBoa(it.foto)) avisa(`${kj}.foto`, 'seccoes', `${kj}.foto`, `A fotografia da categoria «${temTexto(it.nome) ? it.nome.trim() : it.id}» não está na biblioteca: escolha outra, ou nenhuma.`);
+        if (!ausente(it.cor) && !CORES_DOS_CARTOES.includes(it.cor)) avisa(`${kj}.cor`, 'seccoes', `${kj}.cor`, `A cor do cartão da categoria «${temTexto(it.nome) ? it.nome.trim() : it.id}» tem de ser rosa ou verde.`);
       });
     });
   }

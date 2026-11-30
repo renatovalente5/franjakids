@@ -163,7 +163,8 @@ h1, h2, h3 { font-weight: 400; }
 /* Ocasiões em mosaicos de pêssego e salva, as cores das camisolas dos bonecos */
 .ocasioes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .ocasioes a { position: relative; display: block; min-height: 132px; padding: 16px 18px; border-radius: 26px; background: var(--pessego); text-decoration: none; overflow: hidden; transition: transform .2s; }
-.ocasioes li:nth-child(4n+2) a, .ocasioes li:nth-child(4n+3) a { background: var(--salva); }
+/* A cor de cada cartão vem da página (src/paginas.mjs): a escolhida no painel, ou a automática pela posição. */
+.ocasioes .ocasioes__cartao--verde { background: var(--salva); }
 .ocasioes a:hover { transform: translateY(-3px); }
 /* o nome usa a largura do mosaico (a fotografia está no canto de baixo); um nome comprido parte em duas linhas */
 .ocasioes__nome { position: relative; z-index: 1; display: block; max-width: 100%; font: 1.25rem/1.15 var(--titulos); }

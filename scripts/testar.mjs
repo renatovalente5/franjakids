@@ -140,6 +140,17 @@ teste('catálogo: duas secções, ou duas categorias da mesma secção, com o me
   c5.seccoes[1].id = c5.seccoes[0].id;
   assert.ok(R.problemasDoCatalogo(c5).some((p) => p.classe === 'bloqueia' && p.chave.endsWith(':repetida')));
 });
+teste('catálogo: a cor do cartão de uma categoria em «Para quem é?» é rosa ou verde; outra avisa, e sem nenhuma é a automática (30 nov 2026)', () => {
+  assert.deepEqual(R.CORES_DOS_CARTOES, ['rosa', 'verde']);
+  const c = structuredClone(catalogo);
+  const iP = c.seccoes.findIndex((s) => s.id === 'presentes');
+  const it = c.seccoes[iP].itens;
+  it[0].cor = 'verde'; it[1].cor = 'rosa';
+  assert.deepEqual(R.problemasDoCatalogo(c).filter((p) => /\.cor$/.test(p.chave)), []);
+  it[2].cor = 'Azul';
+  const p = R.problemasDoCatalogo(c).find((x) => /\.cor$/.test(x.chave));
+  assert.ok(p && p.classe === 'avisa' && p.campo === `seccoes.${iP}.itens.2.cor` && p.mensagem.includes('tem de ser rosa ou verde'), JSON.stringify(p));
+});
 teste('catalogoDe e categoriasDe: as chaves «secção/categoria», os nomes, e só as que existem pela ordem do produto', () => {
   assert.ok(cat.categorias.includes('personalizados/bodies') && cat.categorias.includes('presentes/papas'));
   assert.equal(cat.nomes.presentes, 'Presentes');
@@ -262,6 +273,8 @@ const mexer = (rel, fn) => { const f = path.join(CONTEUDO, rel); const o = JSON.
 const construir = (args = []) => spawnSync(process.execPath, ['src/build.mjs', ...args], { cwd: COPIA, encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true', BASE: '', SITE_URL: '', PRODUCAO: '' } });
 const SAIDA = path.join(COPIA, '_site');
 const pagina = (rel) => fs.readFileSync(path.join(SAIDA, rel), 'utf8');
+/* Os cartões de «Para quem é?», pela ordem: [nome, cor]. */
+const coresDosCartoes = (h) => [...h.matchAll(/<a class="ocasioes__cartao ocasioes__cartao--([a-z]+)" href="[^"]+"><span class="ocasioes__nome">([^<]+)<\/span>/g)].map((m) => [m[2], m[1]]);
 const paginas = () => fs.readdirSync(SAIDA, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => [f, pagina(f)]);
 const legal = (o) => { o.empresa = { nome: 'Franja Kids, Lda.', nif: '123456789', morada: 'Rua de Ensaio, 1, 4440-000 Valongo', email: 'ola@franjakids.com', telefone: null }; o.entrega.zonas[0].portes = 3.5; };
 
@@ -399,7 +412,9 @@ teste('pré-visualização: a página inicial — «Para quem é?», a montra da
   const h = pagina('index.html');
   // «Para quem é?»: as categorias dos Presentes com fotografia e produtos, com o nome curto
   assert.deepEqual([...h.matchAll(/<span class="ocasioes__nome">([^<]+)<\/span>/g)].map((m) => m[1]), ['Anunciar uma gravidez', 'Papás']);
-  assert.match(h, /<a href="\/franjakids\/presentes\/papas\/"><span class="ocasioes__nome">Papás/);
+  assert.match(h, /<a class="ocasioes__cartao ocasioes__cartao--verde" href="\/franjakids\/presentes\/papas\/"><span class="ocasioes__nome">Papás/);
+  // a cor de cada cartão, sem nenhuma escolhida no painel: a automática, o xadrez das 2 colunas do telemóvel (rosa, verde, verde, rosa…)
+  assert.deepEqual(coresDosCartoes(h), [['Anunciar uma gravidez', 'rosa'], ['Papás', 'verde']]);
   assert.deepEqual([...h.matchAll(/<span class="montra__nome">([^<]+)</g)].map((m) => m[1]), ['Bebé', 'Personalizados', 'Presentes', 'Coleções']);
   assert.match(h, /<ul class="fila montra" style="--n:4">/);
   // o «Como funciona» da loja: o 3.º passo com o cartão
@@ -425,6 +440,17 @@ teste('pré-visualização: o finalizar tem as cinco entregas; os restantes paí
   const c = JSON.parse(pagina('assets/catalogo.json'));
   assert.deepEqual(c.zonas.filter((z) => z.sobConsulta).map((z) => z.id), ['continente', 'ilhas', 'estrangeiro']);
   assert.ok(c.zonas.filter((z) => z.sobConsulta).every((z) => z.portes === null));
+});
+teste('pré-visualização: a cor de um cartão de «Para quem é?» escolhida no painel ganha à automática; uma que não existe fica a automática (30 nov 2026)', () => {
+  repor();
+  mexer('catalogo.json', (c) => {
+    const p = c.seccoes.find((s) => s.id === 'presentes');
+    p.itens.find((i) => i.id === 'anunciar-gravidez').cor = 'verde';
+    p.itens.find((i) => i.id === 'papas').cor = 'azul';
+  });
+  const r = construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(coresDosCartoes(pagina('index.html')), [['Anunciar uma gravidez', 'verde'], ['Papás', 'verde']]);
 });
 teste('com o Worker das encomendas (--api): o finalizar envia, sem o aviso, e o catálogo leva a morada', () => {
   repor();
