@@ -39,7 +39,7 @@
     ]
   },
   "pagamentos": {
-    "modo": "encomenda"
+    "modo": "online"
   },
   "empresa": {
     "nome": "Daniela Filipa Viana Faria de Andrade",

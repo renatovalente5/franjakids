@@ -5,12 +5,12 @@
 # Os termos do GitHub Pages não deixam lá uma loja: a pré-visualização antiga reencaminha para o
 # domínio (reencaminhar-pre-visualizacao.yml).
 #
-# AINDA SEM O GOOGLE E SEM ENCOMENDAS (como a Mimices de 16 a 19 out 2026): constrói-se sem --producao
-# (noindex, e os dados legais que faltam à vista como «[por confirmar: …]») e sem --api (o finalizar
-# acaba no aviso «Quase a abrir»). Quando a cliente puser no painel a firma, o NIF, a morada, o email e
-# os portes do continente: «Construir» passa a `node src/build.mjs --producao --site=https://franjakids.com
-# --api=https://franjakids-encomendas.renato-lima-valente-dcb.workers.dev`, e o SITE_PRODUCAO do painel
-# passa a "1". O --producao RECUSA publicar enquanto faltar um dado que a lei pede (src/lib/regras.mjs).
+# ABERTA DESDE 30 NOV 2026 (o Renato: «meter o site todo operacional para os pagamentos ficarem a
+# funcionar hoje»): constrói-se com --producao (sem noindex; os produtos sem preço saem do site) e com
+# --api do Worker das encomendas, e o content/loja.json tem pagamentos.modo = "online" (a Stripe). O
+# SITE_PRODUCAO do painel é "1" (sobem juntos). O --producao RECUSA publicar enquanto faltar um dado que a
+# lei pede (src/lib/regras.mjs). Até 30 nov construía-se sem os dois (a pré-visualização: noindex, e o
+# finalizar acabava no aviso «Quase a abrir»).
 #
 # O PAINEL (renatovalente5/franjakids-painel) acompanha este workflow: o job «publicar» acabado bem quer
 # dizer «publicado»; o nome do passo que falha aparece à dona (por isso os nomes são em português); as
@@ -67,7 +67,7 @@ jobs:
         env:
           PYTHON: python # o do setup-python, com o Pillow (as imagens do conteúdo de ensaio)
       - name: Construir
-        run: node src/build.mjs --site=https://franjakids.com
+        run: node src/build.mjs --producao --site=https://franjakids.com --api=https://franjakids-encomendas.renato-lima-valente-dcb.workers.dev
       # O que o job «publicar» precisa, num ficheiro só: o site, o script do www e a configuração do
       # Worker. O job «publicar» não faz checkout: nenhum código do repositório corre ao lado do token.
       - name: Embrulhar o site
