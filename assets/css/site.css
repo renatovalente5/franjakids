@@ -603,6 +603,6 @@ dialog::backdrop { background: rgb(46 30 22 / .35); }
 .pastilha { transition: background-color .2s, color .2s, box-shadow .2s, transform .15s; }
 .redondo { transition: background-color .2s, transform .15s; }
 .botao:active, .pastilha:active, .redondo:active { transform: scale(.97); }
-/* o topo ganha uma sombra quando a página desce */
-.topo { transition: box-shadow .25s; }
+/* o topo: a linha por baixo sempre, também no cimo da página (1 dez 2026, o Renato); a sombra só quando a página desce */
+.topo { box-shadow: 0 1px 0 var(--linha); transition: box-shadow .25s; }
 .rolou .topo { box-shadow: 0 1px 0 var(--linha), 0 12px 28px -22px rgb(74 52 40 / .45); }
