@@ -106,7 +106,7 @@ vir com ~50 s de atraso (medido), e escrever por cima dela perdia pagamentos —
 3. ~~O email da loja~~ — `STORE_EMAIL = "geral@franjakids.com"` (a caixa da Hostinger, desde 22 nov 2026; antes, o
    `franjakids@gmail.com`). Os MX do domínio são da Hostinger: o Email Routing da Cloudflare está desligado, e o
    Email Sending (cf-bounce) continua a enviar.
-4. ~~O email~~ — pela Cloudflare (Email Sending, binding `EMAIL`, de `encomendas@franjakids.com`); o Resend
+4. ~~O email~~ — pela Cloudflare (Email Sending, binding `EMAIL`, de `geral@franjakids.com`, a caixa da loja, desde 1 dez 2026); o Resend
    não se usa.
 5. **A Stripe** — conta da cliente «Franja Kids», com o Renato como «Developer»:
    - **No modo de teste está tudo e provado**:

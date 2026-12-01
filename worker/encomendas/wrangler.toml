@@ -65,10 +65,11 @@ simple = { limit = 5, period = 60 }
 
 # Os emails das encomendas pela Cloudflare (Email Sending: o domínio franjakids.com está nele desde 10 nov
 # 2026, com os registos no cf-bounce e o DMARC; a conta está no Workers Paid, que deixa mandar a qualquer
-# pessoa — 3000 por mês incluídos na conta). Só sai de encomendas@franjakids.com.
+# pessoa — 3000 por mês incluídos na conta). Sai do geral@franjakids.com, a caixa da loja (até 1 dez 2026 era o
+# encomendas@, que não tem caixa: quem lhe escrevia não chegava a ninguém).
 [[send_email]]
 name = "EMAIL"
-allowed_sender_addresses = ["encomendas@franjakids.com"]
+allowed_sender_addresses = ["geral@franjakids.com"]
 
 [vars]
 # O site no domínio (franjakids.com, desde 10 nov 2026). O catálogo vem de SITE_URL/assets/catalogo.json
@@ -88,7 +89,7 @@ STORE_INSTAGRAM = "franjakids"
 STORE_EMAIL = "geral@franjakids.com"
 # O remetente (o binding EMAIL só deixa este endereço; o Resend, se um dia voltar, teria de ter o
 # domínio verificado).
-MAIL_FROM = "Franja Kids <encomendas@franjakids.com>"
+MAIL_FROM = "Franja Kids <geral@franjakids.com>"
 # A versão da API da Stripe, fixada (a mesma do Armazém dos Pneus e da LF Mobile). Não subir sem ler
 # o changelog: o ui_mode «hosted_page» é desta versão.
 STRIPE_API_VERSION = "2026-07-29.dahlia"
@@ -156,7 +157,7 @@ simple = { limit = 20, period = 60 }
 
 [[env.ensaio.send_email]]
 name = "EMAIL"
-allowed_sender_addresses = ["encomendas@franjakids.com"]
+allowed_sender_addresses = ["geral@franjakids.com"]
 
 [env.ensaio.vars]
 SITE_URL = "http://127.0.0.1:8986"
@@ -166,5 +167,5 @@ ALLOWED_ORIGINS = "http://127.0.0.1:8986,http://localhost:8986"
 STORE_NAME = "Franja Kids"
 STORE_INSTAGRAM = "franjakids"
 STORE_EMAIL = "renato.lima.valente@gmail.com"
-MAIL_FROM = "Franja Kids <encomendas@franjakids.com>"
+MAIL_FROM = "Franja Kids <geral@franjakids.com>"
 STRIPE_API_VERSION = "2026-07-29.dahlia"

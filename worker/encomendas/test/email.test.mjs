@@ -328,3 +328,34 @@ test('a caixa da loja no domínio do remetente: o email à loja vai sem o client
   assert.equal(fora.replyTo, 'maria@exemplo.pt');
   assert.match(fora.html, /Responder a este email é responder ao cliente\./);
 });
+
+/* O REMETENTE É A PRÓPRIA CAIXA DA LOJA (1 dez 2026, o Renato: «Okay muda para geral»). De geral@ para geral@, com o
+   cliente no «Responder para», a caixa do Renato (geral@carimbodigital.pt para ela própria) deixou passar, mas a da
+   loja pôs no Spam (X-Spam: Yes, com SPF, DKIM e DMARC a passar). Sem o «Responder para», chegou à caixa de entrada.
+   Por isso o «de mim para mim» NÃO abre exceção: o email à loja vai sem o cliente no «Responder para». */
+test('o remetente é a caixa da loja (geral@ → geral@): o email à loja continua sem o cliente no «Responder para» (a caixa da loja punha-o no Spam)', async () => {
+  const enviados = [];
+  const EMAIL = { send: async (m) => { enviados.push(m); return { messageId: 'm1' }; } };
+  const r = await avisar(envFalso({ EMAIL, MAIL_FROM: 'Franja Kids <geral@franjakids.com>', STORE_EMAIL: 'geral@franjakids.com' }), 'registada', enc);
+  assert.equal(r.loja, 'enviado');
+  const aLoja = enviados.find((m) => m.to === 'geral@franjakids.com');
+  assert.deepEqual(aLoja.from, { email: 'geral@franjakids.com', name: 'Franja Kids' });
+  assert.equal(aLoja.replyTo, undefined, 'sem o cliente no «Responder para»');
+  assert.match(aLoja.html, /Para escrever ao cliente, carregue no email dele, em «Cliente»\./);
+  assert.equal(enviados.find((m) => m.to === 'maria@exemplo.pt').replyTo, 'geral@franjakids.com', 'o cliente continua a responder à loja');
+});
+
+test('o wrangler.toml: o remetente (MAIL_FROM) é a caixa da loja, e está nos remetentes do binding EMAIL nos dois ambientes', async () => {
+  const { readFileSync } = await import('node:fs');
+  const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  const [cima, ensaio] = toml.split(/^\[env\.ensaio\]$/m);
+  const valor = (bloco, chave) => new RegExp(`^${chave} = "([^"]*)"$`, 'm').exec(bloco)?.[1] ?? '';
+  const endereco = (v) => (/<([^<>]+)>/.exec(v)?.[1] ?? v).trim().toLowerCase();
+  const permitidos = (bloco) => JSON.parse(/^allowed_sender_addresses = (\[.*\])$/m.exec(bloco)?.[1] ?? '[]');
+  assert.ok(ensaio, 'há o [env.ensaio]');
+  assert.equal(endereco(valor(cima, 'MAIL_FROM')), 'geral@franjakids.com');
+  assert.equal(endereco(valor(cima, 'MAIL_FROM')), endereco(valor(cima, 'STORE_EMAIL')), 'no ar, o remetente é a caixa da loja');
+  for (const [nome, bloco] of [['no ar', cima], ['ensaio', ensaio]]) {
+    assert.ok(permitidos(bloco).includes(endereco(valor(bloco, 'MAIL_FROM'))), `${nome}: o MAIL_FROM está nos remetentes do binding`);
+  }
+});

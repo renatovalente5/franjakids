@@ -179,7 +179,10 @@ function emailCliente(env, enc, { assunto, titulo, frase, nota = '', comEntrega 
    põe esse email no Spam: diz vir de dentro e manda responder para fora, o desenho das burlas que fingem vir de
    dentro. Provado com o mesmo email: com o reply_to do cliente, Spam; sem ele, ou de outro domínio, a caixa de
    entrada. Aí o email à loja vai sem ele, e o rodapé diz onde está o email do cliente. Com a caixa noutro domínio
-   (um Gmail, por exemplo), fica como estava. Um subdomínio conta como o mesmo domínio. */
+   (um Gmail, por exemplo), fica como estava. Um subdomínio conta como o mesmo domínio.
+   O REMETENTE É A CAIXA DA LOJA desde 1 dez 2026 (MAIL_FROM = geral@), e o «de mim para mim» NÃO abre exceção: de
+   geral@ para geral@ com o cliente no reply_to, a caixa da loja pôs no Spam (a do Renato, de geral@carimbodigital.pt
+   para ela própria, tinha deixado passar). Sem o reply_to, chega à caixa de entrada. */
 function dominioDoEndereco(endereco) {
   const v = String(endereco || '').trim().toLowerCase();
   const i = v.lastIndexOf('@');

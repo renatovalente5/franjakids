@@ -234,7 +234,8 @@ Texto e HTML, em português de Portugal e no tratamento do site (tu), curtos, co
 personalização, o total, a entrega e o contacto da loja; sem «obrigação de pagar»; com o aviso dos 14
 dias para o que não é personalizado e a ligação a `/trocas-e-devolucoes/` (DL 24/2014, art. 4.º e
 5.º: a confirmação em suporte duradouro leva as condições). Remetente `MAIL_FROM` (um endereço do
-domínio: `encomendas@franjakids.com`, pelo Email Sending da Cloudflare desde 10 nov 2026 — o domínio
+domínio: `geral@franjakids.com`, a caixa da loja, desde 1 dez 2026 — antes era o `encomendas@`, sem caixa —, pelo
+Email Sending da Cloudflare desde 10 nov 2026 — o domínio
 está nele, com os registos no `cf-bounce` e o DMARC, e a conta no Workers Paid deixa mandar a qualquer
 pessoa; o Resend fica como plano B).
 
