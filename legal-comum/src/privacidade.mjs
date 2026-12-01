@@ -352,7 +352,7 @@ export function direitosHtml({ email, classe = 'direitos' }) {
 /** Prazos sugeridos, com a razão. */
 export const prazos = Object.freeze({
   pedidosDeContacto: { meses: 12, texto: 'Pedidos de contacto e orçamentos: 12 meses depois da última troca de mensagens.' },
-  encomendas: { anos: 10, texto: 'Encomendas e facturas: 10 anos, por obrigação fiscal (CIVA, art. 52.º).' },
+  encomendas: { anos: 10, texto: 'Encomendas e faturas: 10 anos, por obrigação fiscal (CIVA, art. 52.º).' },
   registosTecnicos: { dias: 90, texto: 'Registos técnicos de acesso ao site: 90 dias.' },
 });
 

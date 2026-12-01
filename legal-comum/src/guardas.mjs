@@ -107,7 +107,7 @@ export function verificarIdentificacao(dados = {}, { modo = 'avisar', ecra } = {
   if (!FORMAS.includes(formaJuridica)) {
     problemas.push(problema('formaJuridica', `Forma jurídica por indicar: ${FORMAS.join(', ')}`));
   } else if (formaJuridica === 'sem-actividade') {
-    problemas.push(problema('formaJuridica', 'Actividade por abrir nas Finanças: o site não deve fechar vendas até lá (sem factura: RGIT, art. 123.º)', 'aviso'));
+    problemas.push(problema('formaJuridica', 'Atividade por abrir nas Finanças: o site não deve fechar vendas até lá (sem fatura: RGIT, art. 123.º)', 'aviso'));
   }
 
   if (!validarNif(nif)) problemas.push(problema('nif', 'NIF inválido ou de teste (9 dígitos com dígito de controlo certo)'));
