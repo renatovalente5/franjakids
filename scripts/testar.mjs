@@ -278,6 +278,49 @@ const coresDosCartoes = (h) => [...h.matchAll(/<a class="ocasioes__cartao ocasio
 const paginas = () => fs.readdirSync(SAIDA, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => [f, pagina(f)]);
 const legal = (o) => { o.empresa = { nome: 'Franja Kids, Lda.', nif: '123456789', morada: 'Rua de Ensaio, 1, 4440-000 Valongo', email: 'ola@franjakids.com', telefone: null }; o.entrega.zonas[0].portes = 3.5; };
 
+// ---------------------------------------------------------------- línguas (as bases: frases, hash do conteúdo, glossário)
+console.log('línguas');
+const GLOSSARIO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/i18n/glossario.json'), 'utf8'));
+/* O que um dicionário (português → tradução) tem de errado: nome do glossário perdido, marcador {x} perdido, e (no
+   francês) espaço normal onde tem de haver o inseparável (U+00A0) antes de ! ? : ; e dentro de « ». */
+const problemasDoDicionario = (lingua, dicionario) => {
+  const problemas = [];
+  for (const [pt, t] of Object.entries(dicionario)) {
+    for (const nome of GLOSSARIO.manter) if (new RegExp(`\\b${nome}\\b`).test(pt) && !new RegExp(`\\b${nome}\\b`).test(t)) problemas.push(`${lingua}: «${pt}» perdeu o nome ${nome}`);
+    for (const m of pt.match(/\{\w+\}/g) || []) if (!t.includes(m)) problemas.push(`${lingua}: «${pt}» perdeu o ${m}`);
+    if (lingua === 'fr' && / [!?:;»]|« /.test(t)) problemas.push(`fr: «${t}» sem o espaço inseparável`);
+  }
+  return problemas;
+};
+await teste('línguas: frase() troca os marcadores, e sem tradução (ou vazia) fica o português', async () => {
+  const { frase, criarFrases, linguaValida } = await import('../src/i18n/frases.mjs');
+  assert.equal(frase({ 'Faltam {valor} para portes grátis.': '{valor} left for free shipping.' }, 'Faltam {valor} para portes grátis.', { valor: '40,10 €' }), '40,10 € left for free shipping.');
+  assert.equal(frase({}, 'Olá {nome}', { nome: 'Ana' }), 'Olá Ana');
+  assert.equal(frase({ 'Olá': '' }, 'Olá'), 'Olá');
+  assert.equal(criarFrases('pt')('Carrinho'), 'Carrinho');
+  assert.equal(linguaValida('fr'), 'fr'); assert.equal(linguaValida('de'), 'pt'); assert.equal(linguaValida(undefined), 'pt');
+});
+await teste('línguas: a tradução do conteúdo só vale se o hash for o do português de hoje', async () => {
+  const { hashDoTexto, traducaoDe, emLingua } = await import('../src/i18n/conteudo.mjs');
+  const p = { nome: 'Manta de Malha', i18n: { en: { nome: { t: 'Knitted Blanket', h: hashDoTexto('Manta de Malha'), auto: true } } } };
+  assert.equal(hashDoTexto(' Manta de Malha '), hashDoTexto('Manta de Malha'));
+  assert.equal(hashDoTexto('x').length, 12);
+  assert.equal(traducaoDe(p, 'nome', p.nome, 'en'), 'Knitted Blanket');
+  assert.equal(emLingua(p, 'nome', 'Manta de Malha 90 cm', 'en'), 'Manta de Malha 90 cm', 'o português mudou: mostra o português');
+  assert.equal(emLingua(p, 'nome', p.nome, 'fr'), 'Manta de Malha', 'sem francês: o português');
+});
+await teste('línguas: os dicionários guardam os nomes do glossário, os marcadores e a tipografia francesa', async () => {
+  // a verificação apanha cada defeito (senão não provava nada enquanto os dicionários estão vazios)...
+  assert.equal(problemasDoDicionario('en', { 'Body com nome': 'Bodysuit with name' }).length, 1);
+  assert.equal(problemasDoDicionario('en', { 'Olá {nome}': 'Hi' }).length, 1);
+  assert.equal(problemasDoDicionario('fr', { 'Obrigado!': 'Merci !' }).length, 1);
+  assert.deepEqual(problemasDoDicionario('fr', { 'Obrigado!': 'Merci !', 'Body com nome': 'Body avec prénom' }), []);
+  // ...e os dicionários verdadeiros não têm nenhum
+  const EN = (await import('../src/i18n/en.mjs')).default, FR = (await import('../src/i18n/fr.mjs')).default;
+  assert.deepEqual(problemasDoDicionario('en', EN), []);
+  assert.deepEqual(problemasDoDicionario('fr', FR), []);
+});
+
 console.log('construções');
 teste('pré-visualização: constrói, noindex em todas as páginas (o robots.txt deixa lê-lo), sem lixo nas páginas', () => {
   repor();

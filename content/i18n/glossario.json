@@ -1,0 +1,7 @@
+{
+  "manter": ["Body", "Babygrow", "T-shirt", "Sweatshirt", "Box Franja", "Franja Kids", "Baby 2027", "Mini", "Dad"],
+  "fixas": {
+    "Babete": { "en": "Bib", "fr": "Bavoir" },
+    "Manta": { "en": "Blanket", "fr": "Couverture" }
+  }
+}
