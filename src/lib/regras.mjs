@@ -96,7 +96,7 @@ export const PAISES_UE = Object.freeze(['Alemanha', 'Áustria', 'Bélgica', 'Bul
 /* Os campos de um produto, PELA ORDEM DO FORMULÁRIO. Uma chave nova entra por esta ordem
    (ordenarComo()); as que já estão no ficheiro ficam onde estão. */
 export const CAMPOS_ARTIGO = Object.freeze([
-  'nome', 'categorias', 'preco', 'resumo', 'fotos',
+  'nome', 'categorias', 'preco', 'resumo', 'frase', 'fotos',
   'tamanhos', 'suplementosTamanho', 'tamanhosEsgotados', 'cores', 'opcoes', 'personalizacao', 'detalhes',
   'destaque', 'publicado', 'esgotado', 'ordem',
 ]);
@@ -106,7 +106,7 @@ export const BOOLEANOS_ARTIGO = Object.freeze(['destaque', 'publicado']);
 export const POR_OMISSAO = Object.freeze({ publicado: true, destaque: false, ordem: 500 });
 
 export const NOMES_CAMPOS = Object.freeze({
-  nome: 'Nome do produto', categorias: 'Categorias', preco: 'Preço', resumo: 'Frase curta', fotos: 'Fotografias',
+  nome: 'Nome do produto', categorias: 'Categorias', preco: 'Preço', resumo: 'Frase curta', frase: 'Frase estampada', fotos: 'Fotografias',
   tamanhos: 'Tamanhos', suplementosTamanho: 'Acréscimos por tamanho', cores: 'Cores', opcoes: 'Escolhas', personalizacao: 'Personalização', detalhes: 'Detalhes',
   destaque: 'Em «Mais pedidos» na página inicial', publicado: 'Publicado no site', ordem: 'Posição na lista',
   esgotado: 'Esgotado', tamanhosEsgotados: 'Tamanhos esgotados',
@@ -120,7 +120,7 @@ export const NOMES_CAMPOS = Object.freeze({
 export const LIMITES = Object.freeze({ preco: [0.01, 10000], suplemento: [0, 1000], portes: [0, 1000], gratis: [0, 10000], ordem: [0, 9999], max: [1, 200] });
 /* Tamanhos máximos dos textos, em caracteres (e das listas, em linhas). */
 export const TAMANHOS = Object.freeze({
-  nome: 100, resumo: 300, detalhes: 12, detalhe: 120,
+  nome: 100, resumo: 300, fraseEstampada: 160, detalhes: 12, detalhe: 120,
   opcoes: 4, valores: 16, opcaoNome: 40, valorNome: 60,
   cores: 16, corNome: 30, categorias: 12, fotos: 12, nomeFoto: 120, alt: 300,
   rotulo: 60, pista: 100, opcional: 60,
@@ -363,7 +363,18 @@ export function precoDe(p) {
    dito). O primeiro valor SEM suplemento é o que a ficha marca à partida: assim o preço anunciado
    é o que se paga (memória preco-anunciado-tem-de-ser-obtenivel). */
 export function opcoesDe(a) {
-  if (!eObjecto(a) || !Array.isArray(a.opcoes)) return [];
+  if (!eObjecto(a)) return [];
+  const grupos = limparOpcoes(a);
+  /* A «Língua da frase» junta-se ao fim quando o produto leva uma frase estampada e ainda não a tem
+     (o catálogo publicado já a leva e passa outra vez por aqui: dá o mesmo). */
+  if (temFraseEstampada(a, grupos) && !grupos.some((g) => g.nome === GRUPO_LINGUA_DA_FRASE)) {
+    grupos.push({ nome: GRUPO_LINGUA_DA_FRASE, valores: LINGUAS_DA_FRASE.map((nome) => ({ nome, suplemento: 0 })) });
+  }
+  return grupos;
+}
+
+function limparOpcoes(a) {
+  if (!Array.isArray(a.opcoes)) return [];
   return a.opcoes
     .filter((g) => eObjecto(g) && temTexto(g.nome) && Array.isArray(g.valores))
     .map((g) => ({
@@ -373,8 +384,22 @@ export function opcoesDe(a) {
         suplemento: typeof v.suplemento === 'number' && Number.isFinite(v.suplemento) && v.suplemento > 0 ? v.suplemento : 0,
         ...(v.esgotado === true ? { esgotado: true } : {}),
       })),
+      ...(g.estampado === true ? { estampado: true } : {}),
     }))
     .filter((g) => g.valores.length >= 2);
+}
+
+/* A FRASE ESTAMPADA: o texto que vem impresso no produto (em português, tal como está no desenho).
+   A cliente escolhe em que língua o quer: «Língua da frase», um grupo de escolhas que o produto não
+   escreve (junta-o opcoesDe). Os valores são o nome de cada língua na própria língua. */
+export const GRUPO_LINGUA_DA_FRASE = 'Língua da frase';
+export const LINGUAS_DA_FRASE = Object.freeze(['Português', 'Français', 'English']);
+/* `frase` com texto, ou algum grupo marcado com `estampado: true` (o texto que muda é o estampado).
+   `grupos` = os grupos já limpos, se quem chama já os tem. */
+export function temFraseEstampada(a, grupos = null) {
+  if (!eObjecto(a)) return false;
+  if (temTexto(a.frase)) return true;
+  return (grupos || limparOpcoes(a)).some((g) => g.estampado === true);
 }
 
 /* Os tamanhos de um produto: os do conjunto que ele escolheu no catálogo (content/catalogo.json,
@@ -531,6 +556,7 @@ export function conferirEscolha(a, escolha = {}, cat = null) {
     escolhas.push(`Cor: ${cor}`);
   }
   const pedidas = eObjecto(e.opcoes) ? e.opcoes : {};
+  let personalizadaPorLingua = false;
   for (const g of opcoesDe(a)) {
     // só as chaves do próprio pedido («constructor» não é uma escolha)
     const pedida = Object.hasOwn(pedidas, g.nome) ? pedidas[g.nome] : undefined;
@@ -539,6 +565,12 @@ export function conferirEscolha(a, escolha = {}, cat = null) {
     // sem escolha, vale a primeira sem acréscimo que não esteja esgotada
     if (!v) v = g.valores.find((x) => !x.suplemento && !x.esgotado) || g.valores.find((x) => !x.esgotado) || g.valores[0];
     if (v.esgotado) return { ok: false, campo: 'opcoes', mensagem: `«${g.nome}: ${v.nome}» de «${nome}» está esgotado.` };
+    /* Uma frase noutra língua é personalizada (sem direito de livre resolução). O grupo reconhece-se pelo
+       nome: o produto publicado não leva a `frase`. O português é o desenho, e não se escreve. */
+    if (g.nome === GRUPO_LINGUA_DA_FRASE) {
+      if (v.nome !== LINGUAS_DA_FRASE[0]) { escolhas.push(`${g.nome}: ${v.nome}`); personalizadaPorLingua = true; }
+      continue;
+    }
     escolhas.push(`${g.nome}: ${v.nome}`);
     cents += centimos(v.suplemento);
   }
@@ -566,7 +598,7 @@ export function conferirEscolha(a, escolha = {}, cat = null) {
     if (RE_CONTROLO_LINHA.test(texto) || RE_PARTE_A_PAGINA.test(texto)) return { ok: false, campo: 'texto', mensagem: `«${ps.rotulo}» de «${nome}» tem caracteres que não se podem usar.` };
     if (personalizada) escolhas.push(`${ps.rotulo}: ${texto}`);
   }
-  return { ok: true, unidade_cents: cents, escolhas, texto, personalizada };
+  return { ok: true, unidade_cents: cents, escolhas, texto, personalizada: personalizada || personalizadaPorLingua };
 }
 
 /* Os portes de uma encomenda, em cêntimos, ou null quando estão por confirmar (a zona sem
@@ -808,6 +840,7 @@ export function problemasDoArtigo(a, ctx = {}) {
   };
   texto('nome', TAMANHOS.nome);
   texto('resumo', TAMANHOS.resumo, { linha: false });
+  texto('frase', TAMANHOS.fraseEstampada);
   return out;
 }
 

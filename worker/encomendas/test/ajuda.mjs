@@ -46,7 +46,9 @@ export const PRODUTOS_DE_ENSAIO = Object.freeze({
     personalizacao: { rotulo: 'Data ou nome', pista: 'Opcional', max: 30, obrigatoria: false, opcional: null, suplemento: 0 },
   },
   'manta-remalhada': {
-    nome: 'Manta remalhada', categorias: ['bebe/mantas-e-cobertores'], preco: 21.9, tamanhos: [], cores: [{ nome: 'Rosa maquilhagem' }, { nome: 'Areia' }, { nome: 'Azul cobalto' }], opcoes: [], personalizacao: null,
+    nome: 'Manta remalhada', categorias: ['bebe/mantas-e-cobertores'], preco: 21.9, tamanhos: [], cores: [{ nome: 'Rosa maquilhagem' }, { nome: 'Areia' }, { nome: 'Azul cobalto' }],
+    // com frase estampada: o catálogo publicado leva o grupo «Língua da frase» (R.opcoesDe), não a frase
+    opcoes: [{ nome: 'Língua da frase', valores: [{ nome: 'Português', suplemento: 0 }, { nome: 'Français', suplemento: 0 }, { nome: 'English', suplemento: 0 }] }], personalizacao: null,
   },
   'caixa-surpresa': {
     nome: 'Caixa surpresa personalizada', categorias: ['presentes/caixas-presente'], preco: 3.5, tamanhos: [], cores: [], opcoes: [],

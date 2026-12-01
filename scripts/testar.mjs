@@ -278,6 +278,36 @@ const coresDosCartoes = (h) => [...h.matchAll(/<a class="ocasioes__cartao ocasio
 const paginas = () => fs.readdirSync(SAIDA, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => [f, pagina(f)]);
 const legal = (o) => { o.empresa = { nome: 'Franja Kids, Lda.', nif: '123456789', morada: 'Rua de Ensaio, 1, 4440-000 Valongo', email: 'ola@franjakids.com', telefone: null }; o.entrega.zonas[0].portes = 3.5; };
 
+teste('frase estampada: um produto com frase ganha «Língua da frase» (sem acréscimo), e uma vez só', () => {
+  const a = { ...produto('box-franja'), frase: 'Vais ser avó' };
+  const g = R.opcoesDe(a).at(-1);
+  assert.equal(g.nome, 'Língua da frase');
+  assert.deepEqual(g.valores.map((v) => [v.nome, v.suplemento]), [['Português', 0], ['Français', 0], ['English', 0]]);
+  assert.deepEqual(R.opcoesDe({ ...a, opcoes: R.opcoesDe(a) }), R.opcoesDe(a), 'o catálogo publicado passa duas vezes por opcoesDe');
+  assert.equal(R.opcoesDe({ ...produto('box-franja'), frase: '' }).some((x) => x.nome === 'Língua da frase'), false);
+  const marcado = R.opcoesDe({ ...produto('box-franja'), opcoes: [{ nome: 'Texto', estampado: true, valores: [{ nome: 'A' }, { nome: 'B' }] }] });
+  assert.equal(marcado.find((x) => x.nome === 'Texto').estampado, true);
+  assert.equal(marcado.at(-1).nome, 'Língua da frase');
+});
+teste('frase estampada: em francês ou inglês é personalizada; sem escolha (carrinho antigo) é o português, que não se escreve', () => {
+  const a = { ...produto('manta-remalhada'), frase: 'O meu primeiro Natal' };
+  const pt = R.conferirEscolha(a, { cor: 'Areia' }, cat);
+  assert.deepEqual([pt.ok, pt.personalizada], [true, false]);
+  assert.ok(!pt.escolhas.some((e) => e.startsWith('Língua da frase')));
+  const fr = R.conferirEscolha(a, { cor: 'Areia', opcoes: { 'Língua da frase': 'Français' } }, cat);
+  assert.deepEqual([fr.ok, fr.personalizada, fr.unidade_cents], [true, true, pt.unidade_cents]);
+  assert.ok(fr.escolhas.includes('Língua da frase: Français'));
+  const publicado = { ...produto('manta-remalhada'), opcoes: R.opcoesDe(a) };
+  assert.equal(R.conferirEscolha(publicado, { cor: 'Areia', opcoes: { 'Língua da frase': 'English' } }, cat).personalizada, true, 'sem a frase (o catálogo publicado): pelo nome do grupo');
+  assert.equal(R.conferirEscolha(a, { cor: 'Areia', opcoes: { 'Língua da frase': 'Deutsch' } }, cat).ok, false);
+});
+teste('frase estampada: com mais de 160 caracteres, ou em duas linhas, avisa', () => {
+  for (const frase of ['x'.repeat(161), 'uma\nduas']) {
+    const p = R.problemasDoArtigo({ ...produto('manta-remalhada'), frase }, { nome: 'manta-remalhada.json', catalogo: cat });
+    assert.ok(p.some((x) => x.campo === 'frase' && x.classe === 'avisa'), JSON.stringify(frase));
+  }
+});
+
 // ---------------------------------------------------------------- línguas (as bases: frases, hash do conteúdo, glossário)
 console.log('línguas');
 const GLOSSARIO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/i18n/glossario.json'), 'utf8'));

@@ -33,6 +33,17 @@ test('a linha do contrato: um babygrow de 1 mês, rosa, com «Clara» bordado �
   assert.deepEqual({ ...c, linhas: null }, { linhas: null, artigos_cents: 1990, portes_cents: 0, portes_por_confirmar: false, total_cents: 1990 });
 });
 
+test('a frase estampada: em francês ou inglês a linha sai personalizada; sem a escolha (o português) não', () => {
+  const manta = { produto: 'manta-remalhada', cor: 'Areia', personalizar: false, texto: '', qtd: 1 };
+  const en = contas(cat, [{ ...manta, opcoes: { 'Língua da frase': 'English' } }], MAO).linhas[0];
+  assert.equal(en.personalizada, true);
+  assert.ok(en.escolhas.includes('Língua da frase: English'));
+  const pt = contas(cat, [{ ...manta, opcoes: {} }], MAO).linhas[0];
+  assert.equal(pt.personalizada, false);
+  assert.ok(!pt.escolhas.some((e) => e.startsWith('Língua da frase')));
+  assert.equal(en.unidade_cents, pt.unidade_cents, 'a língua não custa mais');
+});
+
 test('a personalização opcional: sem a caixa não há acréscimo nem texto; com a caixa o texto é obrigatório e tem tecto', () => {
   const sem = contas(cat, [babygrow({ personalizar: false })], MAO).linhas[0];
   assert.equal(sem.unidade_cents, 1690);
