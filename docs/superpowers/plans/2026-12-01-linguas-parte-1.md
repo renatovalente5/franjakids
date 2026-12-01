@@ -60,7 +60,7 @@
 
 ---
 
-### Tarefa 1: As bases das línguas
+### Task 1: As bases das línguas
 
 **Ficheiros:**
 - Criar: `src/i18n/frases.mjs`, `src/i18n/en.mjs`, `src/i18n/fr.mjs`, `src/i18n/conteudo.mjs`, `content/i18n/glossario.json`
@@ -128,7 +128,7 @@ teste('línguas: os dicionários guardam os nomes do glossário, os marcadores e
 
 ---
 
-### Tarefa 2: A frase estampada e a «Língua da frase» nas regras
+### Task 2: A frase estampada e a «Língua da frase» nas regras
 
 **Ficheiros:**
 - Modificar `src/lib/regras.mjs`:
@@ -214,7 +214,7 @@ teste('frase estampada: com mais de 160 caracteres, ou em duas linhas, avisa', (
 
 ---
 
-### Tarefa 3: O gerador nas três línguas (o esqueleto: endereços, `<head>`, topo, menu e rodapé)
+### Task 3: O gerador nas três línguas (o esqueleto: endereços, `<head>`, topo, menu e rodapé)
 
 **Ficheiros:**
 - Criar: `src/i18n/contexto.mjs`
@@ -280,7 +280,7 @@ teste('línguas: numa página em inglês, as ligações para as páginas do site
 
 ---
 
-### Tarefa 4: As páginas nas três línguas
+### Task 4: As páginas nas três línguas
 
 **Ficheiros:**
 - Modificar `src/paginas.mjs`:
@@ -353,7 +353,7 @@ teste('línguas: os botões e os títulos de cada página, em inglês e em franc
 
 ---
 
-### Tarefa 5: Os textos da loja e as páginas legais
+### Task 5: Os textos da loja e as páginas legais
 
 **Ficheiros:**
 - Modificar `src/textos.mjs`:
@@ -395,7 +395,7 @@ teste('línguas: os botões e os títulos de cada página, em inglês e em franc
 
 ---
 
-### Tarefa 6: O Google nas três línguas
+### Task 6: O Google nas três línguas
 
 **Ficheiros:**
 - Modificar:
@@ -425,7 +425,7 @@ teste('línguas: os botões e os títulos de cada página, em inglês e em franc
 
 ---
 
-### Tarefa 7: O carrinho, o finalizar e a página «Obrigado» na língua da página
+### Task 7: O carrinho, o finalizar e a página «Obrigado» na língua da página
 
 **Ficheiros:**
 - Modificar:
@@ -476,7 +476,7 @@ teste('línguas: os botões e os títulos de cada página, em inglês e em franc
 
 ---
 
-### Tarefa 8: O Worker na língua do cliente
+### Task 8: O Worker na língua do cliente
 
 **Ficheiros:**
 - Modificar, em `worker/encomendas/`:
@@ -526,7 +526,7 @@ teste('línguas: os botões e os títulos de cada página, em inglês e em franc
 
 ---
 
-### Tarefa 9: O painel guarda as traduções e a frase
+### Task 9: O painel guarda as traduções e a frase
 
 **Ficheiros:**
 - Testes: `../franjakids-painel/scripts/test-painel-ecra.mjs` (um cenário novo, sobre os dados de onde o teste parte)
@@ -553,7 +553,7 @@ teste('línguas: os botões e os títulos de cada página, em inglês e em franc
 
 ---
 
-### Tarefa 10: O conteúdo de hoje traduzido (no Claude) e as frases estampadas marcadas
+### Task 10: O conteúdo de hoje traduzido (no Claude) e as frases estampadas marcadas
 
 **Ficheiros:**
 - Criar: `scripts/i18n.mjs`
@@ -602,7 +602,7 @@ teste('línguas: os botões e os títulos de cada página, em inglês e em franc
 
 ---
 
-### Tarefa 11: Provar e publicar
+### Task 11: Provar e publicar
 
 **Ficheiros:**
 - Modificar `../_ferramentas/franjakids/pagar-ensaio.mjs`: aceita `LINGUA=en|fr`, que abre as páginas em `/en/` ou `/fr/` e espera a Stripe e a «Obrigado» nessa língua.
