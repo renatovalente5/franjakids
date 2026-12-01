@@ -3,6 +3,7 @@ import { livroReclamacoes } from '../legal-comum/index.mjs';
 import { readdirSync } from 'node:fs';
 import { url, absoluto, esc, icone, logotipo, fotoJpg, PRODUCAO, FOTOS, RAIZ } from './util.mjs';
 import { TITULO_INICIO, VERIFICACOES } from './seo.mjs';
+import { LINGUAS, PREFIXO, HTML_LANG, OG_LOCALE } from './i18n/frases.mjs';
 
 /* O que diz aos motores de busca: na pré-visualização (sem --producao), nada entra (noindex, nofollow, e o
    robots.txt fecha tudo); em produção entra tudo menos as páginas com `indexar: false` (noindex, follow: o
@@ -50,27 +51,33 @@ export const SOBRE_NOS = Object.freeze({ nome: 'Sobre Nós', href: '/sobre/', it
    build.mjs faz-o com as secções que têm produtos, e junta o «Sobre Nós»). A entrada da página onde se está fica
    marcada. */
 const naEntrada = (m, caminho) => caminho === m.href || (m.id && caminho.startsWith(m.href)) || m.itens.some((i) => i.href === caminho);
-function menuDoTopo(menu, caminho) {
-  return `<ul class="contentor menu" data-menu-principal>${menu.map((m, k) => `<li class="menu__entrada" data-entrada>
-      <a class="menu__ligacao" href="${url(m.href)}"${naEntrada(m, caminho) ? ' aria-current="page"' : ''}>${esc(m.nome)}</a>${m.itens.length ? `<button class="menu__abrir" type="button" aria-expanded="false" aria-controls="sub-${k}"><span class="so-leitor">${m.id ? 'Categorias de' : 'Páginas de'} ${esc(m.nome)}</span>${icone('abaixo', 'icone icone--pequeno')}</button>
-      <div class="menu__painel" id="sub-${k}"><ul>${m.id ? `<li class="menu__tudo"><a href="${url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>Tudo em ${esc(m.nome)}</a></li>` : ''}${m.itens.map((i) => `<li><a href="${url(i.href)}"${i.href === caminho ? ' aria-current="page"' : ''}>${esc(i.nome)}</a></li>`).join('')}</ul></div>` : ''}
-    </li>`).join('')}</ul>`;
+/* O nome de uma entrada do menu: as secções e as categorias vêm do catálogo (conteúdo); as páginas fixas do «Sobre Nós», do código. */
+const nomeDe = (L, m, fixo) => (fixo ? L.t(m.nome) : m.nome);
+function menuDoTopo(menu, caminho, L) {
+  return `<ul class="contentor menu" data-menu-principal>${menu.map((m, k) => { const nome = esc(nomeDe(L, m, !m.id)); return `<li class="menu__entrada" data-entrada>
+      <a class="menu__ligacao" href="${L.url(m.href)}"${naEntrada(m, caminho) ? ' aria-current="page"' : ''}>${nome}</a>${m.itens.length ? `<button class="menu__abrir" type="button" aria-expanded="false" aria-controls="sub-${k}"><span class="so-leitor">${esc(L.t(m.id ? 'Categorias de {nome}' : 'Páginas de {nome}', { nome: nomeDe(L, m, !m.id) }))}</span>${icone('abaixo', 'icone icone--pequeno')}</button>
+      <div class="menu__painel" id="sub-${k}"><ul>${m.id ? `<li class="menu__tudo"><a href="${L.url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>${esc(L.t('Tudo em {nome}', { nome: m.nome }))}</a></li>` : ''}${m.itens.map((i) => `<li><a href="${L.url(i.href)}"${i.href === caminho ? ' aria-current="page"' : ''}>${esc(nomeDe(L, i, !m.id))}</a></li>`).join('')}</ul></div>` : ''}
+    </li>`; }).join('')}</ul>`;
 }
-function menuDoTelemovel(menu, caminho) {
-  return `<ul class="contentor">${menu.map((m) => (m.itens.length
-    ? `<li><details${naEntrada(m, caminho) ? ' open' : ''}><summary>${esc(m.nome)}${icone('abaixo', 'icone')}</summary><ul class="menu-telemovel__sub">${m.id ? `<li><a href="${url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>Tudo em ${esc(m.nome)}</a></li>` : ''}${m.itens.map((i) => `<li><a href="${url(i.href)}"${i.href === caminho ? ' aria-current="page"' : ''}>${esc(i.nome)}</a></li>`).join('')}</ul></details></li>`
-    : `<li><a href="${url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>${esc(m.nome)}${icone('seta', 'icone')}</a></li>`)).join('')}</ul>`;
+function menuDoTelemovel(menu, caminho, L) {
+  return `<ul class="contentor">${menu.map((m) => { const nome = esc(nomeDe(L, m, !m.id)); return (m.itens.length
+    ? `<li><details${naEntrada(m, caminho) ? ' open' : ''}><summary>${nome}${icone('abaixo', 'icone')}</summary><ul class="menu-telemovel__sub">${m.id ? `<li><a href="${L.url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>${esc(L.t('Tudo em {nome}', { nome: m.nome }))}</a></li>` : ''}${m.itens.map((i) => `<li><a href="${L.url(i.href)}"${i.href === caminho ? ' aria-current="page"' : ''}>${esc(nomeDe(L, i, !m.id))}</a></li>`).join('')}</ul></details></li>`
+    : `<li><a href="${L.url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>${nome}${icone('seta', 'icone')}</a></li>`); }).join('')}</ul>`;
 }
 
-export function pagina({ loja, versao, api = '', caminho, titulo, tituloSeo, descricao, corpo, imagem, jsonld = [], semRodape = false, indexar = true, menu = [SOBRE_NOS] }) {
+/* O «PT · EN · FR»: a mesma página na outra língua (o caminho sem prefixo), e a da página marcada. */
+const seletorDeLinguas = (L, caminho) => `<nav class="linguas" aria-label="${esc(L.t('Língua'))}">${LINGUAS.map((l) => `<a href="${url(PREFIXO[l] + caminho)}"${l === L.lingua ? ' aria-current="true"' : ''} hreflang="${HTML_LANG[l]}" lang="${HTML_LANG[l]}">${l.toUpperCase()}</a>`).join('')}</nav>`;
+
+export function pagina({ loja, versao, api = '', L, caminho, titulo, tituloSeo, descricao, corpo, imagem, jsonld = [], semRodape = false, indexar = true, menu = [SOBRE_NOS] }) {
   // a página 404 serve qualquer morada que não existe: não tem uma morada sua para dizer ao Google
+  const t = L.t;
   const sem404 = (html) => (caminho === '/404.html' ? '' : html);
   // um nome comprido (os produtos têm os nomes que a dona escreve) vai sem « · Franja Kids»: o Google corta
   // o título a ~60 caracteres e já mostra o nome do site por cima do resultado
   const base = tituloSeo || titulo;
   const tituloCompleto = caminho === '/' ? `${loja.nome} · ${TITULO_INICIO}` : `${base} · ${loja.nome}`.length > 65 ? base : `${base} · ${loja.nome}`;
   return `<!doctype html>
-<html lang="pt-PT">
+<html lang="${HTML_LANG[L.lingua]}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -78,14 +85,14 @@ export function pagina({ loja, versao, api = '', caminho, titulo, tituloSeo, des
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <title>${esc(tituloCompleto)}</title>
 <meta name="description" content="${esc(descricao || loja.descricao)}">
-${robots(indexar)}${caminho === '/' ? Object.entries(VERIFICACOES).map(([n, v]) => `<meta name="${n}" content="${v}">\n`).join('') : ''}${sem404(`<link rel="canonical" href="${absoluto(caminho)}">`)}
+${robots(indexar)}${caminho === '/' ? Object.entries(VERIFICACOES).map(([n, v]) => `<meta name="${n}" content="${v}">\n`).join('') : ''}${sem404(`<link rel="canonical" href="${absoluto(L.prefixo + caminho)}">${LINGUAS.map((l) => `\n<link rel="alternate" hreflang="${HTML_LANG[l]}" href="${absoluto(PREFIXO[l] + caminho)}">`).join('')}\n<link rel="alternate" hreflang="x-default" href="${absoluto(caminho)}">`)}
 <meta name="theme-color" content="#F7EEDF">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="pt_PT">
+<meta property="og:locale" content="${OG_LOCALE[L.lingua]}">
 <meta property="og:site_name" content="${esc(loja.nome)}">
 <meta property="og:title" content="${esc(tituloCompleto)}">
 <meta property="og:description" content="${esc(descricao || loja.descricao)}">
-${sem404(`<meta property="og:url" content="${absoluto(caminho)}">`)}
+${sem404(`<meta property="og:url" content="${absoluto(L.prefixo + caminho)}">`)}
 ${imagemDePartilha(imagem)}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${url('/assets/marca/icone-32.png')}" sizes="32x32">
@@ -96,37 +103,38 @@ ${imagemDePartilha(imagem)}
 <link rel="stylesheet" href="${url('/assets/css/site.css')}?v=${versao}">
 ${jsonld.map(ld).join('\n')}
 </head>
-<body data-base="${BASE_ATTR()}" data-api="${esc(api)}">
-<a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+<body data-base="${BASE_ATTR()}" data-api="${esc(api)}" data-lingua="${L.lingua}">
+<a class="saltar" href="#conteudo">${esc(t('Saltar para o conteúdo'))}</a>
 <header class="topo">
   <div class="contentor topo__barra">
-    <a class="topo__marca" href="${url('/')}" aria-label="Franja Kids, início">${logotipo(92)}</a>
+    <a class="topo__marca" href="${L.url('/')}" aria-label="${esc(t('Franja Kids, início'))}">${logotipo(92)}</a>
     <div class="topo__accoes">
-      <a class="topo__procura" href="${url('/procurar/')}">${icone('procurar', 'icone icone--pequeno')}<span>Procurar</span></a>
-      <a class="redondo topo__procurar" href="${url('/procurar/')}" aria-label="Procurar">${icone('procurar')}</a>
-      <a class="redondo topo__saco" href="${url('/carrinho/')}" aria-label="Carrinho" data-carrinho-ligacao>${icone('saco')}<span class="topo__conta" data-carrinho-conta hidden></span></a>
-      <button class="redondo topo__menu" type="button" data-menu aria-expanded="false" aria-controls="menu-telemovel">${icone('menu', 'icone icone--abrir')}${icone('fechar', 'icone icone--fechar')}<span class="so-leitor">Menu</span></button>
+      ${seletorDeLinguas(L, caminho)}
+      <a class="topo__procura" href="${L.url('/procurar/')}">${icone('procurar', 'icone icone--pequeno')}<span>${esc(t('Procurar'))}</span></a>
+      <a class="redondo topo__procurar" href="${L.url('/procurar/')}" aria-label="${esc(t('Procurar'))}">${icone('procurar')}</a>
+      <a class="redondo topo__saco" href="${L.url('/carrinho/')}" aria-label="${esc(t('Carrinho'))}" data-carrinho-ligacao>${icone('saco')}<span class="topo__conta" data-carrinho-conta hidden></span></a>
+      <button class="redondo topo__menu" type="button" data-menu aria-expanded="false" aria-controls="menu-telemovel">${icone('menu', 'icone icone--abrir')}${icone('fechar', 'icone icone--fechar')}<span class="so-leitor">${esc(t('Menu'))}</span></button>
     </div>
   </div>
-  <nav class="topo__nav" aria-label="Principal">${menuDoTopo(menu, caminho)}</nav>
+  <nav class="topo__nav" aria-label="${esc(t('Principal'))}">${menuDoTopo(menu, caminho, L)}</nav>
 </header>
-<nav id="menu-telemovel" class="menu-telemovel" aria-label="Principal" hidden>
-  ${menuDoTelemovel(menu, caminho)}
-  <div class="contentor menu-telemovel__fim"><a href="https://www.instagram.com/${loja.instagram}/">${icone('instagram', 'icone icone--pequeno')}@${loja.instagram}</a><a href="${url('/contactos/')}">Contactos</a></div>
+<nav id="menu-telemovel" class="menu-telemovel" aria-label="${esc(t('Principal'))}" hidden>
+  ${menuDoTelemovel(menu, caminho, L)}
+  <div class="contentor menu-telemovel__fim"><a href="https://www.instagram.com/${loja.instagram}/">${icone('instagram', 'icone icone--pequeno')}@${loja.instagram}</a><a href="${L.url('/contactos/')}">${esc(t('Contactos'))}</a></div>
 </nav>
 <script>/* o número do carrinho já no primeiro desenho (a passagem entre páginas não pisca); o site.js mantém-no. A chave é a do site.js (CHAVE). */try{const n=(JSON.parse(localStorage.getItem('franja:carrinho:v2'))||[]).reduce((s,i)=>s+(i&&typeof i==='object'&&typeof i.slug==='string'&&i.slug?Math.min(20,Math.max(1,Math.floor(Number(i.qtd))||1)):0),0);if(n>0){const b=document.querySelector('[data-carrinho-conta]');b.textContent=n;b.hidden=false}}catch(e){}</script>
 
 <main id="conteudo">
 ${corpo}
 </main>
-${semRodape ? '' : rodape(loja, menu)}
+${semRodape ? '' : rodape(loja, menu, L)}
 <dialog class="gaveta" id="gaveta" aria-labelledby="gaveta-titulo">
-  <div class="gaveta__topo"><h2 id="gaveta-titulo">Juntámos ao carrinho</h2><button class="redondo" type="button" data-fechar aria-label="Fechar">${icone('fechar')}</button></div>
+  <div class="gaveta__topo"><h2 id="gaveta-titulo">${esc(t('Juntámos ao carrinho'))}</h2><button class="redondo" type="button" data-fechar aria-label="${esc(t('Fechar'))}">${icone('fechar')}</button></div>
   <div class="gaveta__corpo" data-gaveta-corpo></div>
   <div class="gaveta__fim">
     <p class="progresso" data-progresso></p>
-    <a class="botao botao--cheio" href="${url('/carrinho/')}">Ver o carrinho</a>
-    <button class="botao botao--linha" type="button" data-fechar>Continuar a ver</button>
+    <a class="botao botao--cheio" href="${L.url('/carrinho/')}">${esc(t('Ver o carrinho'))}</a>
+    <button class="botao botao--linha" type="button" data-fechar>${esc(t('Continuar a ver'))}</button>
   </div>
 </dialog>
 <p class="so-leitor" aria-live="polite" data-anuncio></p>
@@ -139,31 +147,32 @@ ${semRodape ? '' : rodape(loja, menu)}
 // O BASE vai no body para o JavaScript montar caminhos (fotografias e ligações do carrinho).
 const BASE_ATTR = () => esc(url(''));
 
-export function rodape(loja, menu = []) {
+export function rodape(loja, menu = [], L) {
+  const t = L.t;
   return `<footer class="rodape">
   <div class="contentor rodape__grelha">
     <div class="rodape__marca">
-      <a href="${url('/')}" aria-label="Franja Kids, início">${logotipo(140, 'logotipo logotipo--rodape')}</a>
+      <a href="${L.url('/')}" aria-label="${esc(t('Franja Kids, início'))}">${logotipo(140, 'logotipo logotipo--rodape')}</a>
       <p>${esc(loja.slogan)}</p>
       <div class="rodape__redes">
-        <a class="redondo" href="https://www.instagram.com/${loja.instagram}/" aria-label="Instagram da Franja Kids">${icone('instagram')}</a>
-        <a class="redondo" href="https://ig.me/m/${loja.instagram}" aria-label="Enviar uma mensagem">${icone('mensagem')}</a>
+        <a class="redondo" href="https://www.instagram.com/${loja.instagram}/" aria-label="${esc(t('Instagram da Franja Kids'))}">${icone('instagram')}</a>
+        <a class="redondo" href="https://ig.me/m/${loja.instagram}" aria-label="${esc(t('Enviar uma mensagem'))}">${icone('mensagem')}</a>
       </div>
     </div>
     <nav class="rodape__coluna" aria-labelledby="rodape-loja">
-      <h2 id="rodape-loja">Loja</h2>
-      <ul>${menu.filter((m) => m.id).map((m) => `<li><a href="${url(m.href)}">${esc(m.nome)}</a></li>`).join('')}<li><a href="${url('/procurar/')}">Procurar</a></li></ul>
+      <h2 id="rodape-loja">${esc(t('Loja'))}</h2>
+      <ul>${menu.filter((m) => m.id).map((m) => `<li><a href="${L.url(m.href)}">${esc(m.nome)}</a></li>`).join('')}<li><a href="${L.url('/procurar/')}">${esc(t('Procurar'))}</a></li></ul>
     </nav>
     <nav class="rodape__coluna" aria-labelledby="rodape-ajuda">
-      <h2 id="rodape-ajuda">Ajuda</h2>
-      <ul><li><a href="${url('/como-funciona/')}">Como funciona</a></li><li><a href="${url('/envios/')}">Envios e prazos</a></li><li><a href="${url('/trocas-e-devolucoes/')}">Trocas e devoluções</a></li><li><a href="${url('/contactos/')}">Contactos</a></li><li><a href="${url('/informacoes-legais/')}">Informações legais</a></li></ul>
+      <h2 id="rodape-ajuda">${esc(t('Ajuda'))}</h2>
+      <ul><li><a href="${L.url('/como-funciona/')}">${esc(t('Como funciona'))}</a></li><li><a href="${L.url('/envios/')}">${esc(t('Envios e prazos'))}</a></li><li><a href="${L.url('/trocas-e-devolucoes/')}">${esc(t('Trocas e devoluções'))}</a></li><li><a href="${L.url('/contactos/')}">${esc(t('Contactos'))}</a></li><li><a href="${L.url('/informacoes-legais/')}">${esc(t('Informações legais'))}</a></li></ul>
     </nav>
   </div>
   <div class="contentor rodape__legal">
     <p>© ${new Date().getFullYear()} ${esc(loja.nome)}</p>
     <ul>
-      <li><a href="${url('/termos/')}">Termos e condições</a></li>
-      <li><a href="${url('/privacidade/')}">Política de privacidade</a></li>
+      <li><a href="${L.url('/termos/')}">${esc(t('Termos e condições'))}</a></li>
+      <li><a href="${L.url('/privacidade/')}">${esc(t('Política de privacidade'))}</a></li>
       <li>${livroReclamacoes()}</li>
     </ul>
   </div>

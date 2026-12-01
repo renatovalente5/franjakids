@@ -14,6 +14,8 @@ import { pagina, SOBRE_NOS } from './layout.mjs';
 import { VERIFICACOES, INDEXNOW } from './seo.mjs';
 import { inicio, listas, seccoesComProdutos, produto, carrinho, finalizar, obrigado, procurar, sobre, naoEncontrada, feitaPorEncomenda } from './paginas.mjs';
 import { paginasDeTexto } from './textos.mjs';
+import { LINGUAS, PREFIXO } from './i18n/frases.mjs';
+import { criarContextoDeLingua } from './i18n/contexto.mjs';
 
 const SAIDA = RAIZ + '_site/';
 /* O Worker das encomendas (docs/ENCOMENDAS.md). Sem ele (a pré-visualização, enquanto o Worker não está no
@@ -82,23 +84,27 @@ for (const p of produtos) p._porEncomenda = feitaPorEncomenda(p);
 for (const p of produtos) for (const f of p.fotos) if (!FOTOS[f]) { console.error(`falta a versão web de «${f}»: correr python3 scripts/imagens.py`); process.exit(1); }
 
 const seccoes = seccoesComProdutos(cat, produtos);
-const ctx = { loja, catalogo, cat, produtos, seccoes, api: API };
-/* O menu principal: as secções com produtos (cada uma com as suas categorias com produtos) e o «Sobre Nós». */
-const menu = [...seccoes.map((s) => ({ id: s.id, nome: s.nome, href: s.href, itens: s.itens.map((i) => ({ nome: i.nome, href: i.href })) })), SOBRE_NOS];
-
-// ── Páginas ──
-const lista = [
-  inicio(ctx),
-  ...listas(ctx),
-  ...produtos.map((p) => produto(ctx, p)),
-  carrinho(ctx),
-  finalizar({ ...ctx, termosUrl: '/termos/' }),
-  obrigado(ctx),
-  procurar(ctx),
-  sobre(ctx),
-  ...paginasDeTexto(loja),
-  naoEncontrada(seccoes),
-];
+/* Cada página gera-se uma vez por língua (as funções de página recebem `L` e devolvem o `caminho` sem prefixo;
+   o ficheiro vai para PREFIXO[língua] + caminho). */
+const paginasDaLingua = (L) => {
+  const ctx = { loja, catalogo, cat, produtos, seccoes, api: API, L };
+  /* O menu principal: as secções com produtos (cada uma com as suas categorias com produtos) e o «Sobre Nós». */
+  const menu = [...seccoes.map((s) => ({ id: s.id, nome: s.nome, href: s.href, itens: s.itens.map((i) => ({ nome: i.nome, href: i.href })) })), SOBRE_NOS];
+  return [
+    inicio(ctx),
+    ...listas(ctx),
+    ...produtos.map((p) => produto(ctx, p)),
+    carrinho(ctx),
+    finalizar({ ...ctx, termosUrl: '/termos/' }),
+    obrigado(ctx),
+    procurar(ctx),
+    sobre(ctx),
+    ...paginasDeTexto(loja, L),
+    naoEncontrada(ctx),
+  ].map((pg) => ({ ...pg, L, menu, destino: PREFIXO[L.lingua] + pg.caminho }));
+};
+const porLingua = Object.fromEntries(LINGUAS.map((l) => [l, paginasDaLingua(criarContextoDeLingua(l))]));
+const lista = LINGUAS.flatMap((l) => porLingua[l]);
 
 const versao = createHash('sha1').update(readFileSync(RAIZ + 'assets/css/site.css')).update(readFileSync(RAIZ + 'assets/js/site.js')).digest('hex').slice(0, 8);
 rmSync(SAIDA, { recursive: true, force: true });
@@ -106,16 +112,16 @@ mkdirSync(SAIDA, { recursive: true });
 const html = {};
 const erros = [];
 for (const pg of lista) {
-  const ficheiro = pg.caminho.endsWith('.html') ? pg.caminho : pg.caminho + 'index.html';
-  html[ficheiro] = pagina({ loja, versao, api: API, menu, ...pg });
+  const ficheiro = pg.destino.endsWith('.html') ? pg.destino : pg.destino + 'index.html';
+  html[ficheiro] = pagina({ loja, versao, api: API, ...pg });
   mkdirSync(SAIDA + ficheiro.slice(0, ficheiro.lastIndexOf('/')), { recursive: true });
   writeFileSync(SAIDA + ficheiro, html[ficheiro]);
 }
 
 // Ligações internas: cada página tem de existir, e nenhuma ligação leva «?» (as secções e as categorias são
 // páginas: um filtro com «?» o Google não lê, e já não há nenhum).
-const caminhos = new Set(lista.map((p) => p.caminho));
-if (caminhos.size !== lista.length) erros.push('há duas páginas com o mesmo endereço: ' + lista.map((p) => p.caminho).filter((c, i, t) => t.indexOf(c) !== i).join(', '));
+const caminhos = new Set(lista.map((p) => p.destino));
+if (caminhos.size !== lista.length) erros.push('há duas páginas com o mesmo endereço: ' + lista.map((p) => p.destino).filter((c, i, t) => t.indexOf(c) !== i).join(', '));
 for (const [f, h] of Object.entries(html)) {
   for (const [, alvo] of h.matchAll(/href="([^"]+)"/g)) {
     if (!alvo.startsWith(BASE + '/') || alvo.startsWith(BASE + '/assets/')) continue;
@@ -190,7 +196,7 @@ const dataDe = (fontes) => {
   try { return execFileSync('git', ['log', '-1', '--format=%cI', '--', ...COMUNS, ...fontes], { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null; } catch { return null; }
 };
 if (!comGit) console.warn('aviso: sem a história do git, o sitemap vai sem <lastmod>');
-const noSitemap = lista.filter((p) => p.indexar !== false && !p.caminho.endsWith('.html'));
+const noSitemap = porLingua.pt.filter((p) => p.indexar !== false && !p.caminho.endsWith('.html'));
 writeFileSync(SAIDA + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${noSitemap.map((p) => { const d = dataDe(p.fontes || []); return `<url><loc>${absoluto(p.caminho)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`; }).join('\n')}\n</urlset>\n`);
 /* O favicon.ico na raiz: os browsers e os leitores de feeds pedem-no mesmo com o <link rel="icon">, e era um 404.
    (O .nojekyll do GitHub Pages já não se escreve: o site é servido pela Cloudflare, onde ele aparecia como ficheiro.) */

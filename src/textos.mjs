@@ -6,7 +6,7 @@ import {
   COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, formularioLivreResolucao,
   textoGarantia, ralHtml, destinatariosHtml, direitosHtml, notaChamada, BOTAO_ENCOMENDA,
 } from '../legal-comum/index.mjs';
-import { url, esc, euro, euroRedondo, icone, porConfirmar } from './util.mjs';
+import { esc, euro, euroRedondo, icone, porConfirmar } from './util.mjs';
 import { MEIOS_ONLINE, zonaSobConsulta } from './lib/regras.mjs';
 import { texto, coracao, mensagemInstagram } from './paginas.mjs';
 
@@ -27,7 +27,7 @@ const identificacao = (e) => `<ul>
 
 const cartoes = (itens, classe = '') => `<ul class="cartoes-ajuda${classe ? ` ${classe}` : ''}">${itens.map(([i, t, d]) => `<li><span class="passos__icone">${icone(i)}</span><div><h2>${t}</h2><p>${d}</p></div></li>`).join('')}</ul>`;
 
-export function paginasDeTexto(loja) {
+export function paginasDeTexto(loja, L) {
   const e = loja.empresa;
   const ent = loja.entrega;
   const zona = (id) => ent.zonas.find((z) => z.id === id);
@@ -72,7 +72,7 @@ export function paginasDeTexto(loja) {
     ? 'Assim que o pagamento entra, recebe por email a confirmação da encomenda, com o resumo, as condições de desistência e a ligação para os termos e condições.'
     : 'Recebe logo por email o resumo da encomenda, com as condições de desistência e a ligação para os termos e condições, e outro email quando o pagamento entrar.';
   const comoSeFaz = () => {
-    const comum = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos, linguas: ['português'], urlTermos: url('/termos/'), prazoConfirmacao: 'ao fim do próprio dia', arquivo: '10 anos' });
+    const comum = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos, linguas: ['português'], urlTermos: L.url('/termos/'), prazoConfirmacao: 'ao fim do próprio dia', arquivo: '10 anos' });
     if (!comum.includes(AVISO_COMUM)) throw new Error('legal-comum: a frase dos emails em «Como se faz a encomenda» mudou; rever src/textos.mjs');
     const h = comum
       .replace(`Pode pagar por ${MEIOS_ONLINE.join(', ')}.`, `Pode pagar por ${meios}.`)
@@ -115,7 +115,7 @@ ${cartoes([
 <h2>Personalização opcional</h2>
 <p>Em alguns artigos, o nome é opcional: marca a caixa para o acrescentar, e o acréscimo aparece logo no preço.</p>
 <h2>Trocas e devoluções</h2>
-<p>Os artigos personalizados são feitos só para ti, por isso não têm troca nem devolução por desistência. <a href="${url('/trocas-e-devolucoes/')}">Trocas e devoluções</a></p>
+<p>Os artigos personalizados são feitos só para ti, por isso não têm troca nem devolução por desistência. <a href="${L.url('/trocas-e-devolucoes/')}">Trocas e devoluções</a></p>
 <h2>${coracao('Tens outra ideia? ♡')}</h2>
 <p>Se procuras uma personalização diferente das que encontras no site, fala connosco no Instagram: combinamos contigo e mandamos-te a pré-visualização antes de produzir.</p>
 ${falarNoInstagram}`,
@@ -165,7 +165,7 @@ ${falarNoInstagram}`,
 <p>Os prazos de preparação e transporte são distintos e podem variar. A página de cada artigo diz o prazo dele.</p>
 <h2>Quanto custam os portes de envio?</h2>
 ${listaDasPerguntas}
-<p>Podes consultar todas as informações em <a href="${url('/envios/')}">Envios e prazos</a>.</p>
+<p>Podes consultar todas as informações em <a href="${L.url('/envios/')}">Envios e prazos</a>.</p>
 ${mao ? `<h2>Posso levantar a minha encomenda em mão?</h2>
 <p>${coracao('Claro que sim! ♡')}</p>
 <p>Podes levantar a tua encomenda gratuitamente em ${esc(ent.concelho)}. Basta selecionares a opção «${esc(mao.nome)}» ao finalizar a compra.</p>
@@ -181,7 +181,7 @@ ${online ? `<p>Podes pagar por ${meios}, no fim da encomenda. O pagamento é fei
 <p>Nos artigos não personalizados, podes exercer o direito de livre resolução no prazo legal de 14 dias após a receção, nas condições previstas na nossa política de devoluções.</p>
 <p>Os artigos feitos de acordo com as tuas especificações ou claramente personalizados estão, em regra, excluídos desse direito.</p>
 <p>Se receberes um artigo com defeito ou diferente do encomendado, entra em contacto connosco para resolvermos a situação, respeitando os teus direitos legais.</p>
-<p>Consulta a página <a href="${url('/trocas-e-devolucoes/')}">Trocas e devoluções</a> para mais informações.</p>
+<p>Consulta a página <a href="${L.url('/trocas-e-devolucoes/')}">Trocas e devoluções</a> para mais informações.</p>
 <h2>Como indico o nome ou a personalização que pretendo?</h2>
 <p>Nos artigos personalizáveis, encontrarás um campo para indicares o nome, a frase ou os detalhes pretendidos.</p>
 <p>Confirma sempre a escrita antes de finalizares a encomenda, pois cada peça será preparada de acordo com as informações fornecidas.</p>
@@ -200,7 +200,7 @@ ${online ? `<p>Podes pagar por ${meios}, no fim da encomenda. O pagamento é fei
 <p>Se tens uma frase, um nome ou uma ideia diferente daquilo que encontras na nossa loja, fala connosco.</p>
 <p>Vamos adorar conhecer a tua ideia e verificar se conseguimos torná-la realidade!</p>
 <h2>Não encontraste a resposta que procuravas?</h2>
-<p>${coracao(`Estamos à distância de uma mensagem. Entra em contacto connosco através do Instagram ou dos nossos <a href="${url('/contactos/')}">canais de atendimento</a>. ♡`)}</p>
+<p>${coracao(`Estamos à distância de uma mensagem. Entra em contacto connosco através do Instagram ou dos nossos <a href="${L.url('/contactos/')}">canais de atendimento</a>. ♡`)}</p>
 ${falarNoInstagram}`,
     'Perguntas frequentes da Franja Kids: prazos, portes, levantamento em mão, envios para o estrangeiro, pagamento, trocas e personalização.'),
 

@@ -70,6 +70,10 @@ h1, h2, h3 { font-weight: 400; }
 .topo__marca img { width: 88px; }
 .topo__nav, .topo__procura { display: none; }
 .topo__accoes { display: flex; align-items: center; gap: 2px; }
+.linguas { display: flex; align-items: center; margin-right: 4px; font-size: .8125rem; font-weight: 700; letter-spacing: .02em; }
+.linguas a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 5px; color: var(--tinta-suave); text-decoration: none; }
+.linguas a + a::before { content: "·"; margin-right: 10px; color: var(--linha); }
+.linguas a[aria-current="true"] { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
 /* O menu do telemóvel ocupa o ecrã todo, debaixo do topo (que fica, com o «X»). Vive fora do <header>: o
    backdrop-filter do topo faria dele a caixa de um position: fixed lá dentro. */
 :root { --altura-topo: 76px; }

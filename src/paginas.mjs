@@ -5,7 +5,7 @@
 // ctx = { loja, catalogo, cat (R.catalogoDe), produtos (os do site, já pela ordem), seccoes (seccoesComProdutos), api }
 import { BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
 import * as R from './lib/regras.mjs';
-import { url, esc, euro, euroRedondo, foto, icone, FOTOS } from './util.mjs';
+import { esc, euro, euroRedondo, foto, icone, FOTOS } from './util.mjs';
 import { SECCOES, TITULOS, resumir, descricaoDoProduto, tituloDoProduto, ldSite, ldLoja, ldMigalhas, ldProduto } from './seo.mjs';
 
 const zonaMao = (loja) => loja.entrega.zonas.find((z) => z.id === 'mao' && !R.zonaSobConsulta(z));
@@ -49,7 +49,7 @@ export function destinoDaLoja(seccoes) {
 const fontesDe = (lista, todas = false) => [R.FICHEIROS.fotos, ...lista.flatMap((p) => [R.ficheiroDoArtigo(p.slug), ...(todas ? p.fotos : p.fotos.slice(0, 1)).map(R.ficheiroDaFoto)])];
 
 /** As migalhas à vista: [[nome, caminho], …]; a última é a página onde se está (sem ligação). */
-const navMigalhas = (itens) => `<nav aria-label="Estás aqui"><ol class="migalhas">${itens.map(([n, c], i) => (i < itens.length - 1 ? `<li><a href="${url(c)}">${esc(n)}</a></li>` : `<li aria-current="page">${esc(n)}</li>`)).join('')}</ol></nav>`;
+const navMigalhas = (L, itens) => `<nav aria-label="Estás aqui"><ol class="migalhas">${itens.map(([n, c], i) => (i < itens.length - 1 ? `<li><a href="${L.url(c)}">${esc(n)}</a></li>` : `<li aria-current="page">${esc(n)}</li>`)).join('')}</ol></nav>`;
 
 /* Uma descrição para o Google tem de dizer alguma coisa (50 a 160 caracteres): uma frase curta, ou nenhuma, leva o
    resto. */
@@ -70,8 +70,8 @@ export function precoHtml(p, classe = 'cartao__preco') {
 /* Um cartão de produto. Numa grelha, os primeiros (os que se vêem logo, até 4 por fila) carregam sem esperar
    (`lazy: false`) e o 1.º com prioridade: é a imagem maior do ecrã (o LCP), e «lazy» atrasava-a. A etiqueta
    «Personalizável» não vai nos produtos das secções personalizadas (lá, é tudo). */
-export function cartao(p, { sizes = '(min-width: 1024px) 270px, (min-width: 768px) 30vw, 45vw', selo = !SECCOES_PERSONALIZADAS.has(p._seccao), prioridade = false, lazy = true } = {}) {
-  return `<a class="cartao" href="${url(`/produtos/${p.slug}/`)}">`
+export function cartao(L, p, { sizes = '(min-width: 1024px) 270px, (min-width: 768px) 30vw, 45vw', selo = !SECCOES_PERSONALIZADAS.has(p._seccao), prioridade = false, lazy = true } = {}) {
+  return `<a class="cartao" href="${L.url(`/produtos/${p.slug}/`)}">`
     + `<div class="cartao__foto">${foto(p.fotos[0], { sizes, alt: '', prioridade, lazy })}${p._esgotado ? '<span class="cartao__selo cartao__selo--esgotado">Esgotado</span>' : selo && p._pers ? '<span class="cartao__selo">Personalizável</span>' : ''}</div>`
     + `<h3>${esc(p.nome)}</h3>${precoHtml(p)}</a>`;
 }
@@ -104,7 +104,7 @@ const coresDoCartao = (i, n) => (R.CORES_DOS_CARTOES.includes(i.cor)
 /* A fotografia de uma secção na montra: a dela, ou a do primeiro produto. */
 const fotoDaSeccao = (s) => (s.foto && FOTOS[s.foto] ? s.foto : s.produtos[0].fotos[0]);
 
-export function inicio({ loja, produtos, seccoes }) {
+export function inicio({ loja, produtos, seccoes, L }) {
   const presentes = seccoes.find((s) => s.id === 'presentes');
   const paraQuem = (presentes?.itens || []).filter((i) => i.foto && FOTOS[i.foto]);
   const destaques = produtos.filter((p) => p.destaque === true);
@@ -128,7 +128,7 @@ export function inicio({ loja, produtos, seccoes }) {
     <h1 id="t-heroi">Tu imaginas, nós personalizamos.</h1>
     <p>Roupa e presentes com nome, feitos por encomenda para bebés, crianças e família.</p>
     <div class="heroi__botoes">
-      <a class="botao botao--cheio" href="${url(destino.href)}">${destino.texto}</a>
+      <a class="botao botao--cheio" href="${L.url(destino.href)}">${destino.texto}</a>
       ${paraQuem.length ? `<a class="ligacao" href="#ocasioes">Ver ocasiões ${icone('seta', 'icone icone--pequeno')}</a>` : ''}
     </div>
   </div>
@@ -148,31 +148,31 @@ ${paraQuem.length ? `
 <section id="ocasioes" class="seccao" aria-labelledby="t-ocasioes">
   <div class="contentor seccao__topo"><h2 id="t-ocasioes">Para quem é?</h2></div>
   <ul class="contentor ocasioes">
-    ${paraQuem.map((i, n) => `<li><a class="ocasioes__cartao ${coresDoCartao(i, n).map((c, k) => `ocasioes__cartao--${k ? 'largo-' : ''}${c}`).join(' ')}" href="${url(i.href)}"><span class="ocasioes__nome">${esc(nomeParaQuem(i.nome))}</span>${foto(i.foto, { sizes: '116px', alt: '', classe: 'ocasioes__foto' })}${icone('seta', 'icone icone--pequeno ocasioes__seta')}</a></li>`).join('\n    ')}
+    ${paraQuem.map((i, n) => `<li><a class="ocasioes__cartao ${coresDoCartao(i, n).map((c, k) => `ocasioes__cartao--${k ? 'largo-' : ''}${c}`).join(' ')}" href="${L.url(i.href)}"><span class="ocasioes__nome">${esc(nomeParaQuem(i.nome))}</span>${foto(i.foto, { sizes: '116px', alt: '', classe: 'ocasioes__foto' })}${icone('seta', 'icone icone--pequeno ocasioes__seta')}</a></li>`).join('\n    ')}
   </ul>
 </section>
 ` : ''}
 <section class="seccao" aria-labelledby="t-loja">
   <div class="contentor seccao__topo"><h2 id="t-loja">O que fazemos</h2></div>
   <ul class="fila montra" style="--n:${Math.max(1, Math.min(6, seccoes.length))}">
-    ${seccoes.map((s) => `<li><a href="${url(s.href)}">${foto(fotoDaSeccao(s), { sizes: '(min-width: 1024px) 240px, 60vw', alt: '', classe: 'montra__foto' })}<span class="montra__nome">${esc(s.nome)}${icone('seta', 'icone icone--pequeno')}</span></a></li>`).join('\n    ')}
+    ${seccoes.map((s) => `<li><a href="${L.url(s.href)}">${foto(fotoDaSeccao(s), { sizes: '(min-width: 1024px) 240px, 60vw', alt: '', classe: 'montra__foto' })}<span class="montra__nome">${esc(s.nome)}${icone('seta', 'icone icone--pequeno')}</span></a></li>`).join('\n    ')}
   </ul>
 </section>
 ${destaques.length ? `
 <section class="seccao" aria-labelledby="t-destaques">
   <div class="contentor seccao__topo">
     <h2 id="t-destaques">Mais pedidos</h2>
-    <a class="ligacao" href="${url(destino.href)}">Ver tudo ${icone('seta', 'icone icone--pequeno')}</a>
+    <a class="ligacao" href="${L.url(destino.href)}">Ver tudo ${icone('seta', 'icone icone--pequeno')}</a>
   </div>
   <ul class="fila produtos">
-    ${destaques.map((p) => `<li>${cartao(p, { sizes: '(min-width: 1024px) 270px, 66vw', selo: false })}</li>`).join('\n    ')}
+    ${destaques.map((p) => `<li>${cartao(L, p, { sizes: '(min-width: 1024px) 270px, 66vw', selo: false })}</li>`).join('\n    ')}
   </ul>
 </section>
 ` : ''}
 <section id="como-funciona" class="seccao" aria-labelledby="t-como">
   <div class="contentor seccao__topo">
     <h2 id="t-como">Como funciona</h2>
-    <a class="ligacao" href="${url('/como-funciona/')}">Saber mais ${icone('seta', 'icone icone--pequeno')}</a>
+    <a class="ligacao" href="${L.url('/como-funciona/')}">Saber mais ${icone('seta', 'icone icone--pequeno')}</a>
   </div>
   <ol class="contentor passos">
     ${passos.map(([t, d, i]) => `<li><span class="passos__icone">${icone(i)}</span><h3>${t}</h3><p>${d}</p></li>`).join('\n    ')}
@@ -187,7 +187,7 @@ ${destaques.length ? `
       <p class="sobre__abertura">${HISTORIA_ABERTURA}</p>
       ${HISTORIA.map((t) => `<p>${t}</p>`).join('\n      ')}
       <p class="sobre__fecho">${HISTORIA_FECHO}</p>
-      <a class="botao botao--linha" href="${url('/sobre/')}">Sobre nós</a>
+      <a class="botao botao--linha" href="${L.url('/sobre/')}">Sobre nós</a>
     </div>
   </div>
 </section>
@@ -209,7 +209,8 @@ ${destaques.length ? `
 /* As pastilhas são ligações entre páginas (o Google não lê filtros com «?»): «Tudo» e as categorias da secção, com
    a da página onde se está marcada. */
 function listagem(ctx, s, i = null) {
-  const pastilha = (href, texto, ativa) => `<a class="pastilha" href="${url(href)}"${ativa ? ' aria-current="page"' : ''}>${esc(texto)}</a>`;
+  const { L } = ctx;
+  const pastilha = (href, texto, ativa) => `<a class="pastilha" href="${L.url(href)}"${ativa ? ' aria-current="page"' : ''}>${esc(texto)}</a>`;
   const meus = i ? i.produtos : s.produtos;
   const titulo = i ? i.nome : s.nome;
   const frase = i ? i.frase || s.frase : s.frase;
@@ -228,7 +229,7 @@ function listagem(ctx, s, i = null) {
     jsonld: [ldMigalhas(migalhas)],
     fontes: fontesDe(meus),
     corpo: `<section class="contentor pagina" aria-labelledby="t-linha">
-  ${i ? navMigalhas(migalhas) : ''}
+  ${i ? navMigalhas(L, migalhas) : ''}
   <h1 id="t-linha">${esc(titulo)}</h1>
   ${frase ? `<p>${esc(frase)}</p>` : ''}
   <div class="filtros" data-filtros>
@@ -239,7 +240,7 @@ function listagem(ctx, s, i = null) {
   </div>
   <h2 class="contagem">${meus.length} ${meus.length === 1 ? 'artigo' : 'artigos'}</h2>
   <ul class="grelha" data-grelha>
-    ${meus.map((p, k) => `<li>${cartao(p, { prioridade: k === 0, lazy: k >= 4, selo: !SECCOES_PERSONALIZADAS.has(s.id) && !SECCOES_PERSONALIZADAS.has(p._seccao) })}</li>`).join('\n    ')}
+    ${meus.map((p, k) => `<li>${cartao(L, p, { prioridade: k === 0, lazy: k >= 4, selo: !SECCOES_PERSONALIZADAS.has(s.id) && !SECCOES_PERSONALIZADAS.has(p._seccao) })}</li>`).join('\n    ')}
   </ul>
 </section>`,
   };
@@ -275,7 +276,7 @@ function semPreco(p) {
 /* O AVISO DE STOCK (20 nov 2026, o pedido da loja; docs/MENU-E-CATEGORIAS.md §6): num produto esgotado, ou com um
    tamanho, uma cor ou uma escolha esgotados, a cliente deixa o email e o Worker das encomendas guarda o pedido. A
    loja avisa quando quiser, no painel. Só com o Worker no ar (a pré-visualização não tem para onde mandar). */
-function avisoDeStock(p, esgotados) {
+function avisoDeStock(L, p, esgotados) {
   const variantes = p._esgotado ? [] : esgotados;
   const so = (g) => variantes.every((v) => v.grupo === g);
   const pergunta = so('Tamanho') ? 'Esgotado o tamanho que procuras?' : so('Cor') ? 'Esgotada a cor que procuras?' : 'Esgotado o que procuras?';
@@ -283,7 +284,7 @@ function avisoDeStock(p, esgotados) {
       ${variantes.length ? `<div class="campo"><label for="aviso-variante">O que procuras</label><select id="aviso-variante" name="variante">${variantes.map((v) => `<option value="${esc(JSON.stringify(v))}">${esc(v.grupo === 'Tamanho' || v.grupo === 'Cor' ? `${v.grupo} ${v.valor}` : `${v.grupo}: ${v.valor}`)}</option>`).join('')}</select></div>` : ''}
       <div class="campo"><label for="aviso-email">Email</label><input id="aviso-email" name="email" type="email" autocomplete="email" required aria-describedby="aviso-email-erro"><p class="campo__erro" id="aviso-email-erro" data-erro></p></div>
       <button class="botao botao--cheio" type="submit">Avisa-me</button>
-      <p class="campo__pista">Usamos o email só para este aviso, uma vez: depois apagamo-lo (e ao fim de 6 meses, se não voltar). <a href="${url('/privacidade/')}">Privacidade</a></p>
+      <p class="campo__pista">Usamos o email só para este aviso, uma vez: depois apagamo-lo (e ao fim de 6 meses, se não voltar). <a href="${L.url('/privacidade/')}">Privacidade</a></p>
     </form>
     <p class="aviso-stock__feito" data-aviso-feito role="status" tabindex="-1" hidden></p>`;
   return p._esgotado
@@ -304,7 +305,7 @@ function prazoDaPeca(loja, p) {
   return `Sai em ${preparar}.`;
 }
 
-export function produto({ loja, catalogo, produtos, seccoes, api }, p) {
+export function produto({ loja, catalogo, produtos, seccoes, api, L }, p) {
   const principal = p._categorias[0];
   const s = seccoes.find((x) => x.id === R.seccaoDaChave(principal));
   const categoria = s.itens.find((x) => x.chave === principal);
@@ -372,7 +373,7 @@ export function produto({ loja, catalogo, produtos, seccoes, api }, p) {
     jsonld,
     fontes: [...fontesDe([p], true), ...fontesDe(outros)],
     corpo: `<div class="contentor">
-  <nav aria-label="Estás aqui"><ol class="migalhas">${migalhas.map(([n, c]) => `<li><a href="${url(c)}">${esc(n)}</a></li>`).join('')}</ol></nav>
+  <nav aria-label="Estás aqui"><ol class="migalhas">${migalhas.map(([n, c]) => `<li><a href="${L.url(c)}">${esc(n)}</a></li>`).join('')}</ol></nav>
   <div class="ficha">
     <div class="galeria" data-galeria>
       <div class="galeria__principal">${fotos.map((f, i) => `<div${i ? ' hidden' : ''} data-foto-grande="${i}">${foto(f, { sizes: '(min-width: 1024px) 600px, calc(100vw - 40px)', prioridade: i === 0 })}</div>`).join('')}</div>
@@ -389,15 +390,15 @@ export function produto({ loja, catalogo, produtos, seccoes, api }, p) {
         ${p.preco == null || p._esgotado ? semPreco(p) : grupos.join('\n        ') + personalizar + campoTexto}
         ${comprar}
       </form>
-      ${comAviso ? avisoDeStock(p, esgotados) : ''}
+      ${comAviso ? avisoDeStock(L, p, esgotados) : ''}
       <ul class="ficha__linhas">
         <li>${icone('relogio', 'icone icone--pequeno')}<span>${prazoDaPeca(loja, p)} Depois, até ${esc(loja.entrega.prazoContinente)} por CTT no continente${mao ? `, ou levantamento em mão em ${esc(loja.entrega.concelho)}, sem portes` : ''}.</span></li>
-        <li>${icone('troca', 'icone icone--pequeno')}<span>${ps?.obrigatoria ? 'Por ser personalizada, esta peça não tem troca nem devolução por desistência.' : ps ? 'Sem personalização, tens 14 dias para desistir; com personalização, não há troca nem devolução por desistência.' : 'Tens 14 dias para desistir depois de receberes.'} <a href="${url('/trocas-e-devolucoes/')}">Trocas e devoluções</a></span></li>
+        <li>${icone('troca', 'icone icone--pequeno')}<span>${ps?.obrigatoria ? 'Por ser personalizada, esta peça não tem troca nem devolução por desistência.' : ps ? 'Sem personalização, tens 14 dias para desistir; com personalização, não há troca nem devolução por desistência.' : 'Tens 14 dias para desistir depois de receberes.'} <a href="${L.url('/trocas-e-devolucoes/')}">Trocas e devoluções</a></span></li>
       </ul>
     </div>
   </div>
 </div>
-${outros.length ? `<section class="seccao" aria-labelledby="t-mais"><div class="contentor seccao__topo"><h2 id="t-mais">Também podes gostar</h2></div><ul class="contentor grelha">${outros.map((o) => `<li>${cartao(o)}</li>`).join('')}</ul></section>` : ''}`,
+${outros.length ? `<section class="seccao" aria-labelledby="t-mais"><div class="contentor seccao__topo"><h2 id="t-mais">Também podes gostar</h2></div><ul class="contentor grelha">${outros.map((o) => `<li>${cartao(L, o)}</li>`).join('')}</ul></section>` : ''}`,
   };
 }
 
@@ -407,7 +408,7 @@ const meiosOnline = () => R.MEIOS_ONLINE.map((m) => `<span>${esc(m[0].toUpperCas
 
 const gratisDe = (loja) => (typeof loja.entrega.gratisAPartirDe === 'number' ? loja.entrega.gratisAPartirDe : '');
 
-export function carrinho({ loja, seccoes }) {
+export function carrinho({ loja, seccoes, L }) {
   const mao = zonaMao(loja);
   return {
     caminho: '/carrinho/',
@@ -415,13 +416,13 @@ export function carrinho({ loja, seccoes }) {
     indexar: false,
     descricao: 'O teu carrinho na Franja Kids.',
     corpo: `<section class="contentor pagina" aria-labelledby="t-carrinho"><h1 id="t-carrinho">Carrinho</h1></section>
-<div class="contentor carrinho" data-carrinho data-portes-gratis="${gratisDe(loja)}" data-loja="${url(destinoDaLoja(seccoes).href)}" data-loja-texto="${esc(destinoDaLoja(seccoes).ver)}">
+<div class="contentor carrinho" data-carrinho data-portes-gratis="${gratisDe(loja)}" data-loja="${L.url(destinoDaLoja(seccoes).href)}" data-loja-texto="${esc(destinoDaLoja(seccoes).ver)}">
   <div class="painel" data-itens><p class="vazio">A carregar o carrinho…</p></div>
   <aside class="resumo" aria-labelledby="t-resumo" data-resumo hidden>
     <h2 id="t-resumo">Resumo</h2>
     <dl><dt>Artigos</dt><dd data-subtotal></dd><dt>Portes</dt><dd data-portes>No passo seguinte</dd></dl>
     <div class="progresso" data-progresso></div>
-    <a class="botao botao--cheio" href="${url('/finalizar/')}">Finalizar a encomenda</a>
+    <a class="botao botao--cheio" href="${L.url('/finalizar/')}">Finalizar a encomenda</a>
     ${online(loja) ? `<p class="pagamentos">${meiosOnline()}</p>` : ''}
   </aside>
 </div>`,
@@ -432,7 +433,7 @@ export function carrinho({ loja, seccoes }) {
    sob consulta: escolhê-la troca o envio pela ligação ao Instagram (o Worker também a recusa). A União Europeia
    pede o país (de R.PAISES_UE); o levantamento em mão não pede morada, e o telemóvel serve para o combinar pelo
    WhatsApp. */
-export function finalizar({ loja, termosUrl, api }) {
+export function finalizar({ loja, termosUrl, api, L }) {
   const pagaAgora = online(loja);
   const ent = loja.entrega;
   const gratis = typeof ent.gratisAPartirDe === 'number' ? ent.gratisAPartirDe : null;
@@ -500,7 +501,7 @@ export function finalizar({ loja, termosUrl, api }) {
     <dl><dt>Artigos</dt><dd data-subtotal></dd><dt data-desconto-rotulo hidden>Cupão</dt><dd data-desconto hidden></dd><dt>Portes</dt><dd data-portes></dd><dt class="total">Total</dt><dd class="total" data-total></dd></dl>
     <p class="aviso" data-aviso-personalizado hidden>Os artigos personalizados não têm troca nem devolução por desistência. Confirma o nome, a frase, o tamanho e a cor: é assim que os vamos fazer.</p>
     <div class="resumo__enviar" data-enviar-bloco>
-      <label class="marcar"><input type="checkbox" id="termos" name="termos" required aria-describedby="termos-erro"><span>Li e aceito os <a href="${url(termosUrl)}">termos e condições</a></span></label>
+      <label class="marcar"><input type="checkbox" id="termos" name="termos" required aria-describedby="termos-erro"><span>Li e aceito os <a href="${L.url(termosUrl)}">termos e condições</a></span></label>
       <p class="campo__erro" id="termos-erro" data-erro></p>
       <p class="campo__erro" data-erro-envio role="alert"></p>
       <button class="botao botao--cheio" type="submit" data-enviar>${pagaAgora ? esc(BOTAO_ENCOMENDA) : 'Enviar encomenda'}</button>
@@ -518,7 +519,7 @@ export function finalizar({ loja, termosUrl, api }) {
   };
 }
 
-export function obrigado({ loja }) {
+export function obrigado({ loja, L }) {
   return {
     caminho: '/obrigado/',
     titulo: 'Obrigado',
@@ -527,14 +528,14 @@ export function obrigado({ loja }) {
     corpo: `<section class="contentor pagina obrigado" aria-labelledby="t-obrigado" data-obrigado>
   <h1 id="t-obrigado" tabindex="-1">Obrigado!</h1>
   <div data-obrigado-corpo><p>A carregar a tua encomenda…</p></div>
-  <div class="heroi__botoes"><a class="botao botao--linha" href="${url('/')}">Voltar à loja</a><a class="ligacao" href="${mensagemInstagram(loja)}">Falar connosco ${icone('seta', 'icone icone--pequeno')}</a></div>
+  <div class="heroi__botoes"><a class="botao botao--linha" href="${L.url('/')}">Voltar à loja</a><a class="ligacao" href="${mensagemInstagram(loja)}">Falar connosco ${icone('seta', 'icone icone--pequeno')}</a></div>
 </section>`,
   };
 }
 
 // ── Procurar ───────────────────────────────────────────────────────────────
 
-export function procurar({ produtos, cat }) {
+export function procurar({ produtos, cat, L }) {
   // procura-se pelo nome, pela frase curta, e pelos nomes das categorias e das secções onde o produto está
   const nomesDe = (p) => [...new Set(p._categorias.flatMap((k) => [cat.nomes[k], cat.nomes[R.seccaoDaChave(k)]]).filter(Boolean))];
   return {
@@ -544,11 +545,11 @@ export function procurar({ produtos, cat }) {
     descricao: 'Procura bodies, t-shirts, sweatshirts e presentes na Franja Kids.',
     corpo: `<section class="contentor pagina" aria-labelledby="t-procurar">
   <h1 id="t-procurar">Procurar</h1>
-  <form class="procura" role="search" data-procura action="${url('/procurar/')}">${icone('procurar')}<label class="so-leitor" for="q">Procurar na loja</label><input id="q" name="q" type="search" placeholder="Padrinhos, avós, babygrow…" autocomplete="off"></form>
+  <form class="procura" role="search" data-procura action="${L.url('/procurar/')}">${icone('procurar')}<label class="so-leitor" for="q">Procurar na loja</label><input id="q" name="q" type="search" placeholder="Padrinhos, avós, babygrow…" autocomplete="off"></form>
   <p class="contagem" data-contagem aria-live="polite"></p>
   <h2 class="so-leitor">Produtos</h2>
   <ul class="grelha" data-grelha>
-    ${produtos.map((p, i) => `<li data-texto="${esc([p.nome, p.resumo, ...nomesDe(p)].join(' '))}">${cartao(p, { prioridade: i === 0, lazy: i >= 4 })}</li>`).join('\n    ')}
+    ${produtos.map((p, i) => `<li data-texto="${esc([p.nome, p.resumo, ...nomesDe(p)].join(' '))}">${cartao(L, p, { prioridade: i === 0, lazy: i >= 4 })}</li>`).join('\n    ')}
   </ul>
 </section>`,
   };
@@ -565,7 +566,7 @@ export function texto(caminho, titulo, frase, html, descricao, { indexar = true 
   };
 }
 
-export function sobre({ loja, seccoes }) {
+export function sobre({ loja, seccoes, L }) {
   const mao = zonaMao(loja);
   const destino = destinoDaLoja(seccoes);
   return {
@@ -584,13 +585,13 @@ export function sobre({ loja, seccoes }) {
       ${mao ? `<li><span class="passos__icone">${icone('local')}</span>${esc(mao.nome)}</li>` : ''}
       <li><span class="passos__icone">${icone('carrinha')}</span>Enviamos para Portugal e para o estrangeiro</li>
     </ul>
-    <div class="heroi__botoes"><a class="botao botao--cheio" href="${url(destino.href)}">${destino.ver}</a><a class="ligacao" href="https://www.instagram.com/${loja.instagram}/">@${loja.instagram} ${icone('seta', 'icone icone--pequeno')}</a></div>
+    <div class="heroi__botoes"><a class="botao botao--cheio" href="${L.url(destino.href)}">${destino.ver}</a><a class="ligacao" href="https://www.instagram.com/${loja.instagram}/">@${loja.instagram} ${icone('seta', 'icone icone--pequeno')}</a></div>
   </div>
 </section>`,
   };
 }
 
-export function naoEncontrada(seccoes) {
+export function naoEncontrada({ seccoes, L }) {
   const destino = destinoDaLoja(seccoes);
   return {
     caminho: '/404.html',
@@ -598,6 +599,6 @@ export function naoEncontrada(seccoes) {
     indexar: false,
     descricao: 'Esta página não existe.',
     corpo: `<section class="contentor pagina" aria-labelledby="t-404"><h1 id="t-404">Esta página não existe</h1><p>Pode ter mudado de sítio. Experimenta a loja ou procura o que querias.</p>
-<div class="heroi__botoes"><a class="botao botao--cheio" href="${url(destino.href)}">${destino.ver}</a><a class="ligacao" href="${url('/procurar/')}">Procurar ${icone('seta', 'icone icone--pequeno')}</a></div></section>`,
+<div class="heroi__botoes"><a class="botao botao--cheio" href="${L.url(destino.href)}">${destino.ver}</a><a class="ligacao" href="${L.url('/procurar/')}">Procurar ${icone('seta', 'icone icone--pequeno')}</a></div></section>`,
   };
 }

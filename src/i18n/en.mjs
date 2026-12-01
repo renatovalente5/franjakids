@@ -1,3 +1,32 @@
-// Inglês: «português» → tradução. O português é a chave; sem tradução (ou vazia) mostra-se o português.
+// Inglês (British English): «português» → tradução. O português é a chave; sem tradução (ou vazia) mostra-se o português.
 // Os nomes do glossário (content/i18n/glossario.json, «manter») e os {marcadores} ficam como estão.
-export default {};
+export default {
+  // o topo, o menu e o rodapé
+  'Saltar para o conteúdo': 'Skip to content',
+  'Franja Kids, início': 'Franja Kids, home',
+  'Língua': 'Language',
+  'Procurar': 'Search',
+  'Carrinho': 'Basket',
+  'Categorias de {nome}': 'Categories in {nome}',
+  'Páginas de {nome}': 'Pages in {nome}',
+  'Tudo em {nome}': 'Everything in {nome}',
+  'Contactos': 'Contact',
+  'Juntámos ao carrinho': 'Added to your basket',
+  'Fechar': 'Close',
+  'Ver o carrinho': 'View basket',
+  'Continuar a ver': 'Keep browsing',
+  'Loja': 'Shop',
+  'Ajuda': 'Help',
+  'Trocas e devoluções': 'Exchanges and returns',
+  'Informações legais': 'Legal information',
+  'Termos e condições': 'Terms and conditions',
+  'Política de privacidade': 'Privacy policy',
+  'Instagram da Franja Kids': 'Franja Kids on Instagram',
+  'Enviar uma mensagem': 'Send a message',
+  'Sobre Nós': 'About Us',
+  'A nossa história': 'Our story',
+  'Como funciona': 'How it works',
+  'Como personalizar': 'How to personalise',
+  'Envios e prazos': 'Shipping and delivery times',
+  'Perguntas frequentes': 'Frequently asked questions',
+};

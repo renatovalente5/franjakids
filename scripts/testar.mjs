@@ -481,6 +481,49 @@ teste('pré-visualização: o menu (as secções com produtos e o «Sobre Nós»
   assert.deepEqual([...rod.match(/aria-labelledby="rodape-loja">[\s\S]*?<\/ul>/)[0].matchAll(/>([^<>]+)<\/a>/g)].map((m) => m[1]), ['Bebé', 'Personalizados', 'Presentes', 'Coleções', 'Procurar']);
   assert.deepEqual([...rod.match(/aria-labelledby="rodape-ajuda">[\s\S]*?<\/ul>/)[0].matchAll(/>([^<>]+)<\/a>/g)].map((m) => m[1]), ['Como funciona', 'Envios e prazos', 'Trocas e devoluções', 'Contactos', 'Informações legais']);
 });
+teste('línguas: cada página existe em /en/ e /fr/, com o lang, o canónico e os hreflang recíprocos', () => {
+  for (const [rel, lang, pref] of [['index.html', 'pt-PT', ''], ['en/index.html', 'en', '/en'], ['fr/index.html', 'fr', '/fr']]) {
+    const h = pagina(rel);
+    assert.match(h, new RegExp(`<html lang="${lang}">`));
+    assert.match(h, new RegExp(`<body[^>]* data-lingua="${pref ? pref.slice(1) : 'pt'}"`));
+    assert.match(h, new RegExp(`<link rel="canonical" href="https://renatovalente5.github.io/franjakids${pref}/">`));
+    assert.match(h, new RegExp(`<meta property="og:locale" content="${{ '': 'pt_PT', '/en': 'en_GB', '/fr': 'fr_FR' }[pref]}">`));
+    for (const [hl, p] of [['pt-PT', ''], ['en', '/en'], ['fr', '/fr'], ['x-default', '']]) assert.match(h, new RegExp(`<link rel="alternate" hreflang="${hl}" href="https://renatovalente5.github.io/franjakids${p}/">`));
+  }
+  assert.ok(fs.existsSync(path.join(SAIDA, 'en/produtos/babygrow-com-nome/index.html')));
+  assert.ok(fs.existsSync(path.join(SAIDA, 'fr/carrinho/index.html')));
+});
+teste('línguas: o «PT · EN · FR» do topo leva à mesma página na outra língua', () => {
+  const nav = pagina('en/produtos/babygrow-com-nome/index.html').match(/<nav class="linguas"[\s\S]*?<\/nav>/)[0];
+  assert.match(nav, /href="\/franjakids\/produtos\/babygrow-com-nome\/"[^>]*>PT</);
+  assert.match(nav, /href="\/franjakids\/en\/produtos\/babygrow-com-nome\/" aria-current="true"[^>]*>EN</);
+  assert.match(nav, /href="\/franjakids\/fr\/produtos\/babygrow-com-nome\/"[^>]*>FR</);
+  assert.match(nav, /aria-label="Language"/);
+});
+teste('línguas: numa página em inglês, as ligações para as páginas do site ficam em inglês (menos o «PT · EN · FR»)', () => {
+  for (const lingua of ['en', 'fr']) {
+    for (const [f, h] of paginas().filter(([f]) => f.startsWith(lingua + '/'))) {
+      const corpo = h.slice(h.indexOf('<body')).replace(/<nav class="linguas"[\s\S]*?<\/nav>/, '');
+      const fora = [...corpo.matchAll(/href="(\/franjakids\/[^"#?]*)"/g)].map((m) => m[1])
+        .filter((u) => !/^\/franjakids\/(assets|media)\//.test(u) && !u.startsWith(`/franjakids/${lingua}/`));
+      assert.deepEqual(fora, [], f);
+    }
+  }
+});
+teste('línguas: o menu e o rodapé de en/index.html têm os nomes em inglês, e o sitemap fica só com o português', () => {
+  const h = pagina('en/index.html');
+  const menu = h.match(/<ul class="contentor menu" data-menu-principal>([\s\S]*?)<\/ul><\/nav>/)[1];
+  assert.equal([...menu.matchAll(/class="menu__ligacao" href="[^"]+"[^>]*>([^<]+)</g)].at(-1)[1], 'About Us');
+  for (const [t, c] of [['Our story', 'sobre'], ['How it works', 'como-funciona'], ['How to personalise', 'como-personalizar'], ['Shipping and delivery times', 'envios'], ['Frequently asked questions', 'perguntas-frequentes'], ['Contact', 'contactos']]) {
+    assert.ok(menu.includes(`<a href="/franjakids/en/${c}/">${t}</a>`), t);
+  }
+  const rod = h.match(/<footer class="rodape">([\s\S]*?)<\/footer>/)[1];
+  assert.deepEqual([...rod.match(/aria-labelledby="rodape-ajuda">[\s\S]*?<\/ul>/)[0].matchAll(/>([^<>]+)<\/a>/g)].map((m) => m[1]), ['How it works', 'Shipping and delivery times', 'Exchanges and returns', 'Contact', 'Legal information']);
+  assert.match(rod, /<h2 id="rodape-ajuda">Help<\/h2>/);
+  const fr = pagina('fr/index.html');
+  assert.match(fr, /<a href="\/franjakids\/fr\/envios\/">Livraison et délais<\/a>/);
+  assert.doesNotMatch(pagina('sitemap.xml'), /\/(en|fr)\//);
+});
 teste('pré-visualização: a página inicial — «Para quem é?», a montra das secções, o «Como funciona» e «A nossa história»', () => {
   const h = pagina('index.html');
   // «Para quem é?»: as categorias dos Presentes com fotografia e produtos, com o nome curto
@@ -574,7 +617,8 @@ teste('produção: fora do Google só as páginas de serviço, as legais e as li
   const mapa = fs.readFileSync(path.join(SAIDA, 'sitemap.xml'), 'utf8');
   const noMapa = new Set([...mapa.matchAll(/<loc>https:\/\/franjakids\.com\/([^<]*)<\/loc>/g)].map(([, c]) => c));
   const titulos = new Set();
-  for (const [f, h] of paginas()) {
+  // (o sitemap das línguas é da Tarefa 6: aqui, só as páginas em português)
+  for (const [f, h] of paginas().filter(([f]) => !/^(en|fr)\//.test(f))) {
     const c = f.replace(/index\.html$/, '');
     const fora = /<meta name="robots" content="noindex, follow">/.test(h);
     if (FORA.includes(c)) assert.ok(fora, `${f}: devia ter noindex, follow`);
