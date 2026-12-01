@@ -205,7 +205,8 @@ teste('frase estampada: com mais de 160 caracteres, ou em duas linhas, avisa', (
   - A validação da `frase` é como a do `resumo` (`texto('frase', TAMANHOS.frase)`), mas numa linha.
 - [ ] **Passo 4: Copiar as regras e correr os três**
   - `cp src/lib/regras.mjs ../franjakids-painel/estatico/js/regras.js`
-  - O site com «exit 0», o Worker com `# fail 0` e as regras do painel com `falhou=0`.
+  - O site com «exit 0», o Worker com `# fail 0`.
+  - No painel, a bateria inteira (`PYTHON=/usr/bin/python3 node scripts/testar-tudo.mjs`, todas as linhas com «✓»), e não só as regras: o `CAMPOS_ARTIGO` mexe no formulário do produto.
 - [ ] **Passo 5: Commits**
   - No site: `src/lib/regras.mjs`, `scripts/testar.mjs`, `worker/encomendas/test/contas.test.mjs` e `worker/encomendas/test/ajuda.mjs`.
   - No painel: `estatico/js/regras.js`.
@@ -219,7 +220,8 @@ teste('frase estampada: com mais de 160 caracteres, ou em duas linhas, avisa', (
 - Criar: `src/i18n/contexto.mjs`
 - Modificar:
   - `src/build.mjs`: a lista de páginas (l. ~86–113) passa a um ciclo `for (const lingua of LINGUAS)`;
-  - `src/layout.mjs`: a função `pagina`, o topo, o menu e o rodapé.
+  - `src/layout.mjs`: a função `pagina`, o topo, o menu e o rodapé;
+  - `src/paginas.mjs` e `src/textos.mjs`: só as ligações para páginas, que passam a `L.url` (e `paginasDeTexto` passa a receber `L`, com a assinatura `paginasDeTexto(loja, L)` da Tarefa 5). Os textos ficam para as Tarefas 4 e 5, mas o terceiro teste só passa com todas as ligações já na língua.
 - Testes: `scripts/testar.mjs`
 
 **Interfaces:**
@@ -306,7 +308,7 @@ teste('línguas: numa página em inglês, as ligações para as páginas do site
   - em inglês e francês, debaixo do título: `<p class="ficha__frase"><span lang="pt-PT">«<frase>»</span> (<significado>)</p>`;
   - o grupo «Língua da frase»: o nome passa por `L.t` («Phrase language», «Langue de la phrase»), e os valores não se traduzem;
   - debaixo do grupo, nas três línguas, a nota (a chave do dicionário): «Em francês ou inglês, fazemos a frase traduzida e mandamos-te a pré-visualização pelo WhatsApp ou Instagram antes de produzir. Assim, a peça não tem troca nem devolução por desistência.»
-  - em inglês e francês, se o produto tiver personalização, debaixo do campo (o desenho, §4, «as pistas»): «O texto entra numa frase em português. Para a ter em francês ou inglês, escolhe-o em «Língua da frase».»
+  - em inglês e francês, se o produto tiver personalização, debaixo do campo (o desenho, §4, «as pistas»): «O texto entra numa frase em português. Para a teres em francês ou inglês, escolhe a língua em «Língua da frase».»
 
 - [ ] **Passo 1: Escrever os testes que falham**
 
@@ -341,6 +343,7 @@ teste('línguas: os botões e os títulos de cada página, em inglês e em franc
 ```
 
   - Um teste novo ao `fetch` do `worker/www.js`, com um `ASSETS` falso que responde 200: `/en/404.html` e `/fr/404` respondem 404, como a `/404` de hoje (o teste da l. ~727 importa o mesmo módulo).
+  - `en/sobre/index.html` tem «A nossa história» em inglês: o título «Our story» e o texto da loja traduzido (esta tarefa é dona da função `sobre` inteira).
   - Os testes de hoje da página inicial, do produto, do carrinho e do finalizar continuam a passar em português.
 
 - [ ] **Passo 2: Correr e ver falhar.**
@@ -356,7 +359,7 @@ teste('línguas: os botões e os títulos de cada página, em inglês e em franc
 - Modificar `src/textos.mjs`:
   - «Como funciona», «Como personalizar», «Envios e prazos», «Perguntas frequentes» e «Contactos», com o inglês e o francês ao lado do português;
   - o §4 dos termos em português ganha uma frase.
-- Modificar «A nossa história» (`sobre`, em `src/paginas.mjs`).
+- «A nossa história» (`sobre`, em `src/paginas.mjs`) é da Tarefa 4.
 - Criar:
   - `src/legal/en.mjs` e `src/legal/fr.mjs`: os termos, a privacidade, as trocas e devoluções e as informações legais, com os mesmos dados da loja;
   - `src/legal/origem.json`: o hash do texto português de cada página legal.
@@ -585,7 +588,7 @@ teste('línguas: os botões e os títulos de cada página, em inglês e em franc
 - [ ] **Passo 3: Escrever o script.**
 - [ ] **Passo 4: Correr e ver passar; commit** do script, do `conteudo.mjs` e dos testes.
 - [ ] **Passo 5: Marcar as frases estampadas**
-  - `git pull` primeiro: o conteúdo é da loja.
+  - Trazer primeiro o conteúdo de hoje, que é da loja e muda pelo painel: `git fetch origin && git merge origin/main` no ramo `linguas`.
   - Preencher a `frase` nos 38 produtos que a tenham, olhando para a primeira fotografia de cada um (`media/fotos/<id>.jpg`).
   - Marcar `estampado: true` nos grupos da lista do desenho, §4.
   - Commit: «Conteúdo: as frases estampadas marcadas».
@@ -595,7 +598,7 @@ teste('línguas: os botões e os títulos de cada página, em inglês e em franc
   - `aplicar en` e `aplicar fr`.
   - `node scripts/i18n.mjs conferir`: «0» nas quatro listas.
   - Correr os testes do site: «exit 0».
-  - `git pull` outra vez, e commit dos ficheiros de `content/`, um a um, com a mensagem «Conteúdo: traduções em inglês e francês (feitas no Claude)».
+  - `git fetch origin && git merge origin/main` outra vez, e commit dos ficheiros de `content/`, um a um, com a mensagem «Conteúdo: traduções em inglês e francês (feitas no Claude)».
 
 ---
 
@@ -611,12 +614,14 @@ teste('línguas: os botões e os títulos de cada página, em inglês e em franc
   - Capturas (Playwright) de `/en/` e `/fr/`: a página inicial, um produto com frase, o carrinho e o finalizar, a 390 e a 1280 px.
   - Mandá-las ao Renato.
 - [ ] **Passo 3: Uma compra de ponta a ponta no ensaio** (a Stripe de teste)
+  - Primeiro, o Worker novo no ensaio: `npx wrangler deploy --config ./wrangler.toml --env ensaio --dry-run`, e depois sem `--dry-run`.
+  - O `pagar-ensaio.mjs` usa o Worker de ensaio; o site de ensaio tem de ser construído a partir deste worktree (ver de que pasta o script o constrói).
   - `LINGUA=fr node pagar-ensaio.mjs cartao chromium`.
   - A Stripe abre em francês, a «Obrigado» abre em `/fr/` e em francês, e o email do cliente chega em francês.
-- [ ] **Passo 4: Publicar, por esta ordem**
+- [ ] **Passo 4: Publicar, só depois do «sim» do Renato às capturas e ao ensaio, por esta ordem**
   - O painel: `npm run publicar` em `../franjakids-painel` (corre a bateria e publica).
-  - O Worker: `npx wrangler deploy --config ./wrangler.toml --dry-run`, depois sem `--dry-run`, e o mesmo com `--env ensaio`.
-  - O site: `git pull` e `git push`.
+  - O Worker: `npx wrangler deploy --config ./wrangler.toml --dry-run`, e depois sem `--dry-run`.
+  - O site e o painel: juntar o ramo `linguas` ao `main` de cada repositório (antes, `git fetch origin && git merge origin/main`) e `git push`.
   - A ordem conta: o Worker novo aceita os pedidos do site antigo (sem `lingua`: português), e o site novo só chega quando o Worker já fala as três línguas.
 - [ ] **Passo 5: Ver no ar**
   - `/en/`, `/fr/`, o sitemap, um produto com frase e o `catalogo.en.json`.
