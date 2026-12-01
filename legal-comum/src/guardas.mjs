@@ -169,9 +169,9 @@ export function verificarPromocao(promocao = {}, { modo = 'avisar', ecra } = {})
   const tipo = promocao.tipo || 'artigo';
 
   if (!(precoAntes > 0)) problemas.push(problema('precoAntes', 'Preço anterior em falta ou inválido'));
-  if (!(precoAgora > 0)) problemas.push(problema('precoAgora', 'Preço actual em falta ou inválido'));
+  if (!(precoAgora > 0)) problemas.push(problema('precoAgora', 'Preço atual em falta ou inválido'));
   if (precoAntes > 0 && precoAgora > 0 && precoAgora >= precoAntes) {
-    problemas.push(problema('precoAgora', 'O preço actual não é inferior ao preço anterior: não há redução'));
+    problemas.push(problema('precoAgora', 'O preço atual não é inferior ao preço anterior: não há redução'));
   }
   if (!inicio) problemas.push(problema('inicio', 'Promoção sem data de início (DL 70/2007, art. 5.º)'));
   if (!fim) {

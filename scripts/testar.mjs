@@ -274,7 +274,7 @@ const construir = (args = []) => spawnSync(process.execPath, ['src/build.mjs', .
 const SAIDA = path.join(COPIA, '_site');
 const pagina = (rel) => fs.readFileSync(path.join(SAIDA, rel), 'utf8');
 /* Os cartões de «Para quem é?», pela ordem: [nome, cor]. */
-const coresDosCartoes = (h) => [...h.matchAll(/<a class="ocasioes__cartao ocasioes__cartao--([a-z]+)" href="[^"]+"><span class="ocasioes__nome">([^<]+)<\/span>/g)].map((m) => [m[2], m[1]]);
+const coresDosCartoes = (h) => [...h.matchAll(/<a class="ocasioes__cartao ocasioes__cartao--([a-z]+) ocasioes__cartao--largo-([a-z]+)" href="[^"]+"><span class="ocasioes__nome">([^<]+)<\/span>/g)].map((m) => [m[3], m[1], m[2]]);
 const paginas = () => fs.readdirSync(SAIDA, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => [f, pagina(f)]);
 const legal = (o) => { o.empresa = { nome: 'Franja Kids, Lda.', nif: '123456789', morada: 'Rua de Ensaio, 1, 4440-000 Valongo', email: 'ola@franjakids.com', telefone: null }; o.entrega.zonas[0].portes = 3.5; };
 
@@ -396,7 +396,7 @@ teste('pré-visualização: o menu (as secções com produtos e o «Sobre Nós»
   assert.match(menu, /<a href="\/franjakids\/presentes\/papas\/" aria-current="page">Presentes para papás<\/a>/);
   assert.match(menu, /<li class="menu__tudo"><a href="\/franjakids\/presentes\/">Tudo em Presentes<\/a><\/li>/);
   assert.match(menu, /<button class="menu__abrir" type="button" aria-expanded="false" aria-controls="sub-2">/);
-  for (const [t, c] of [['A nossa história', 'sobre'], ['Como funciona', 'como-funciona'], ['Como personalizar', 'como-personalizar'], ['Envios e entregas', 'envios'], ['Perguntas frequentes', 'perguntas-frequentes'], ['Contactos', 'contactos']]) {
+  for (const [t, c] of [['A nossa história', 'sobre'], ['Como funciona', 'como-funciona'], ['Como personalizar', 'como-personalizar'], ['Envios e prazos', 'envios'], ['Perguntas frequentes', 'perguntas-frequentes'], ['Contactos', 'contactos']]) {
     assert.ok(menu.includes(`<a href="/franjakids/${c}/">${t}</a>`), t);
     assert.ok(fs.existsSync(path.join(SAIDA, c, 'index.html')), c);
   }
@@ -406,15 +406,15 @@ teste('pré-visualização: o menu (as secções com produtos e o «Sobre Nós»
   // o rodapé: as secções na «Loja», e as «Informações legais» na «Ajuda»
   const rod = h.match(/<footer class="rodape">([\s\S]*?)<\/footer>/)[1];
   assert.deepEqual([...rod.match(/aria-labelledby="rodape-loja">[\s\S]*?<\/ul>/)[0].matchAll(/>([^<>]+)<\/a>/g)].map((m) => m[1]), ['Bebé', 'Personalizados', 'Presentes', 'Coleções', 'Procurar']);
-  assert.deepEqual([...rod.match(/aria-labelledby="rodape-ajuda">[\s\S]*?<\/ul>/)[0].matchAll(/>([^<>]+)<\/a>/g)].map((m) => m[1]), ['Como encomendar', 'Envios e prazos', 'Trocas e devoluções', 'Contactos', 'Informações legais']);
+  assert.deepEqual([...rod.match(/aria-labelledby="rodape-ajuda">[\s\S]*?<\/ul>/)[0].matchAll(/>([^<>]+)<\/a>/g)].map((m) => m[1]), ['Como funciona', 'Envios e prazos', 'Trocas e devoluções', 'Contactos', 'Informações legais']);
 });
 teste('pré-visualização: a página inicial — «Para quem é?», a montra das secções, o «Como funciona» e «A nossa história»', () => {
   const h = pagina('index.html');
   // «Para quem é?»: as categorias dos Presentes com fotografia e produtos, com o nome curto
   assert.deepEqual([...h.matchAll(/<span class="ocasioes__nome">([^<]+)<\/span>/g)].map((m) => m[1]), ['Anunciar uma gravidez', 'Papás']);
-  assert.match(h, /<a class="ocasioes__cartao ocasioes__cartao--verde" href="\/franjakids\/presentes\/papas\/"><span class="ocasioes__nome">Papás/);
+  assert.match(h, /<a class="ocasioes__cartao ocasioes__cartao--verde ocasioes__cartao--largo-verde" href="\/franjakids\/presentes\/papas\/"><span class="ocasioes__nome">Papás/);
   // a cor de cada cartão, sem nenhuma escolhida no painel: a automática, o xadrez das 2 colunas do telemóvel (rosa, verde, verde, rosa…)
-  assert.deepEqual(coresDosCartoes(h), [['Anunciar uma gravidez', 'rosa'], ['Papás', 'verde']]);
+  assert.deepEqual(coresDosCartoes(h), [['Anunciar uma gravidez', 'rosa', 'rosa'], ['Papás', 'verde', 'verde']]);
   assert.deepEqual([...h.matchAll(/<span class="montra__nome">([^<]+)</g)].map((m) => m[1]), ['Bebé', 'Personalizados', 'Presentes', 'Coleções']);
   assert.match(h, /<ul class="fila montra" style="--n:4">/);
   // o «Como funciona» da loja: o 3.º passo com o cartão
@@ -450,7 +450,19 @@ teste('pré-visualização: a cor de um cartão de «Para quem é?» escolhida n
   });
   const r = construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']);
   assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(coresDosCartoes(pagina('index.html')), [['Anunciar uma gravidez', 'verde'], ['Papás', 'verde']]);
+  assert.deepEqual(coresDosCartoes(pagina('index.html')), [['Anunciar uma gravidez', 'verde', 'verde'], ['Papás', 'verde', 'verde']]);
+});
+teste('pré-visualização: «Para quem é?» com 5 cartões — xadrez de 2 colunas no telemóvel, alternadas nas 3 colunas do computador; a escolhida ganha nos dois (1 dez 2026)', () => {
+  repor();
+  mexer('produtos/manta-remalhada.json', (o) => { o.categorias = [...o.categorias, 'presentes/padrinhos', 'presentes/avos-e-bisavos', 'presentes/irmaos']; });
+  let r = construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']);
+  assert.equal(r.status, 0, r.stderr);
+  // pela ordem do catálogo: gravidez, padrinhos, avós, papás, irmãos
+  assert.deepEqual(coresDosCartoes(pagina('index.html')).map(([, m, l]) => [m, l]), [['rosa', 'rosa'], ['verde', 'verde'], ['verde', 'rosa'], ['rosa', 'verde'], ['rosa', 'rosa']]);
+  mexer('catalogo.json', (c) => { c.seccoes.find((x) => x.id === 'presentes').itens.find((i) => i.id === 'irmaos').cor = 'verde'; });
+  r = construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(coresDosCartoes(pagina('index.html')).at(-1).slice(1), ['verde', 'verde']);
 });
 teste('com o Worker das encomendas (--api): o finalizar envia, sem o aviso, e o catálogo leva a morada', () => {
   repor();
@@ -534,6 +546,18 @@ teste('produção: os dados estruturados da loja, do site e dos produtos (para a
   // o email da loja no domínio (geral@) é da Hostinger: entra, com o sítio das caixas, e nada «Por confirmar» (22 nov 2026)
   assert.match(priv, /Hostinger International Ltd\.<\/strong> \(Chipre, UE\) — caixa de correio[^<]*França e na Alemanha\./);
   assert.doesNotMatch(priv, /Por confirmar/);
+  // 1 dez 2026 (a revisão do site; legal-comum 1.1.4): a grafia nova
+  assert.match(priv, /Comissão Nacional de Proteção de Dados/);
+  assert.match(priv, /retificação/);
+  assert.match(pagina('termos/index.html'), /envie o formulário de livre resolução; devolva o bem em 14 dias/);
+  // a página das trocas trata o cliente por «você» do princípio ao fim, como os textos legais que leva
+  const tr = pagina('trocas-e-devolucoes/index.html');
+  for (const f of [/O que pode devolver, como, e o que fazer se alguma coisa chegar mal\./, /Por isso, confirme bem o nome, a frase, o tamanho e a cor antes de encomendar: fazemos a peça exatamente como a escreve\./,
+    /<h2>Se chegar com defeito ou diferente do que pediu<\/h2>/, /<p>Diga-nos logo, com uma fotografia, e resolvemos\./, /Também pode usar este formulário:/]) assert.match(tr, f);
+  assert.doesNotMatch(tr, /confirma bem|encomendares|pediste|Diz-nos|podes usar|O que podes devolver|devolve o bem/);
+  // nenhuma página na grafia antiga, nem «e-mail»
+  const ANTIGAS = /(?:^|[^\p{L}])(actualiz|directament|rectific|afect|protecç|recepç|excepç|eléctric|electrónic|e-mail)/iu;
+  for (const [f, h] of paginas()) assert.doesNotMatch(h.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, ''), ANTIGAS, f);
 });
 teste('SEO: os títulos e as descrições escritos à mão cabem, e são de secções e categorias que existem', () => {
   for (const [id, v] of Object.entries(SEO.SECCOES)) {
@@ -553,6 +577,8 @@ teste('modo online: o botão é «Encomendar e pagar»; as entregas sem portes a
   mexer('loja.json', (o) => { legal(o); o.pagamentos.modo = 'online'; });
   const r = construir(['--producao']);
   assert.equal(r.status, 0, r.stderr + r.stdout);
+  // a Stripe na privacidade: pagamentos online, e não só cartão (legal-comum 1.1.4, 1 dez 2026)
+  assert.match(pagina('privacidade/index.html'), /— pagamentos online \(os dados de pagamento vão diretamente para a Stripe\)/);
   const fin = pagina('finalizar/index.html');
   assert.match(fin, />Encomendar e pagar</);
   assert.match(fin, /value="ilhas" data-preco="" data-sob-consulta>/);
@@ -903,7 +929,10 @@ await teste('o texto da loja de 21 nov 2026: as perguntas frequentes e os contac
   assert.equal(r.status, 0, r.stderr);
   assert.doesNotMatch(pagina('contactos/index.html'), /wa\.me|WhatsApp<\/h2>/);
   pf = pagina('perguntas-frequentes/index.html');
-  assert.match(pf, /Podes consultar os métodos de pagamento disponíveis ao finalizar a tua encomenda\.<\/p>\s*<p>O pagamento é realizado através das opções apresentadas no checkout, de forma simples e segura\./);
+  // 1 dez 2026 (a revisão do site): com os pagamentos ligados, as perguntas frequentes dizem os meios
+  assert.match(pf, /<p>Podes pagar por MB WAY, Multibanco, cartão, Apple Pay ou Google Pay, no fim da encomenda\. O pagamento é feito pela Stripe, de forma simples e segura\.<\/p>/);
+  assert.doesNotMatch(pf, /Podes consultar os métodos de pagamento/);
+  assert.match(pagina('como-funciona/index.html'), /receberás um email com os detalhes da tua encomenda/);
 });
 
 teste('o carrinho de 22 nov 2026: uma linha guardada antes de a loja mudar o produto sai, em vez de mostrar um nome ou uma escolha que o Worker não faria', () => {

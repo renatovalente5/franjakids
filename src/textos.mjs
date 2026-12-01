@@ -67,7 +67,7 @@ export function paginasDeTexto(loja) {
      parte, a confirmação com anexos): no modo online sai um só quando o pagamento entra, com o resumo, a desistência e
      a ligação para os termos (no Multibanco vem antes o da referência); no modo «encomenda», o resumo logo e outro
      quando o pagamento entrar. Se o texto comum mudar, a construção pára em vez de deixar a promessa antiga. */
-  const AVISO_COMUM = 'Recebe logo um aviso de recepção por email e, até ao fim do próprio dia e sempre antes da entrega, a confirmação da encomenda com as condições inteiras em anexo.';
+  const AVISO_COMUM = 'Recebe logo um aviso de receção por email e, até ao fim do próprio dia e sempre antes da entrega, a confirmação da encomenda com as condições inteiras em anexo.';
   const EMAILS = online
     ? 'Assim que o pagamento entra, recebe por email a confirmação da encomenda, com o resumo, as condições de desistência e a ligação para os termos e condições.'
     : 'Recebe logo por email o resumo da encomenda, com as condições de desistência e a ligação para os termos e condições, e outro email quando o pagamento entrar.';
@@ -80,7 +80,7 @@ export function paginasDeTexto(loja) {
     return online ? h : h.replace(`«${BOTAO_ENCOMENDA}».`, `«${botao}». O pagamento é combinado consigo depois de confirmarmos a encomenda, por MB WAY ou transferência.`);
   };
   const pagamentoHtml = online
-    ? '<p>Podes realizar o pagamento diretamente no nosso site, através dos métodos disponíveis no momento da compra.</p>\n<p>Após a confirmação do pagamento, receberás um e-mail com os detalhes da tua encomenda.</p>'
+    ? '<p>Podes realizar o pagamento diretamente no nosso site, através dos métodos disponíveis no momento da compra.</p>\n<p>Após a confirmação do pagamento, receberás um email com os detalhes da tua encomenda.</p>'
     : `<p>A encomenda fica feita quando carregas em «${botao}». Depois confirmamos tudo contigo e combinamos o pagamento, por MB WAY ou transferência.</p>`;
   return [
     texto('/como-funciona/', 'Como funciona', 'Do pedido à tua porta, em quatro passos.', `
@@ -139,16 +139,16 @@ ${listaDePortes}
 ${falarNoInstagram}`,
     `Prazos de produção e de envio, portes por CTT para Portugal, ilhas e União Europeia${mao ? `, e levantamento em mão em ${ent.concelho}` : ''}.`, { indexar: false }),
 
-    texto('/trocas-e-devolucoes/', 'Trocas e devoluções', 'O que podes devolver, como, e o que fazer se alguma coisa chegar mal.', `
+    texto('/trocas-e-devolucoes/', 'Trocas e devoluções', 'O que pode devolver, como, e o que fazer se alguma coisa chegar mal.', `
 <h2>Artigos sem personalização</h2>
 <p>${LIVRE_RESOLUCAO}</p>
 <h2>Artigos personalizados</h2>
 <p>${SEM_LIVRE_RESOLUCAO_PERSONALIZADO}</p>
-<p>Por isso, confirma bem o nome, a frase, o tamanho e a cor antes de encomendares: fazemos a peça exatamente como escreves.</p>
-<h2>Se chegar com defeito ou diferente do que pediste</h2>
-<p>Diz-nos logo, com uma fotografia, e resolvemos. ${textoGarantia()}</p>
+<p>Por isso, confirme bem o nome, a frase, o tamanho e a cor antes de encomendar: fazemos a peça exatamente como a escreve.</p>
+<h2>Se chegar com defeito ou diferente do que pediu</h2>
+<p>Diga-nos logo, com uma fotografia, e resolvemos. ${textoGarantia()}</p>
 <h2>Como pedir</h2>
-<p>Por email para ${e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : porConfirmar('email')} ou por <a href="${mensagemInstagram(loja)}">mensagem no Instagram</a>. Também podes usar este formulário:</p>
+<p>Por email para ${e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : porConfirmar('email')} ou por <a href="${mensagemInstagram(loja)}">mensagem no Instagram</a>. Também pode usar este formulário:</p>
 <pre>${esc(e.nome && e.morada && e.email ? formularioLivreResolucao({ nome: e.nome.trim(), morada: e.morada.trim(), email: e.email.trim() }) : FORMULARIO_LIVRE_RESOLUCAO)}</pre>`,
     'Trocas e devoluções na Franja Kids: 14 dias nos artigos sem personalização; os personalizados não têm livre resolução.', { indexar: false }),
 
@@ -175,8 +175,7 @@ ${comPortes.some((z) => z.id === 'ue') ? `<p>${coracao('Sim! A Franja Kids tamb�
 <p>Enviamos para países da União Europeia, ${zona('ue').portes === 0 ? 'sem portes' : `com portes de ${euro(zona('ue').portes)}`}.</p>
 <p>Para outros destinos, fala connosco antes de encomendares para confirmarmos a disponibilidade, os custos e os prazos de envio.</p>` : `<p>Fala connosco antes de encomendares para confirmarmos a disponibilidade, os custos e os prazos de envio.</p>`}
 <h2>Como posso pagar a minha encomenda?</h2>
-${online ? `<p>Podes consultar os métodos de pagamento disponíveis ao finalizar a tua encomenda.</p>
-<p>O pagamento é realizado através das opções apresentadas no checkout, de forma simples e segura.</p>` : '<p>Depois de confirmarmos a encomenda, combinamos contigo o pagamento, por MB WAY ou transferência.</p>'}
+${online ? `<p>Podes pagar por ${meios}, no fim da encomenda. O pagamento é feito pela Stripe, de forma simples e segura.</p>` : '<p>Depois de confirmarmos a encomenda, combinamos contigo o pagamento, por MB WAY ou transferência.</p>'}
 <h2>Posso trocar ou devolver um artigo?</h2>
 <p>Queremos que fiques feliz com a tua encomenda!</p>
 <p>Nos artigos não personalizados, podes exercer o direito de livre resolução no prazo legal de 14 dias após a receção, nas condições previstas na nossa política de devoluções.</p>

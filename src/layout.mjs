@@ -42,7 +42,7 @@ const ld = (j) => `<script type="application/ld+json">${JSON.stringify(j).replac
 /* O «SOBRE NÓS» DO MENU (o pedido da loja de 20 nov 2026): as páginas fixas, depois das secções do catálogo. */
 export const SOBRE_NOS = Object.freeze({ nome: 'Sobre Nós', href: '/sobre/', itens: [
   ['A nossa história', '/sobre/'], ['Como funciona', '/como-funciona/'], ['Como personalizar', '/como-personalizar/'],
-  ['Envios e entregas', '/envios/'], ['Perguntas frequentes', '/perguntas-frequentes/'], ['Contactos', '/contactos/'],
+  ['Envios e prazos', '/envios/'], ['Perguntas frequentes', '/perguntas-frequentes/'], ['Contactos', '/contactos/'],
 ].map(([nome, href]) => ({ nome, href })) });
 
 /* O MENU PRINCIPAL: cada entrada abre as suas categorias (no computador, por baixo, ao passar o rato ou no botão
@@ -156,7 +156,7 @@ export function rodape(loja, menu = []) {
     </nav>
     <nav class="rodape__coluna" aria-labelledby="rodape-ajuda">
       <h2 id="rodape-ajuda">Ajuda</h2>
-      <ul><li><a href="${url('/como-funciona/')}">Como encomendar</a></li><li><a href="${url('/envios/')}">Envios e prazos</a></li><li><a href="${url('/trocas-e-devolucoes/')}">Trocas e devoluções</a></li><li><a href="${url('/contactos/')}">Contactos</a></li><li><a href="${url('/informacoes-legais/')}">Informações legais</a></li></ul>
+      <ul><li><a href="${url('/como-funciona/')}">Como funciona</a></li><li><a href="${url('/envios/')}">Envios e prazos</a></li><li><a href="${url('/trocas-e-devolucoes/')}">Trocas e devoluções</a></li><li><a href="${url('/contactos/')}">Contactos</a></li><li><a href="${url('/informacoes-legais/')}">Informações legais</a></li></ul>
     </nav>
   </div>
   <div class="contentor rodape__legal">

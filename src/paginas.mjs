@@ -94,9 +94,13 @@ export const fotoDaHistoria = (loja) => [loja.fotoHistoria, R.FOTO_HISTORIA].fin
    curto: «Presentes para avós e bisavós» → «Avós e bisavós». */
 const PARA_QUEM = /^(?:presentes|prendas|convites|ideias)\s+(?:para|de)\s+(?:(?:os|as|o|a)\s+)?/i;
 const nomeParaQuem = (n) => { const c = n.replace(PARA_QUEM, ''); return c ? c.charAt(0).toUpperCase() + c.slice(1) : n; };
-/* A cor de cada cartão de «Para quem é?»: a escolhida no painel (R.CORES_DOS_CARTOES, 30 nov 2026), ou a automática,
-   pela posição — o xadrez das 2 colunas do telemóvel (rosa, verde, verde, rosa…), que antes era do CSS. */
-const corDoCartao = (i, n) => (R.CORES_DOS_CARTOES.includes(i.cor) ? i.cor : n % 4 === 1 || n % 4 === 2 ? 'verde' : 'rosa');
+/* As cores de cada cartão de «Para quem é?», [telemóvel, a partir de 768 px]: a escolhida no painel nas duas
+   (R.CORES_DOS_CARTOES, 30 nov 2026), ou a automática pela posição em cada grelha (1 dez 2026, a revisão do site: no
+   computador ficavam 5 + 1, com dois verdes e dois rosas lado a lado). No telemóvel, 2 colunas em xadrez (rosa, verde,
+   verde, rosa…); a partir de 768 px, 3 colunas, e com um número ímpar de colunas o xadrez é alternar (rosa, verde…). */
+const coresDoCartao = (i, n) => (R.CORES_DOS_CARTOES.includes(i.cor)
+  ? [i.cor, i.cor]
+  : [n % 4 === 1 || n % 4 === 2 ? 'verde' : 'rosa', n % 2 === 1 ? 'verde' : 'rosa']);
 /* A fotografia de uma secção na montra: a dela, ou a do primeiro produto. */
 const fotoDaSeccao = (s) => (s.foto && FOTOS[s.foto] ? s.foto : s.produtos[0].fotos[0]);
 
@@ -144,7 +148,7 @@ ${paraQuem.length ? `
 <section id="ocasioes" class="seccao" aria-labelledby="t-ocasioes">
   <div class="contentor seccao__topo"><h2 id="t-ocasioes">Para quem é?</h2></div>
   <ul class="contentor ocasioes">
-    ${paraQuem.map((i, n) => `<li><a class="ocasioes__cartao ocasioes__cartao--${corDoCartao(i, n)}" href="${url(i.href)}"><span class="ocasioes__nome">${esc(nomeParaQuem(i.nome))}</span>${foto(i.foto, { sizes: '116px', alt: '', classe: 'ocasioes__foto' })}${icone('seta', 'icone icone--pequeno ocasioes__seta')}</a></li>`).join('\n    ')}
+    ${paraQuem.map((i, n) => `<li><a class="ocasioes__cartao ${coresDoCartao(i, n).map((c, k) => `ocasioes__cartao--${k ? 'largo-' : ''}${c}`).join(' ')}" href="${url(i.href)}"><span class="ocasioes__nome">${esc(nomeParaQuem(i.nome))}</span>${foto(i.foto, { sizes: '116px', alt: '', classe: 'ocasioes__foto' })}${icone('seta', 'icone icone--pequeno ocasioes__seta')}</a></li>`).join('\n    ')}
   </ul>
 </section>
 ` : ''}
