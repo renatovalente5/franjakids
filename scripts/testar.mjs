@@ -1117,12 +1117,13 @@ await teste('finalizar: as regras dos campos são as do Worker (o que passa no s
   assert.ok(SITE_JS.includes(`const MAX_EMAIL = ${R.TAMANHOS.email};`));
   assert.ok(SITE_JS.includes(`const MAX_CP_ESTRANGEIRO = ${C.MAX_CP_ESTRANGEIRO};`));
   assert.equal(pedaco(/const RE_CP = (\/.+?\/);/), pedaco(/const RE_CP = (\/.+?\/);/, CONTAS_JS));
-  for (const k of ['CP_E_DAS_ILHAS', 'CP_E_DO_CONTINENTE']) assert.equal(pedaco(new RegExp(`const ${k} = ('[^']+');`)), pedaco(new RegExp(`const ${k} = ('[^']+');`), CONTAS_JS), k);
+  // as duas frases do código postal: o site.js diz-as pela função T (na língua da página); o português é o do Worker
+  for (const [f, k] of [['cpEDasIlhas', 'CP_E_DAS_ILHAS'], ['cpEDoContinente', 'CP_E_DO_CONTINENTE']]) assert.equal(pedaco(new RegExp(`const ${f} = \\(\\) => T\\(('[^']+')\\);`)), pedaco(new RegExp(`const ${k} = ('[^']+');`), CONTAS_JS), k);
   const nif = new Function('nif', pedaco(/const nifValido = \(nif\) => \{([\s\S]*?)\n {4}\};/));
   for (const n of ['123456789', '123456780', '023456789', '501964843', '501964842', '999999990', '12345678', '1234567890', '', 'abcdefghi']) assert.equal(nif(n), R.nifValido(n), `NIF ${n}`);
   // o telemóvel: de 9 a 15 algarismos, como o telefoneValido do Worker
-  const tel = new Function('v', `return (${pedaco(/telemovel: (\(v\) => \{[^\n]*?\}),\n/)})(v) === ''`);
-  for (const t of ['912345678', '+351 912 345 678', '(+351) 912.345-678', '1234567890123456', '91234567', 'visita evil.example 912345678']) assert.equal(tel(t), C.telefoneValido(t), t);
+  const tel = new Function('v', 'T', `return (${pedaco(/telemovel: (\(v\) => \{[^\n]*?\}),\n/)})(v) === ''`);
+  for (const t of ['912345678', '+351 912 345 678', '(+351) 912.345-678', '1234567890123456', '91234567', 'visita evil.example 912345678']) assert.equal(tel(t, (x) => x), C.telefoneValido(t), t);
 });
 teste('carrinho guardado: uma linha estragada não parte o site; a quantidade é sempre um inteiro de 1 a 20', () => {
   const limpa = new Function('MAX_QTD', `return ${pedaco(/const linhaLimpa = (\(i\) => \{[\s\S]*?\n {2}\});/)}`)(20);
@@ -1588,8 +1589,140 @@ teste('o carrinho de 22 nov 2026: uma linha guardada antes de a loja mudar o pro
   assert.equal(u('sem', { opcoes: {} }), 1000, 'um grupo que a linha não tem vale o de omissão (o contrato)');
   assert.equal(u('sem', { opcoes: { Manga: 'Comprida' } }), 1000);
   // e o carrinho mostra o valor de omissão desse grupo, como a encomenda o grava
-  const escolhas = new Function('esc', `const opcaoDe = ${pedaco(/const opcaoDe = (\(i, g\) => [^\n]+);/, SITE_JS2())}; return ${pedaco(/const escolhasDe = (\(i, p, mais = \[\]\) => [\s\S]*?\.join\(' · '\));/, SITE_JS2())}`)((s) => s);
+  const escolhas = new Function('esc', 'T', 'LINGUA', 'GRUPO_LINGUA', 'LINGUA_DE_OMISSAO', 'textos', `const em = ${pedaco(/const em = (\([^\n]+);/, SITE_JS2())}; const doProduto = ${pedaco(/const doProduto = ([^\n]+);/, SITE_JS2())}; const opcaoDe = ${pedaco(/const opcaoDe = (\(i, g\) => [^\n]+);/, SITE_JS2())}; return ${pedaco(/const escolhasDe = (\(i, p, mais = \[\]\) => \{[\s\S]*?\.join\(' · '\);\n {2}\});/, SITE_JS2())}`)((s) => s, (x) => x, 'pt', 'Língua da frase', 'Português', { produtos: {} });
   assert.equal(escolhas({ opcoes: {} }, cat.produtos.sem), 'Manga: Curta');
+});
+
+// ── Línguas: o carrinho, o finalizar e a página «Obrigado» na língua da página (o site.js lê assets/catalogo.<l>.json) ──
+await teste('línguas: o catálogo de cada língua (catalogo.en.json, catalogo.fr.json) leva as frases do site.js, os produtos e as zonas', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  const tr = (pt, t) => ({ t, h: hashDoTexto(pt), auto: true });
+  repor();
+  mexer('produtos/body-dad-mini.json', (o) => {
+    o.frase = 'Tal pai, tal mini';
+    o.i18n = { en: {
+      nome: tr(o.nome, 'Dad and Mini bodysuit'),
+      'opcoes.Peças': tr('Peças', 'Pieces'), 'opcoes.Peças.Body e t-shirt Dad': tr('Body e t-shirt Dad', 'Body and Dad T-shirt'),
+      'personalizacao.rotulo': tr(o.personalizacao.rotulo, 'Baby’s birth year'),
+    } };
+  });
+  mexer('produtos/babygrow-com-nome.json', (o) => { o.i18n = { en: { 'personalizacao.opcional': tr(o.personalizacao.opcional, 'Embroider a name') } }; });
+  mexer('catalogo.json', (c) => { c.i18n = { en: { 'cores.Rosa': tr('Rosa', 'Pink'), 'tamanhos.babygrow.1 mês': tr('1 mês', '1 month') } }; });
+  mexer('loja.json', (o) => { o.i18n = { en: { 'entrega.ue.nome': tr('União Europeia', 'European Union') } }; });
+  const r = construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']);
+  assert.equal(r.status, 0, r.stderr);
+  const en = JSON.parse(pagina('assets/catalogo.en.json'));
+  const fr = JSON.parse(pagina('assets/catalogo.fr.json'));
+  assert.deepEqual([en.v, en.lingua, fr.lingua], [1, 'en', 'fr']);
+  assert.equal(en.produtos['babygrow-com-nome'].url, '/franjakids/en/produtos/babygrow-com-nome/');
+  assert.equal(fr.produtos['babygrow-com-nome'].url, '/franjakids/fr/produtos/babygrow-com-nome/');
+  assert.equal(en.produtos['body-dad-mini'].nome, 'Dad and Mini bodysuit');
+  assert.equal(fr.produtos['body-dad-mini'].nome, produto('body-dad-mini').nome, 'sem tradução: o português');
+  // o grupo «Língua da frase»: só o nome se traduz, e os valores ficam (não vão no dicionário)
+  assert.equal(en.produtos['body-dad-mini'].opcoes['Língua da frase'].nome, 'Phrase language');
+  assert.equal(fr.produtos['body-dad-mini'].opcoes['Língua da frase'].nome, 'Langue de la phrase');
+  assert.deepEqual(en.produtos['body-dad-mini'].opcoes['Língua da frase'].valores, {});
+  assert.deepEqual([en.produtos['body-dad-mini'].opcoes['Peças'].nome, en.produtos['body-dad-mini'].opcoes['Peças'].valores['Body e t-shirt Dad']], ['Pieces', 'Body and Dad T-shirt']);
+  assert.equal(en.produtos['body-dad-mini'].personalizacao.rotulo, 'Baby’s birth year');
+  assert.equal(en.produtos['babygrow-com-nome'].personalizacao.opcional, 'Embroider a name');
+  assert.equal(en.produtos['manta-remalhada'].personalizacao, null);
+  assert.equal(en.produtos['babygrow-com-nome'].cores.Rosa, 'Pink');
+  assert.equal(en.produtos['babygrow-com-nome'].cores.Azul, 'Azul');
+  assert.equal(en.produtos['babygrow-com-nome'].tamanhos['1 mês'], '1 month');
+  assert.equal(en.zonas.ue, 'European Union');
+  assert.equal(fr.zonas.ue, JSON.parse(fs.readFileSync(path.join(CONTEUDO, 'loja.json'), 'utf8')).entrega.zonas.find((z) => z.id === 'ue').nome);
+  assert.equal(en.frases['Juntámos ao carrinho: {nome}.'], 'Added to cart: {nome}.');
+  // todas as frases do site.js, e só elas: cada T('…') tem tradução nas duas línguas (o «Total» é igual)
+  const EN = (await import('../src/i18n/en.mjs')).default, FR = (await import('../src/i18n/fr.mjs')).default;
+  const doSite = [...new Set([...SITE_JS2().matchAll(/\bT\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1')))];
+  assert.ok(doSite.length > 80, `só ${doSite.length} frases no site.js`);
+  assert.deepEqual(Object.keys(en.frases).sort(), [...doSite].sort());
+  for (const f of doSite) {
+    if (f === 'Total') continue;
+    assert.ok(EN[f], `en: falta «${f}»`);
+    assert.ok(FR[f], `fr: falta «${f}»`);
+  }
+  // a pré-visualização em português não leva ficheiro de traduções
+  assert.equal(fs.existsSync(path.join(SAIDA, 'assets/catalogo.pt.json')), false);
+  repor();
+});
+teste('línguas: o T do site.js usa o algoritmo de frase(); a língua da página e o carrinho em português e em inglês', async () => {
+  const EN = (await import('../src/i18n/en.mjs')).default;
+  const { frase } = await import('../src/i18n/frases.mjs');
+  const T = (frases) => new Function('textos', `return ${pedaco(/const T = (\(pt, vars = \{\}\) => \{[\s\S]*?\n {2}\});/, SITE_JS2())}`)({ frases });
+  const ten = T(EN);
+  assert.equal(ten('Carrinho, {n} artigos', { n: 2 }), 'Cart, 2 items');
+  assert.equal(ten('Carrinho, {n} artigo', { n: 1 }), 'Cart, 1 item');
+  assert.equal(ten('Juntámos ao carrinho: {nome}.', { nome: 'Body' }), 'Added to cart: Body.');
+  for (const [pt, vars] of [['Remover {nome}', { nome: 'A' }], ['Sem tradução {x}', { x: 1 }], ['Olá {falta}', {}], ['Total', {}], ['A enviar…', {}]]) assert.equal(ten(pt, vars), frase(EN, pt, vars), pt);
+  assert.equal(T({ 'Remover': '' })('Remover'), 'Remover', 'tradução vazia: o português');
+  assert.equal(T({})('Grátis'), 'Grátis');
+  // o prefixo da língua e o que se manda: o pedido leva a língua, e as páginas levam o prefixo
+  assert.match(SITE_JS2(), /const PREFIXO_LINGUA = \{ pt: '', en: '\/en', fr: '\/fr' \}\[LINGUA\];/);
+  assert.match(SITE_JS2(), /const pedido = \{\s*linhas: linhasDoPedido\(itens\),\s*lingua: LINGUA,/);
+  assert.doesNotMatch(SITE_JS2(), /\$\{BASE\}\/(obrigado|carrinho|finalizar|produtos)\//);
+  assert.doesNotMatch(SITE_JS2(), /BASE \+ '\/(obrigado|carrinho|finalizar|produtos)\//);
+  assert.ok(SITE_JS2().includes("const CHAVE = 'franja:carrinho:v2';"), 'o carrinho tem a mesma chave em todas as línguas');
+  // o carrinho mostra o guardado (português) pelas traduções, e a «Língua da frase»: nunca em português, sempre nas outras
+  const escolhas = (lingua, textos) => new Function('esc', 'T', 'LINGUA', 'GRUPO_LINGUA', 'LINGUA_DE_OMISSAO', 'textos', `const em = ${pedaco(/const em = (\([^\n]+);/, SITE_JS2())}; const doProduto = ${pedaco(/const doProduto = ([^\n]+);/, SITE_JS2())}; const opcaoDe = ${pedaco(/const opcaoDe = (\(i, g\) => [^\n]+);/, SITE_JS2())}; return ${pedaco(/const escolhasDe = (\(i, p, mais = \[\]\) => \{[\s\S]*?\.join\(' · '\);\n {2}\});/, SITE_JS2())}`)((s) => s, T(lingua === 'en' ? EN : {}), lingua, 'Língua da frase', 'Português', textos);
+  const p = { opcoes: [{ nome: 'Peças', valores: [{ nome: 'Body', suplemento: 0 }] }, { nome: 'Língua da frase', valores: [{ nome: 'Português', suplemento: 0 }, { nome: 'Français', suplemento: 0 }, { nome: 'English', suplemento: 0 }] }], personalizacao: { opcional: 'Bordar um nome' } };
+  const tp = { x: { tamanhos: { '1 mês': '1 month' }, cores: { Rosa: 'Pink' }, opcoes: { Peças: { nome: 'Pieces', valores: { Body: 'Bodysuit' } }, 'Língua da frase': { nome: 'Phrase language', valores: {} } }, personalizacao: { opcional: 'Embroider a name' } } };
+  const linha = { slug: 'x', tamanho: '1 mês', cor: 'Rosa', opcoes: { Peças: 'Body' }, personalizar: true };
+  assert.equal(escolhas('pt', { produtos: {} })(linha, p), 'Tamanho: 1 mês · Cor: Rosa · Peças: Body · Bordar um nome', 'em português, sem «Língua da frase: Português»');
+  assert.equal(escolhas('pt', { produtos: {} })({ ...linha, opcoes: { Peças: 'Body', 'Língua da frase': 'Français' } }, p), 'Tamanho: 1 mês · Cor: Rosa · Peças: Body · Língua da frase: Français · Bordar um nome');
+  assert.equal(escolhas('en', { produtos: tp })(linha, p), 'Size: 1 month · Colour: Pink · Pieces: Bodysuit · Phrase language: Português · Embroider a name', 'em inglês mostra-a sempre (mesmo a de omissão)');
+  assert.equal(escolhas('en', { produtos: tp })({ ...linha, opcoes: { Peças: 'Body', 'Língua da frase': 'English' } }, p), 'Size: 1 month · Colour: Pink · Pieces: Bodysuit · Phrase language: English · Embroider a name');
+  assert.equal(escolhas('en', { produtos: {} })({ slug: 'x', opcoes: {} }, { opcoes: [] }), '', 'sem traduções (o ficheiro não veio): o português');
+});
+teste('línguas: semDesistencia (o aviso dos personalizados) e o preço de uma linha guardada sem «Língua da frase»', async () => {
+  const sem = new Function('GRUPO_LINGUA', 'LINGUA_DE_OMISSAO', `return ${pedaco(/const semDesistencia = (\(itens\) => [\s\S]*?\n {2}\}\));/, SITE_JS2())}`)('Língua da frase', 'Português');
+  assert.equal(sem([{ texto: 'Ana' }]), true);
+  assert.equal(sem([{ opcoes: { 'Língua da frase': 'English' } }]), true);
+  assert.equal(sem([{ opcoes: { 'Língua da frase': 'Français' } }]), true);
+  assert.equal(sem([{ opcoes: { 'Língua da frase': 'Português' } }]), false);
+  assert.equal(sem([{ opcoes: {} }, { texto: '' }]), false);
+  assert.equal(sem([]), false);
+  assert.equal(sem([{ opcoes: {} }, { texto: 'Ana' }]), true, 'basta uma linha');
+  // o nome do grupo é o de regras.mjs
+  assert.equal(R.GRUPO_LINGUA_DA_FRASE, 'Língua da frase');
+  assert.ok(SITE_JS2().includes(`const GRUPO_LINGUA = '${R.GRUPO_LINGUA_DA_FRASE}';`));
+  assert.ok(SITE_JS2().includes(`const LINGUA_DE_OMISSAO = '${R.LINGUAS_DA_FRASE[0]}';`));
+  // um carrinho guardado antes de a peça ter a «Língua da frase» continua a ter preço (vale o «Português»)
+  const unidade = new Function('cents', `return ${pedaco(/const unidade = (\(i, cat\) => \{[\s\S]*?\n {2}\});/, SITE_JS2())}`)((v) => Math.round(v * 100));
+  const publicado = { ...produto('manta-remalhada'), frase: 'O meu primeiro Natal' };
+  const opcoes = R.opcoesDe(publicado);
+  assert.equal(opcoes.at(-1).nome, 'Língua da frase');
+  const cat2 = { produtos: { manta: { preco: 20, tamanhos: [], cores: [], opcoes, personalizacao: null } } };
+  assert.equal(unidade({ slug: 'manta', opcoes: {}, qtd: 1 }, cat2), 2000, 'sem «Língua da frase» guardada');
+  assert.equal(unidade({ slug: 'manta', opcoes: { 'Língua da frase': 'English' }, qtd: 1 }, cat2), 2000);
+  assert.equal(unidade({ slug: 'manta', opcoes: { 'Língua da frase': 'Deutsch' }, qtd: 1 }, cat2), null);
+});
+teste('línguas: a barra da primeira visita escolhe a primeira língua do navegador que o site fala, e só oferece o inglês e o francês', () => {
+  const sugerida = new Function(`return ${pedaco(/const linguaSugerida = (\(lista\) => \{[\s\S]*?\n {2}\});/, SITE_JS2())}`)();
+  assert.equal(sugerida(['en-GB', 'pt-PT']), 'en');
+  assert.equal(sugerida(['fr-CA', 'en']), 'fr');
+  assert.equal(sugerida(['pt-PT', 'en']), null, 'o português primeiro: nada a oferecer');
+  assert.equal(sugerida(['de-DE', 'fr', 'en']), 'fr', 'as que o site não fala saltam-se');
+  assert.equal(sugerida(['de', 'es']), null);
+  assert.equal(sugerida(['EN-us']), 'en');
+  assert.equal(sugerida([]), null);
+  assert.equal(sugerida(undefined), null);
+  assert.equal(sugerida([null, 'fr']), 'fr');
+  const js = SITE_JS2();
+  // o texto é o da proposta (inglês e francês, com «—», e «Português» para ficar)
+  assert.ok(js.includes("aviso: 'This site is also in English —', nome: 'English', pt: 'Português'"));
+  assert.ok(js.includes("aviso: 'Ce site existe aussi en français —', nome: 'Français', pt: 'Português'"));
+  // só nas páginas em português, e só sem língua guardada; o armazenamento vai dentro de try
+  assert.match(js, /if \(LINGUA === 'pt'\) \{\s*const sugerida = linguaSugerida\(/);
+  assert.match(js, /!linguaGuardada\(\)/);
+  assert.match(js, /const guardarLingua = \(l\) => \{ try \{ localStorage\.setItem\(CHAVE_LINGUA, l\); \} catch/);
+  assert.match(js, /const linguaGuardada = \(\) => \{ try \{ return localStorage\.getItem\(CHAVE_LINGUA\); \} catch/);
+  assert.ok(js.includes("const CHAVE_LINGUA = 'franja:lingua';"));
+  // não muda de página sozinha: nada de location.assign/replace a partir da barra
+  const barra = js.slice(js.indexOf('A barra da primeira visita'));
+  assert.doesNotMatch(barra, /location\.(assign|replace|href)/);
+  // o «PT · EN · FR» também guarda a escolha
+  assert.match(js, /\$\$\('\.linguas a\[hreflang\]'\)\.forEach\(\(a\) => a\.addEventListener\('click', \(\) => guardarLingua\(/);
 });
 
 await teste('SEO de 22 nov 2026: o cartão de partilha com o logótipo, os títulos das fichas, os portes no Offer, o nome colado e a chave do IndexNow', () => {

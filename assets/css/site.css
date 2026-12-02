@@ -70,6 +70,10 @@ h1, h2, h3 { font-weight: 400; }
 .topo__marca img { width: 88px; }
 .topo__nav, .topo__procura { display: none; }
 .topo__accoes { display: flex; align-items: center; gap: 2px; }
+/* A barra da primeira visita («This site is also in English»): uma linha discreta por cima do topo, só em português */
+.barra-lingua { background: var(--superficie); border-bottom: 1px solid var(--linha); font-size: .875rem; color: var(--tinta); }
+.barra-lingua p { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-height: 44px; padding-block: 6px; }
+.barra-lingua a, .barra-lingua button { min-height: 32px; padding: 0 6px; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .linguas { display: flex; align-items: center; margin-right: 4px; font-size: .8125rem; font-weight: 700; letter-spacing: .02em; }
 .linguas a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 5px; color: var(--tinta-suave); text-decoration: none; }
 /* o ponto fora do fluxo: o sublinhado da língua atual não o apanha */

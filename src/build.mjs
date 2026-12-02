@@ -178,6 +178,36 @@ const paraCarrinho = {
   }])),
 };
 writeFileSync(SAIDA + 'assets/catalogo.json', JSON.stringify(paraCarrinho));
+/* AS TRADUÇÕES PARA O CARRINHO (assets/catalogo.en.json e catalogo.fr.json): o site.js mostra o carrinho, o finalizar
+   e a página «Obrigado» na língua da página, mas o que guarda (e manda ao Worker) fica em português. Cada ficheiro leva
+   as frases do site.js (as que ele chama com T('…'), o texto entre plicas), e, por produto, o nome, a ligação (com o
+   prefixo da língua), as escolhas (grupos e valores), a personalização, as cores e os tamanhos; e os nomes das zonas.
+   O Worker das encomendas lê-os para traduzir as linhas do pedido. No grupo «Língua da frase» só o nome se traduz. */
+const frasesDoSite = [...readFileSync(RAIZ + 'assets/js/site.js', 'utf8').matchAll(/\bT\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1'));
+for (const lingua of LINGUAS.filter((l) => l !== 'pt')) {
+  const L = criarContextoDeLingua(lingua);
+  const traduzido = {
+    v: 1,
+    lingua,
+    frases: Object.fromEntries([...new Set(frasesDoSite)].map((f) => [f, L.t(f)])),
+    produtos: Object.fromEntries(produtos.filter(R.compravel).map((p) => [p.slug, {
+      nome: L.c(p, 'nome', p.nome),
+      url: L.url(`/produtos/${p.slug}/`),
+      opcoes: Object.fromEntries(p._opcoes.map((g) => [g.nome, g.nome === R.GRUPO_LINGUA_DA_FRASE
+        ? { nome: L.t(g.nome), valores: {} }
+        : { nome: L.c(p, `opcoes.${g.nome}`, g.nome), valores: Object.fromEntries(g.valores.map((x) => [x.nome, L.c(p, `opcoes.${g.nome}.${x.nome}`, x.nome)])) }])),
+      personalizacao: p._pers ? {
+        rotulo: L.c(p, 'personalizacao.rotulo', p._pers.rotulo),
+        pista: p._pers.pista ? L.c(p, 'personalizacao.pista', p._pers.pista) : '',
+        opcional: p._pers.opcional ? L.c(p, 'personalizacao.opcional', p._pers.opcional) : '',
+      } : null,
+      cores: Object.fromEntries(p._cores.map((c) => [c.nome, L.c(catalogo, `cores.${c.nome}`, c.nome)])),
+      tamanhos: Object.fromEntries(p._tamanhos.map((t) => [t, L.c(catalogo, `tamanhos.${p.tamanhos}.${t}`, t)])),
+    }])),
+    zonas: Object.fromEntries(loja.entrega.zonas.map((z) => [z.id, L.c(loja, `entrega.${z.id}.nome`, z.nome)])),
+  };
+  writeFileSync(SAIDA + `assets/catalogo.${lingua}.json`, JSON.stringify(traduzido));
+}
 /* O robots.txt deixa sempre ler: na pré-visualização, o que a fecha é o noindex de cada página. Um «Disallow: /»
    escondia o noindex ao Google, e um endereço que ele encontrasse noutro sítio podia aparecer nos resultados sem
    conteúdo («Indexada, embora bloqueada pelo robots.txt»). Em produção, também diz onde está o sitemap. */

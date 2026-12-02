@@ -5,6 +5,14 @@
 (() => {
   const BASE = document.body.dataset.base || '';
   const API = document.body.dataset.api || '';
+  /* A LÍNGUA DA PÁGINA (pt, en ou fr; o layout escreve-a no <body>). O carrinho guarda sempre os valores em português
+     (são as chaves do Worker das encomendas) e mostra-os pelas traduções de assets/catalogo.<língua>.json; as frases
+     deste script passam pela função T, com o texto em português entre plicas (o gerador lê-as assim, src/build.mjs). */
+  const LINGUA = ['en', 'fr'].includes(document.body.dataset.lingua) ? document.body.dataset.lingua : 'pt';
+  const PREFIXO_LINGUA = { pt: '', en: '/en', fr: '/fr' }[LINGUA];
+  const LOCALE = { pt: 'pt-PT', en: 'en-GB', fr: 'fr-FR' }[LINGUA];
+  const GRUPO_LINGUA = 'Língua da frase';   // o grupo das peças com frase estampada (regras.mjs, GRUPO_LINGUA_DA_FRASE): nunca se traduz como valor
+  const LINGUA_DE_OMISSAO = 'Português';     // o valor sem acréscimo, e o de uma linha guardada sem este grupo
   const CHAVE = 'franja:carrinho:v2';
   const MAX_QTD = 20;
   const $ = (s, el = document) => el.querySelector(s);
@@ -13,6 +21,32 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const anunciar = (t) => { const a = $('[data-anuncio]'); if (a) { a.textContent = ''; setTimeout(() => { a.textContent = t; }, 50); } };
   const cents = (v) => Math.round(v * 100);
+  /* As frases na língua da página: o mesmo algoritmo de frase() (src/i18n/frases.mjs). Sem tradução (ou sem o ficheiro
+     das traduções) fica o português; cada {nome} troca-se por vars.nome. */
+  let textos = { frases: {}, produtos: {}, zonas: {} };
+  const T = (pt, vars = {}) => {
+    const d = textos.frases;
+    const t = d && typeof d[pt] === 'string' && d[pt] !== '' ? d[pt] : pt;
+    return t.replace(/\{(\w+)\}/g, (m, nome) => (Object.hasOwn(vars, nome) ? String(vars[nome]) : m));
+  };
+  // uma tradução num dicionário (nome → texto); sem ela, o português
+  const em = (o, k, pt) => (o && typeof o === 'object' && Object.hasOwn(o, k) && typeof o[k] === 'string' && o[k] !== '' ? o[k] : pt);
+  /* As traduções (assets/catalogo.<língua>.json: as frases deste script e os nomes dos produtos, das escolhas e das
+     zonas). Em português não há nada a pedir. Sem o ficheiro (sem rede, um erro do servidor) a página fica em português:
+     é melhor do que ficar calada. */
+  let textosProntos = LINGUA === 'pt';
+  let pedidoDeTextos = null;
+  const carregarTextos = (fresco = false) => {
+    if (LINGUA === 'pt') return Promise.resolve();
+    if (pedidoDeTextos && !fresco) return pedidoDeTextos;
+    return (pedidoDeTextos = fetch(`${BASE}/assets/catalogo.${LINGUA}.json`, fresco ? { cache: 'no-store' } : {})
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j) => { if (j && typeof j === 'object' && j.frases && typeof j.produtos === 'object') textos = { frases: j.frases, produtos: j.produtos || {}, zonas: j.zonas || {} }; })
+      .catch(() => { /* fica o português */ })
+      .then(() => { textosProntos = true; }));
+  };
+  const quandoTextos = (fn) => { if (textosProntos) fn(); else carregarTextos().then(fn); };
+
   /* O EMAIL como o Worker o confere (src/lib/regras.mjs, RE_EMAIL e TAMANHOS.email; scripts/testar.mjs confere que
      não se afastam): o finalizar e o aviso de stock. */
   const RE_EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
@@ -46,17 +80,20 @@
       if (contados !== null && n > contados) { el.classList.remove('salta'); void el.offsetWidth; el.classList.add('salta'); }
     });
     contados = n;
-    $$('[data-carrinho-ligacao]').forEach((el) => el.setAttribute('aria-label', n ? `Carrinho, ${n} ${n === 1 ? 'artigo' : 'artigos'}` : 'Carrinho'));
+    /* A frase do número precisa das traduções (só se pedem com peças no carrinho); até chegarem, fica a que o layout
+       escreveu, na língua da página. */
+    if (n && !textosProntos) { quandoTextos(contar); return; }
+    $$('[data-carrinho-ligacao]').forEach((el) => { if (n) el.setAttribute('aria-label', n === 1 ? T('Carrinho, {n} artigo', { n }) : T('Carrinho, {n} artigos', { n })); else if (textosProntos) el.setAttribute('aria-label', T('Carrinho')); });
   }
   contar();
   addEventListener('pageshow', (e) => { if (e.persisted) { contar(); if ($('[data-carrinho]')) desenharCarrinho(); } });
 
   /* O catálogo publicado. Sem ele (sem rede, um erro do servidor) lança, e quem o pede mostra que não deu: o
-     carrinho, o finalizar e a gaveta nunca ficam calados à espera. */
+     carrinho, o finalizar e a gaveta nunca ficam calados à espera. As traduções vêm com ele. */
   let catalogo = null;
   const obterCatalogo = async (fresco = false) => {
-    if (catalogo && !fresco) return catalogo;
-    const r = await fetch(BASE + '/assets/catalogo.json', fresco ? { cache: 'no-store' } : {});
+    if (catalogo && !fresco) { await carregarTextos(); return catalogo; }
+    const [r] = await Promise.all([fetch(BASE + '/assets/catalogo.json', fresco ? { cache: 'no-store' } : {}), carregarTextos(fresco)]);
     if (!r.ok) throw new Error('catálogo: ' + r.status);
     const c = await r.json();
     if (!c || typeof c.produtos !== 'object' || !Array.isArray(c.zonas)) throw new Error('catálogo inválido');
@@ -105,14 +142,34 @@
   };
   const fotoDe = (p) => `<picture><img src="${esc(p.foto)}" alt="" width="360" height="480" loading="lazy"></picture>`;
   const opcaoDe = (i, g) => (Object.prototype.hasOwnProperty.call(i.opcoes || {}, g.nome) ? i.opcoes[g.nome] : (g.valores.find((x) => !x.suplemento && !x.esgotado) || {}).nome);
-  const escolhasDe = (i, p, mais = []) => [i.tamanho && `Tamanho: ${i.tamanho}`, i.cor && `Cor: ${i.cor}`, ...(p.opcoes || []).map((g) => opcaoDe(i, g) && `${g.nome}: ${opcaoDe(i, g)}`),
-    p.personalizacao?.opcional && i.personalizar && p.personalizacao.opcional, ...mais].filter(Boolean).map(esc).join(' · ');
-  const textoDe = (i, p) => (i.texto ? `<p class="item__texto">${esc(p.personalizacao?.rotulo || 'Personalização')}: «${esc(i.texto)}»</p>` : '');
+  /* O produto, as escolhas e a ligação, na língua da página (o guardado e o catálogo publicado ficam em português). */
+  const doProduto = (slug) => textos.produtos?.[slug] || {};
+  const nomeDe = (i, p) => em(doProduto(i.slug), 'nome', p.nome);
+  const ligacaoDe = (i, p) => em(doProduto(i.slug), 'url', p.url);
+  const escolhasDe = (i, p, mais = []) => {
+    const tp = doProduto(i.slug);
+    return [i.tamanho && `${T('Tamanho')}: ${em(tp.tamanhos, i.tamanho, i.tamanho)}`, i.cor && `${T('Cor')}: ${em(tp.cores, i.cor, i.cor)}`,
+      ...(p.opcoes || []).map((g) => {
+        const v = opcaoDe(i, g);
+        // em português a «Língua da frase» não se diz (é a de sempre); em inglês e francês diz-se sempre
+        if (!v || (g.nome === GRUPO_LINGUA && LINGUA === 'pt' && v === LINGUA_DE_OMISSAO)) return null;
+        const og = tp.opcoes && Object.hasOwn(tp.opcoes, g.nome) ? tp.opcoes[g.nome] : null;
+        return `${em(og, 'nome', g.nome)}: ${g.nome === GRUPO_LINGUA ? v : em(og?.valores, v, v)}`;
+      }),
+      p.personalizacao?.opcional && i.personalizar && em(tp.personalizacao, 'opcional', p.personalizacao.opcional), ...mais].filter(Boolean).map(esc).join(' · ');
+  };
+  const textoDe = (i, p) => (i.texto ? `<p class="item__texto">${esc(em(doProduto(i.slug).personalizacao, 'rotulo', p.personalizacao?.rotulo || T('Personalização')))}: «${esc(i.texto)}»</p>` : '');
+  /* O aviso dos personalizados no finalizar: uma peça com texto, ou com a frase noutra língua (o Worker também a trata
+     como personalizada), não tem o direito de livre resolução. */
+  const semDesistencia = (itens) => itens.some((i) => {
+    const l = (i.opcoes || {})[GRUPO_LINGUA];
+    return Boolean(i.texto) || (typeof l === 'string' && l !== LINGUA_DE_OMISSAO);
+  });
   const progresso = (el, subtotal, limite) => {
     if (!el) return;
     if (typeof limite !== 'number') { el.innerHTML = ''; return; }
     const falta = Math.max(0, limite - subtotal);
-    el.innerHTML = (falta ? `<span>Faltam <strong>${euro(falta)}</strong> para portes grátis no continente.</span>` : '<span><strong>Tens portes grátis no continente.</strong></span>')
+    el.innerHTML = (falta ? `<span>${T('Faltam {valor} para portes grátis no continente.', { valor: `<strong>${euro(falta)}</strong>` })}</span>` : `<span><strong>${T('Tens portes grátis no continente.')}</strong></span>`)
       + `<span class="progresso__barra" aria-hidden="true"><span style="width:${Math.min(100, (subtotal / limite) * 100)}%"></span></span>`;
   };
 
@@ -236,12 +293,13 @@
       const termos = normal(campo.value.trim()).split(/\s+/).filter(Boolean);
       let n = 0;
       itens.forEach((li, k) => { const ok = termos.every((t) => textos[k].includes(t)); li.hidden = !ok; n += ok; });
-      $('[data-contagem]').textContent = termos.length ? (n ? `${n} ${n === 1 ? 'resultado' : 'resultados'}` : 'Nada encontrado. Experimenta outra palavra ou manda-nos mensagem.') : '';
+      $('[data-contagem]').textContent = termos.length ? (n ? (n === 1 ? T('{n} resultado', { n }) : T('{n} resultados', { n })) : T('Nada encontrado. Experimenta outra palavra ou manda-nos mensagem.')) : '';
     };
     campo.value = new URLSearchParams(location.search).get('q') || '';
     campo.addEventListener('input', () => { filtrar(); history.replaceState(null, '', location.pathname + (campo.value ? '?q=' + encodeURIComponent(campo.value) : '')); });
     procura.addEventListener('submit', (e) => { e.preventDefault(); filtrar(); });
     filtrar();
+    if (!textosProntos) carregarTextos().then(filtrar);  // as frases chegaram depois de a pessoa começar a escrever
   }
 
   // ── Ficha do produto ──
@@ -277,8 +335,16 @@
     };
     // a quantidade escrita à mão conta de 1 a MAX_QTD (a mesma que vai para o carrinho)
     const quantos = () => Math.min(MAX_QTD, Math.max(1, parseInt(qtd?.value, 10) || 1));
+    /* O que se lê ao lado do nome do grupo é o rótulo da língua da página (o valor, que se guarda, fica em português) */
+    const rotuloDe = (r) => {
+      const span = r.parentElement.querySelector('span');
+      if (!span) return r.value;
+      const c = span.cloneNode(true);
+      c.querySelectorAll('i, small').forEach((x) => x.remove());
+      return c.textContent.trim() || r.value;
+    };
     const actualizar = () => {
-      $$('[data-opcao]', ficha).forEach((f) => { const r = $('input:checked', f); $('[data-escolhido]', f).textContent = r ? '· ' + r.value : ''; });
+      $$('[data-opcao]', ficha).forEach((f) => { const r = $('input:checked', f); $('[data-escolhido]', f).textContent = r ? '· ' + rotuloDe(r) : ''; });
       if (total) total.textContent = euro(unitario() * quantos());
     };
     ficha.addEventListener('change', (e) => {
@@ -308,12 +374,12 @@
       const n = letras();
       const c = $('[data-contador]', ficha);
       const passou = n > max;
-      c.textContent = passou ? `${n - max} ${n - max === 1 ? 'caractere' : 'caracteres'} a mais` : `${max - n} de ${max} caracteres disponíveis`;
+      c.textContent = passou ? (n - max === 1 ? T('{n} caractere a mais', { n: n - max }) : T('{n} caracteres a mais', { n: n - max })) : T('{resto} de {max} caracteres disponíveis', { resto: max - n, max });
       c.classList.toggle('campo__contador--erro', passou);
       return !passou;
     };
     campo?.addEventListener('input', () => { contarLetras(); campo.removeAttribute('aria-invalid'); $('#texto-erro').textContent = ''; });
-    contarLetras();
+    quandoTextos(contarLetras);
     $('[data-menos]', ficha)?.addEventListener('click', () => { qtd.value = Math.max(1, (parseInt(qtd.value, 10) || 1) - 1); actualizar(); });
     $('[data-mais]', ficha)?.addEventListener('click', () => { qtd.value = Math.min(MAX_QTD, (parseInt(qtd.value, 10) || 1) + 1); actualizar(); });
     qtd?.addEventListener('input', actualizar);
@@ -321,18 +387,19 @@
 
     ficha.addEventListener('submit', async (e) => {
       e.preventDefault();
+      await carregarTextos();
       let primeiro = null;
       for (const f of $$('[data-opcao][data-obrigatoria]', ficha)) {
         const r = $('input:checked', f);
-        $('[data-erro]', f).textContent = r ? '' : `Escolhe ${f.dataset.campo === 'tamanho' ? 'o tamanho' : f.dataset.campo === 'cor' ? 'a cor' : 'uma opção'}.`;
+        $('[data-erro]', f).textContent = r ? '' : (f.dataset.campo === 'tamanho' ? T('Escolhe o tamanho.') : f.dataset.campo === 'cor' ? T('Escolhe a cor.') : T('Escolhe uma opção.'));
         if (!r && !primeiro) primeiro = $('input', f);
       }
       if (campo && !blocoTexto.hidden) {
         const vazio = !campo.value.replace(/\p{Cf}/gu, '').trim();
         const precisa = campo.hasAttribute('data-obrigatorio') || caixa?.checked;
         let msg = '';
-        if (precisa && vazio) msg = 'Escreve o texto para personalizarmos.';
-        else if (!contarLetras()) msg = `Usa no máximo ${campo.dataset.max} caracteres.`;
+        if (precisa && vazio) msg = T('Escreve o texto para personalizarmos.');
+        else if (!contarLetras()) msg = T('Usa no máximo {max} caracteres.', { max: campo.dataset.max });
         $('#texto-erro').textContent = msg;
         if (msg) { campo.setAttribute('aria-invalid', 'true'); primeiro ||= campo; }
       }
@@ -353,7 +420,7 @@
       const igual = itens.find((i) => chaveDe(i) === chaveDe(item));
       if (igual) igual.qtd = Math.min(MAX_QTD, igual.qtd + item.qtd); else itens.push(item);
       gravar(itens);
-      anunciar(`Juntámos ao carrinho: ${dados.nome}.`);
+      anunciar(T('Juntámos ao carrinho: {nome}.', { nome: dados.nome }));
       await abrirGaveta(item, dados.nome);
     });
   }
@@ -366,6 +433,7 @@
     const campoAviso = $('#aviso-email', avisoStock);
     const erroAviso = $('#aviso-email-erro', avisoStock);
     const feito = avisoStock.parentElement.querySelector('[data-aviso-feito]');
+    carregarTextos();  // as frases já estão cá quando a pessoa enviar
     const limpo = () => campoAviso.value.replace(/\p{Cf}/gu, '').trim();
     const marcarAviso = (msg) => { erroAviso.textContent = msg; if (msg) campoAviso.setAttribute('aria-invalid', 'true'); else campoAviso.removeAttribute('aria-invalid'); };
     campoAviso.addEventListener('input', () => { if (campoAviso.getAttribute('aria-invalid') === 'true' && emailCerto(limpo())) marcarAviso(''); });
@@ -373,8 +441,9 @@
       e.preventDefault();
       const b = $('button[type="submit"]', avisoStock);
       if (b.disabled) return;
+      await carregarTextos();
       const email = limpo();
-      if (!emailCerto(email)) { marcarAviso('Escreve um email como nome@exemplo.pt.'); campoAviso.focus(); return; }
+      if (!emailCerto(email)) { marcarAviso(T('Escreve um email como nome@exemplo.pt.')); campoAviso.focus(); return; }
       marcarAviso('');
       const escolha = $('#aviso-variante', avisoStock);
       let variante = null;
@@ -385,12 +454,12 @@
         const j = await r.json().catch(() => ({}));
         if (r.ok) {
           avisoStock.hidden = true;
-          feito.textContent = `Combinado: avisamos-te em ${email} quando voltar.`;
+          feito.textContent = T('Combinado: avisamos-te em {email} quando voltar.', { email });
           feito.hidden = false;
           feito.focus();
-        } else { marcarAviso(j.erro || 'Não conseguimos guardar o aviso. Tenta outra vez daqui a pouco.'); campoAviso.focus(); }
+        } else { marcarAviso(j.erro || T('Não conseguimos guardar o aviso. Tenta outra vez daqui a pouco.')); campoAviso.focus(); }
       } catch {
-        marcarAviso('Não conseguimos guardar o aviso (sem ligação?). Tenta outra vez daqui a pouco.');
+        marcarAviso(T('Não conseguimos guardar o aviso (sem ligação?). Tenta outra vez daqui a pouco.'));
       }
       b.disabled = false;
     });
@@ -401,7 +470,8 @@
   async function abrirGaveta(item, nome) {
     const g = $('#gaveta');
     if (!g) return;
-    const quantas = item.qtd > 1 ? [`${item.qtd} unidades`] : [];
+    await carregarTextos();
+    const quantas = item.qtd > 1 ? [T('{n} unidades', { n: item.qtd })] : [];
     let corpo = `<div class="item item--simples"><div><h3>${esc(nome)}</h3><p class="item__escolhas">${quantas.map(esc).join('')}</p></div></div>`;
     let subtotal = null, limite = null;
     try {
@@ -409,7 +479,7 @@
       const p = cat.produtos[item.slug];
       const u = unidade(item, cat);
       if (p && u != null) {
-        corpo = `<div class="item"><div class="item__foto">${fotoDe(p)}</div><div><h3>${esc(p.nome)}</h3><p class="item__escolhas">${escolhasDe(item, p, quantas)}</p>${textoDe(item, p)}</div><p class="item__preco">${euro((u * item.qtd) / 100)}</p></div>`;
+        corpo = `<div class="item"><div class="item__foto">${fotoDe(p)}</div><div><h3>${esc(nomeDe(item, p))}</h3><p class="item__escolhas">${escolhasDe(item, p, quantas)}</p>${textoDe(item, p)}</div><p class="item__preco">${euro((u * item.qtd) / 100)}</p></div>`;
         subtotal = validos(cat).reduce((s, i) => s + unidade(i, cat) * i.qtd, 0) / 100;
         limite = cat.gratisAPartirDe;
       }
@@ -440,29 +510,29 @@
     const resumo = $('[data-resumo]', raiz);
     let cat;
     try { cat = await obterCatalogo(); } catch {
-      lista.innerHTML = '<div class="vazio"><p>Não conseguimos carregar o carrinho. Confirma a ligação à internet.</p><button class="botao botao--linha" type="button" data-recarregar>Tentar outra vez</button></div>';
+      lista.innerHTML = `<div class="vazio"><p>${T('Não conseguimos carregar o carrinho. Confirma a ligação à internet.')}</p><button class="botao botao--linha" type="button" data-recarregar>${T('Tentar outra vez')}</button></div>`;
       resumo.hidden = true;
       return;
     }
     const { itens, sairam } = limparCarrinho(cat);
-    const aviso = sairam ? `<p class="aviso">${sairam === 1 ? 'Uma peça do carrinho já não está à venda como a escolheste e saiu dele.' : `${sairam} peças do carrinho já não estão à venda como as escolheste e saíram dele.`}</p>` : '';
+    const aviso = sairam ? `<p class="aviso">${sairam === 1 ? T('Uma peça do carrinho já não está à venda como a escolheste e saiu dele.') : T('{n} peças do carrinho já não estão à venda como as escolheste e saíram dele.', { n: sairam })}</p>` : '';
     const foco = lugarDoFoco(lista);
     if (!itens.length) {
-      lista.innerHTML = `${aviso}<p class="vazio">O carrinho está vazio. <a href="${esc(raiz.dataset.loja || `${BASE}/`)}">${esc(raiz.dataset.lojaTexto || 'Ver a loja')}</a></p>`;
+      lista.innerHTML = `${aviso}<p class="vazio">${T('O carrinho está vazio.')} <a href="${esc(raiz.dataset.loja || `${BASE}${PREFIXO_LINGUA}/`)}">${esc(raiz.dataset.lojaTexto || T('Ver a loja'))}</a></p>`;
       resumo.hidden = true;
       reporFoco(lista, foco);
       return;
     }
-    lista.innerHTML = aviso + '<h2 class="so-leitor">As peças no carrinho</h2>' + itens.map((i, k) => {
+    lista.innerHTML = aviso + `<h2 class="so-leitor">${T('As peças no carrinho')}</h2>` + itens.map((i, k) => {
       const p = cat.produtos[i.slug];
-      const nome = esc(p.nome);
-      return `<div class="item"><div class="item__foto">${fotoDe(p)}</div><div><h3><a href="${esc(p.url)}">${nome}</a></h3><p class="item__escolhas">${escolhasDe(i, p)}</p>${textoDe(i, p)}
-        <div class="item__accoes"><div class="quantidade"><button type="button" data-menos="${k}" aria-label="Diminuir a quantidade de ${nome}">−</button><input type="text" inputmode="numeric" value="${i.qtd}" aria-label="Quantidade de ${nome}" data-qtd="${k}"><button type="button" data-mais="${k}" aria-label="Aumentar a quantidade de ${nome}">+</button></div><button class="item__remover" type="button" data-remover="${k}" aria-label="Remover ${nome}">Remover</button></div></div>
+      const nome = esc(nomeDe(i, p));
+      return `<div class="item"><div class="item__foto">${fotoDe(p)}</div><div><h3><a href="${esc(ligacaoDe(i, p))}">${nome}</a></h3><p class="item__escolhas">${escolhasDe(i, p)}</p>${textoDe(i, p)}
+        <div class="item__accoes"><div class="quantidade"><button type="button" data-menos="${k}" aria-label="${T('Diminuir a quantidade de {nome}', { nome })}">−</button><input type="text" inputmode="numeric" value="${i.qtd}" aria-label="${T('Quantidade de {nome}', { nome })}" data-qtd="${k}"><button type="button" data-mais="${k}" aria-label="${T('Aumentar a quantidade de {nome}', { nome })}">+</button></div><button class="item__remover" type="button" data-remover="${k}" aria-label="${T('Remover {nome}', { nome })}">${T('Remover')}</button></div></div>
         <p class="item__preco">${euro((unidade(i, cat) * i.qtd) / 100)}</p></div>`;
     }).join('');
     const subtotal = itens.reduce((s, i) => s + unidade(i, cat) * i.qtd, 0) / 100;
     $('[data-subtotal]', raiz).textContent = euro(subtotal);
-    $('[data-portes]', raiz).textContent = 'No passo seguinte';
+    $('[data-portes]', raiz).textContent = T('No passo seguinte');
     progresso($('[data-progresso]', raiz), subtotal, cat.gratisAPartirDe);
     resumo.hidden = false;
     reporFoco(lista, foco);
@@ -483,7 +553,7 @@
       if (Number.isNaN(k)) return;
       mexer((itens) => {
         if (!itens[k]) return;
-        if ('remover' in b.dataset) { const [fora] = itens.splice(k, 1); anunciar(`Removido: ${catalogo.produtos[fora.slug]?.nome || ''}.`); }
+        if ('remover' in b.dataset) { const [fora] = itens.splice(k, 1); anunciar(T('Removido: {nome}.', { nome: catalogo.produtos[fora.slug] ? nomeDe(fora, catalogo.produtos[fora.slug]) : '' })); }
         else if ('menos' in b.dataset) itens[k].qtd = Math.max(1, itens[k].qtd - 1);
         else itens[k].qtd = Math.min(MAX_QTD, itens[k].qtd + 1);
       });
@@ -547,7 +617,7 @@
       const aplicado = $('[data-cupao-aplicado]', blocoCupao);
       $('[data-cupao-abrir]', blocoCupao).hidden = Boolean(cupao);
       aplicado.hidden = !cupao;
-      aplicado.innerHTML = cupao ? `Cupão <strong>${esc(cupao.codigo)}</strong>: ${esc(cupao.descricao)}. <button type="button" class="cupao__tirar" data-cupao-tirar>Tirar</button>` : '';
+      aplicado.innerHTML = cupao ? `${T('Cupão {codigo}: {descricao}.', { codigo: `<strong>${esc(cupao.codigo)}</strong>`, descricao: esc(cupao.descricao) })} <button type="button" class="cupao__tirar" data-cupao-tirar>${T('Tirar')}</button>` : '';
     };
     const porCupao = (c) => {
       cupao = c;
@@ -556,22 +626,22 @@
     };
     if (blocoCupao) {
       try { const c = JSON.parse(sessionStorage.getItem(CUPAO)); if (c && typeof c.codigo === 'string') cupao = c; } catch { /* nada guardado */ }
-      mostrarCupao();
+      quandoTextos(mostrarCupao);
       const campoCupao = $('#cupao', blocoCupao);
       const erroCupao = $('[data-cupao-erro]', blocoCupao);
       const aplicar = async () => {
         const codigo = campoCupao.value.trim();
         erroCupao.textContent = '';
-        if (!codigo) { erroCupao.textContent = 'Escreve o código do cupão.'; campoCupao.focus(); return; }
+        if (!codigo) { erroCupao.textContent = T('Escreve o código do cupão.'); campoCupao.focus(); return; }
         const b = $('[data-cupao-aplicar]', blocoCupao);
         b.disabled = true;
         try {
           const r = await fetch(API + '/cupao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo, linhas: linhasDoPedido(ultimasLinhas), entrega: zonaEscolhida().value }) });
           const j = await r.json().catch(() => ({}));
           if (r.ok && j.cupao) { porCupao(j.cupao); campoCupao.value = ''; await desenhar(); $('[data-cupao-tirar]', blocoCupao)?.focus(); }
-          else { erroCupao.textContent = j.erro || 'Este cupão não existe ou já não vale.'; campoCupao.focus(); }
+          else { erroCupao.textContent = j.erro || T('Este cupão não existe ou já não vale.'); campoCupao.focus(); }
         } catch {
-          erroCupao.textContent = 'Não conseguimos confirmar o cupão (sem ligação?). Tenta outra vez.';
+          erroCupao.textContent = T('Não conseguimos confirmar o cupão (sem ligação?). Tenta outra vez.');
         }
         b.disabled = false;
       };
@@ -590,13 +660,13 @@
     const desenhar = async (fresco = false) => {
       let cat;
       try { cat = await obterCatalogo(fresco); } catch {
-        $('[data-itens-resumo]', form).innerHTML = '<p class="vazio">Não conseguimos carregar a encomenda.</p>';
-        erroEnvio.textContent = 'Não conseguimos carregar os preços (sem ligação?). Tenta outra vez daqui a pouco.';
+        $('[data-itens-resumo]', form).innerHTML = `<p class="vazio">${T('Não conseguimos carregar a encomenda.')}</p>`;
+        erroEnvio.textContent = T('Não conseguimos carregar os preços (sem ligação?). Tenta outra vez daqui a pouco.');
         return null;
       }
       const { itens } = limparCarrinho(cat);
-      if (!itens.length) { location.replace(BASE + '/carrinho/'); return null; }
-      $('[data-itens-resumo]', form).innerHTML = itens.map((i) => { const p = cat.produtos[i.slug]; return `<div class="item"><div class="item__foto">${fotoDe(p)}</div><div><h3>${esc(p.nome)}${i.qtd > 1 ? ' × ' + i.qtd : ''}</h3><p class="item__escolhas">${escolhasDe(i, p)}</p>${textoDe(i, p)}</div><p class="item__preco">${euro((unidade(i, cat) * i.qtd) / 100)}</p></div>`; }).join('');
+      if (!itens.length) { location.replace(BASE + PREFIXO_LINGUA + '/carrinho/'); return null; }
+      $('[data-itens-resumo]', form).innerHTML = itens.map((i) => { const p = cat.produtos[i.slug]; return `<div class="item"><div class="item__foto">${fotoDe(p)}</div><div><h3>${esc(nomeDe(i, p))}${i.qtd > 1 ? ' × ' + i.qtd : ''}</h3><p class="item__escolhas">${escolhasDe(i, p)}</p>${textoDe(i, p)}</div><p class="item__preco">${euro((unidade(i, cat) * i.qtd) / 100)}</p></div>`; }).join('');
       const artigos = itens.reduce((s, i) => s + unidade(i, cat) * i.qtd, 0);
       const zona = cat.zonas.find((z) => z.id === zonaEscolhida().value);
       // sob consulta (sem portes): os portes não se sabem e a encomenda não se faz aqui; nas outras, a conta do Worker
@@ -608,7 +678,7 @@
       // o preço do continente, na lista das entregas, acompanha os portes grátis
       const continente = cat.zonas.find((z) => z.id === 'continente' && !z.sobConsulta && typeof z.portes === 'number');
       const precoContinente = $('[data-preco-zona="continente"]', form);
-      if (continente && precoContinente) precoContinente.textContent = gratis || continente.portes === 0 ? 'Grátis' : euro(continente.portes);
+      if (continente && precoContinente) precoContinente.textContent = gratis || continente.portes === 0 ? T('Grátis') : euro(continente.portes);
       // o cupão, com a conta do Worker (cupoes.js, descontoDoCupao)
       const d = cupao ? descontoDe(cupao, itens.map((i) => ({ total_cents: unidade(i, cat) * i.qtd, categorias: cat.produtos[i.slug].categorias || [] }))) : { cents: 0, portes: false };
       const portesDoCupao = d.portes && portes != null && portes > 0;
@@ -616,12 +686,12 @@
       totalMostrado = artigos - d.cents + (portes == null ? 0 : portes);
       $('[data-subtotal]', form).textContent = euro(artigos / 100);
       $('[data-desconto-rotulo]', form).hidden = $('[data-desconto]', form).hidden = !(d.cents > 0);
-      $('[data-desconto-rotulo]', form).textContent = cupao ? `Cupão ${cupao.codigo}` : 'Cupão';
+      $('[data-desconto-rotulo]', form).textContent = cupao ? T('Cupão {codigo}', { codigo: cupao.codigo }) : T('Cupão');
       $('[data-desconto]', form).textContent = d.cents > 0 ? `−${euro(d.cents / 100)}` : '';
-      $('[data-portes]', form).textContent = portes === 0 ? (portesDoCupao ? 'Grátis (cupão)' : 'Grátis') : portes == null ? 'Sob consulta' : euro(portes / 100);
-      $('[data-total]', form).textContent = portes == null ? `${euro(totalMostrado / 100)} + portes` : euro(totalMostrado / 100);
+      $('[data-portes]', form).textContent = portes === 0 ? (portesDoCupao ? T('Grátis (cupão)') : T('Grátis')) : portes == null ? T('Sob consulta') : euro(portes / 100);
+      $('[data-total]', form).textContent = portes == null ? T('{total} + portes', { total: euro(totalMostrado / 100) }) : euro(totalMostrado / 100);
       ultimasLinhas = itens;
-      $('[data-aviso-personalizado]', form).hidden = !itens.some((i) => i.texto);
+      $('[data-aviso-personalizado]', form).hidden = !semDesistencia(itens);
       mostrarEntrega();
       return itens;
     };
@@ -649,7 +719,7 @@
       separador.largar(PAGAMENTO);
       if (!pendente && !q.has('cancelado')) return;
       const naoConcluido = () => {
-        avisoPagamento.textContent = 'O pagamento não se concluiu e não se cobrou nada. Os teus dados estão aqui: confirma e envia outra vez.';
+        avisoPagamento.textContent = T('O pagamento não se concluiu e não se cobrou nada. Os teus dados estão aqui: confirma e envia outra vez.');
         avisoPagamento.hidden = false;
       };
       /* A encomenda pode não se ter desfeito: pagou nesse instante, ou escolheu Multibanco — com o Multibanco a
@@ -660,7 +730,7 @@
           .then((r) => (r.ok ? r.json() : null))
           .then((j) => {
             // feita, ou já paga (ou mais à frente): nunca «não se cobrou nada» a quem já pagou (22 nov 2026)
-            if (j && (j.feita === true || ['paga', 'pronta', 'enviada', 'levantada'].includes(j.estado))) location.replace(`${BASE}/obrigado/?e=${encodeURIComponent(pendente.e)}&c=${encodeURIComponent(pendente.c)}${typeof j.s === 'string' ? `&s=${encodeURIComponent(j.s)}` : ''}`);
+            if (j && (j.feita === true || ['paga', 'pronta', 'enviada', 'levantada'].includes(j.estado))) location.replace(`${BASE}${PREFIXO_LINGUA}/obrigado/?e=${encodeURIComponent(pendente.e)}&c=${encodeURIComponent(pendente.c)}${typeof j.s === 'string' ? `&s=${encodeURIComponent(j.s)}` : ''}`);
             else naoConcluido();
           })
           .catch(naoConcluido);
@@ -673,9 +743,8 @@
         if (dados.oferta === true) { form.elements.oferta.checked = true; $('[data-mensagem]', form).hidden = false; }
       }
     };
-    deVoltaDaStripe();
     mostrarEntrega();
-    desenhar();
+    quandoTextos(() => { deVoltaDaStripe(); desenhar(); });  // as frases (o aviso do pagamento, o resumo) precisam das traduções
     // ao voltar atrás para esta página (bfcache), ela volta como estava: com o botão em «A enviar…»
     addEventListener('pageshow', (e) => {
       if (!e.persisted) return;
@@ -700,25 +769,25 @@
     };
     const RE_CP = /^(\d{4})\s*-?\s*(\d{3})$/;          // 4440-000, 4440 000 ou 4440000 → 4440-000
     const cpPortugues = (v) => { const m = RE_CP.exec(v); return m ? `${m[1]}-${m[2]}` : v; };
-    const CP_E_DAS_ILHAS = 'Em Portugal continental o código postal começa por 1 a 8. Para os Açores e a Madeira, escolhe essa entrega.';
-    const CP_E_DO_CONTINENTE = 'Nos Açores e na Madeira o código postal começa por 9. Para Portugal continental, escolhe essa entrega.';
+    const cpEDasIlhas = () => T('Em Portugal continental o código postal começa por 1 a 8. Para os Açores e a Madeira, escolhe essa entrega.');
+    const cpEDoContinente = () => T('Nos Açores e na Madeira o código postal começa por 9. Para Portugal continental, escolhe essa entrega.');
     const regras = {
-      nome: (v) => (v ? '' : 'Escreve o teu nome.'),
-      email: (v) => (emailCerto(v) ? '' : 'Escreve um email como nome@exemplo.pt.'),
-      telemovel: (v) => { const n = v.replace(/\D/g, '').length; return /^[+\d\s().-]+$/.test(v) && n >= 9 && n <= 15 ? '' : 'Escreve o telemóvel: 9 algarismos, ou com o indicativo do país.'; },
-      nif: (v) => (!v || nifValido(v) ? '' : 'O NIF não está certo. Confirma-o ou deixa-o em branco.'),
-      morada: (v) => (v ? '' : 'Escreve a morada.'),
+      nome: (v) => (v ? '' : T('Escreve o teu nome.')),
+      email: (v) => (emailCerto(v) ? '' : T('Escreve um email como nome@exemplo.pt.')),
+      telemovel: (v) => { const n = v.replace(/\D/g, '').length; return /^[+\d\s().-]+$/.test(v) && n >= 9 && n <= 15 ? '' : T('Escreve o telemóvel: 9 algarismos, ou com o indicativo do país.'); },
+      nif: (v) => (!v || nifValido(v) ? '' : T('O NIF não está certo. Confirma-o ou deixa-o em branco.')),
+      morada: (v) => (v ? '' : T('Escreve a morada.')),
       'codigo-postal': (v, zona) => {
-        if (zona === 'ue') return !v ? 'Escreve o código postal.' : v.length > MAX_CP_ESTRANGEIRO ? `O código postal tem no máximo ${MAX_CP_ESTRANGEIRO} caracteres.` : '';
+        if (zona === 'ue') return !v ? T('Escreve o código postal.') : v.length > MAX_CP_ESTRANGEIRO ? T('O código postal tem no máximo {max} caracteres.', { max: MAX_CP_ESTRANGEIRO }) : '';
         const cp = cpPortugues(v);
         const continente = /^[1-8]\d{3}-\d{3}$/.test(cp);
         const ilhas = /^9\d{3}-\d{3}$/.test(cp);
-        if (zona === 'ilhas') return ilhas ? '' : continente ? CP_E_DO_CONTINENTE : 'Escreve o código postal como 9500-000.';
-        return continente ? '' : ilhas ? CP_E_DAS_ILHAS : 'Escreve o código postal como 4440-000.';
+        if (zona === 'ilhas') return ilhas ? '' : continente ? cpEDoContinente() : T('Escreve o código postal como 9500-000.');
+        return continente ? '' : ilhas ? cpEDasIlhas() : T('Escreve o código postal como 4440-000.');
       },
-      localidade: (v) => (v ? '' : 'Escreve a localidade.'),
-      pais: (v) => (v ? '' : 'Escolhe o país.'),
-      termos: () => (form.elements.termos.checked ? '' : 'Para encomendar, aceita os termos e condições.'),
+      localidade: (v) => (v ? '' : T('Escreve a localidade.')),
+      pais: (v) => (v ? '' : T('Escolhe o país.')),
+      termos: () => (form.elements.termos.checked ? '' : T('Para encomendar, aceita os termos e condições.')),
     };
     const camposDe = (zona) => ['nome', 'email', 'telemovel', 'nif',
       ...(zona !== 'mao' ? ['morada', 'codigo-postal', 'localidade', ...(zona === 'ue' ? ['pais'] : [])] : []), 'termos'];
@@ -755,7 +824,7 @@
     const mostrarErros = (erros) => {
       $('ul', resumoErros).innerHTML = erros.map(([id, m]) => `<li><a href="#${id}">${esc(m)}</a></li>`).join('');
       resumoErros.hidden = false;
-      document.title = 'Erro: ' + tituloOriginal;
+      document.title = T('Erro: {titulo}', { titulo: tituloOriginal });
       resumoErros.focus();
     };
     // a ligação do resumo leva ao campo e põe lá o foco (a âncora sozinha só rolava até ele)
@@ -770,6 +839,7 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (botao.disabled || sobConsulta()) return;
+      await carregarTextos();
       erroEnvio.textContent = '';
       const zona = zonaEscolhida().value;
       const erros = camposDe(zona).map((id) => [id, conferir(id)]).filter(([, m]) => m);
@@ -784,6 +854,7 @@
       const cp = v('codigo-postal');
       const pedido = {
         linhas: linhasDoPedido(itens),
+        lingua: LINGUA,   // o Worker escreve os emails e o resumo na língua da página
         entrega: zona,
         cliente: {
           nome: v('nome'), email: v('email'), telefone: v('telemovel'),
@@ -800,7 +871,7 @@
       };
       botao.disabled = true;
       const textoBotao = botao.textContent;
-      botao.textContent = 'A enviar…';
+      botao.textContent = T('A enviar…');
       try {
         const r = await fetch(API + '/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pedido) });
         const resposta = await r.json().catch(() => ({}));
@@ -812,23 +883,23 @@
         }
         if (r.ok && resposta.encomenda) {
           gravar([]);
-          location.assign(`${BASE}/obrigado/?e=${encodeURIComponent(resposta.encomenda)}&c=${encodeURIComponent(resposta.chave)}`);
+          location.assign(`${BASE}${PREFIXO_LINGUA}/obrigado/?e=${encodeURIComponent(resposta.encomenda)}&c=${encodeURIComponent(resposta.chave)}`);
           return;
         }
         const id = { codigoPostal: 'codigo-postal', telefone: 'telemovel' }[resposta.campo] || resposta.campo;
-        if (r.status === 409) { await desenhar(true); erroEnvio.textContent = resposta.erro || 'Os preços mudaram. Confirma o total e envia outra vez.'; }
+        if (r.status === 409) { await desenhar(true); erroEnvio.textContent = resposta.erro || T('Os preços mudaram. Confirma o total e envia outra vez.'); }
         else if (r.status === 400 && resposta.campo === 'cupao') {
           porCupao(null);
           await desenhar();
-          erroEnvio.textContent = resposta.erro || 'O cupão já não vale. Tirámo-lo: vê o total outra vez.';
+          erroEnvio.textContent = resposta.erro || T('O cupão já não vale. Tirámo-lo: vê o total outra vez.');
         } else if (r.status === 400 && regras[id] && form.elements[id]) { marcar(id, resposta.erro); mostrarErros([[id, resposta.erro]]); }
         else {
           // um produto que deixou de se vender (ou mudou) entretanto: o resumo volta a desenhar-se sem ele
           if (r.status === 400 && ['produto', 'tamanho', 'cor', 'opcoes', 'texto'].includes(resposta.campo)) await desenhar(true);
-          erroEnvio.textContent = resposta.erro || 'Não conseguimos enviar a encomenda. Tenta outra vez daqui a pouco, ou manda-nos mensagem.';
+          erroEnvio.textContent = resposta.erro || T('Não conseguimos enviar a encomenda. Tenta outra vez daqui a pouco, ou manda-nos mensagem.');
         }
       } catch {
-        erroEnvio.textContent = 'Não conseguimos enviar a encomenda (sem ligação?). Tenta outra vez daqui a pouco.';
+        erroEnvio.textContent = T('Não conseguimos enviar a encomenda (sem ligação?). Tenta outra vez daqui a pouco.');
       }
       botao.disabled = false;
       botao.textContent = textoBotao;
@@ -846,49 +917,97 @@
     // a encomenda está feita: o carrinho e o que o finalizar guardou para o «voltar» já não servem
     const feita = () => { gravar([]); try { for (const k of ['franja:pagamento', 'franja:finalizar', 'franja:cupao']) sessionStorage.removeItem(k); } catch { /* sem armazenamento */ } };
     // 30 nov 2026: o Hotmail do Samuel pôs o «Pagamento recebido» no Lixo (o domínio é novo). A pedido dele, a página diz onde procurar.
-    const ESPREITA = '<p class="obrigado__email">Se não vires os nossos emails na caixa de entrada, espreita no Spam ou no Lixo.</p>';
-    const simples = (n) => `<p>Recebemos a tua encomenda${n ? ` <strong>${esc(n)}</strong>` : ''}. Mandámos-te um email com o resumo.</p>${ESPREITA}`;
-    // aberta à mão (sem encomenda no endereço), não diz que recebeu nada
-    if (!pedido) corpo.innerHTML = '<p>Aqui aparece a tua encomenda logo depois de a fazeres. Se já encomendaste, tens o resumo no teu email.</p>';
-    else if (!API) corpo.innerHTML = simples(id);
-    else {
-      fetch(`${API}/encomenda?${pedido}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((e) => {
-        // fechada sem pagamento (ou anulada, ou devolvida): diz-se isso, e o carrinho fica para tentar outra vez
-        const FECHADAS = {
-          anulada: 'Esta encomenda foi anulada. Se tiveres alguma dúvida, manda-nos mensagem.',
-          expirou: 'O pagamento não se concluiu e a encomenda ficou sem efeito. Não se cobrou nada.',
-          falhou: 'O pagamento falhou e não se cobrou nada. Podes encomendar outra vez.',
-          reembolsada: 'O pagamento desta encomenda foi devolvido.',
-        };
-        if (FECHADAS[e.estado]) {
-          $('h1', obrigado).textContent = 'A tua encomenda';
-          corpo.innerHTML = `<p>A encomenda <strong>${esc(e.encomenda)}</strong>: ${FECHADAS[e.estado]}</p>`;
-          return;
-        }
-        feita();
-        const linhas = e.linhas.map((l) => `<li><span>${esc(l.nome)}${l.qtd > 1 ? ' × ' + l.qtd : ''}${l.escolhas?.length ? `<small>${l.escolhas.map(esc).join(' · ')}</small>` : ''}</span><b>${euro(l.total_cents / 100)}</b></li>`).join('');
-        const pago = ['paga', 'pronta', 'enviada', 'levantada'].includes(e.estado);
-        // pagou por Multibanco e a referência ainda não foi paga: a referência, para pagar já
-        const mb = e.estado === 'pendente' && e.multibanco;
-        const proximo = e.modo === 'online'
-          ? (pago ? 'O pagamento entrou.'
-            : mb ? 'Falta pagar: usa a referência Multibanco abaixo, no multibanco ou na app do teu banco. Assim que o pagamento entrar, avisamos-te por email.'
-              : 'Assim que o pagamento entrar, avisamos-te por email.')
-          : 'Vamos confirmar a encomenda e combinar contigo o pagamento.';
-        const levantamento = e.entrega === 'mao' ? '<p>Quando a encomenda estiver pronta, contactamos-te pelo WhatsApp para combinar o levantamento.</p>' : '';
-        const validade = mb && mb.validade ? new Date(mb.validade * 1000).toLocaleDateString('pt-PT', { timeZone: 'Europe/Lisbon' }) : '';
-        const caixaMB = mb ? `<dl class="obrigado__multibanco" data-multibanco><dt>Entidade</dt><dd>${esc(mb.entidade)}</dd><dt>Referência</dt><dd>${esc(mb.referencia)}</dd><dt>Valor</dt><dd>${euro(e.total_cents / 100)}</dd>${validade ? `<dt>Válida até</dt><dd>${esc(validade)}</dd>` : ''}</dl>` : '';
-        corpo.innerHTML = `<p>${e.cliente?.nome ? `${esc(e.cliente.nome)}, recebemos` : 'Recebemos'} a tua encomenda <strong>${esc(e.encomenda)}</strong>.</p><p>${proximo}</p>${levantamento}${caixaMB}${ESPREITA}
-          <ul class="obrigado__linhas">${linhas}</ul>
-          <dl class="obrigado__totais"><dt>Artigos</dt><dd>${euro(e.artigos_cents / 100)}</dd>${e.cupao && e.desconto_cents > 0 ? `<dt>Cupão ${esc(e.cupao)}</dt><dd>−${euro(e.desconto_cents / 100)}</dd>` : ''}<dt>Portes</dt><dd>${e.portes_por_confirmar ? 'A confirmar' : e.portes_cents ? euro(e.portes_cents / 100) : e.cupao_portes ? 'Grátis (cupão)' : 'Grátis'}</dd><dt>Total</dt><dd>${euro(e.total_cents / 100)}${e.portes_por_confirmar ? ' + portes' : ''}</dd></dl>`;
-      }).catch((estado) => {
-        // não existe (um endereço inventado, ou de outra encomenda): não diz que recebeu nada, e o carrinho fica
-        if (estado === 404) { corpo.innerHTML = '<p>Não encontrámos esta encomenda. Se acabaste de encomendar, tens o resumo no teu email.</p>'; return; }
-        // sem rede: vinda da Stripe, só se chega aqui depois de pagar
-        if (s) feita();
-        corpo.innerHTML = simples(id);
+    const espreita = () => `<p class="obrigado__email">${T('Se não vires os nossos emails na caixa de entrada, espreita no Spam ou no Lixo.')}</p>`;
+    const simples = (n) => `<p>${n ? T('Recebemos a tua encomenda {numero}. Mandámos-te um email com o resumo.', { numero: `<strong>${esc(n)}</strong>` }) : T('Recebemos a tua encomenda. Mandámos-te um email com o resumo.')}</p>${espreita()}`;
+    // as frases do resumo precisam das traduções: a página só se desenha depois de elas chegarem (ou de falharem)
+    carregarTextos().then(() => {
+      // aberta à mão (sem encomenda no endereço), não diz que recebeu nada
+      if (!pedido) corpo.innerHTML = `<p>${T('Aqui aparece a tua encomenda logo depois de a fazeres. Se já encomendaste, tens o resumo no teu email.')}</p>`;
+      else if (!API) corpo.innerHTML = simples(id);
+      else {
+        fetch(`${API}/encomenda?${pedido}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((e) => {
+          // fechada sem pagamento (ou anulada, ou devolvida): diz-se isso, e o carrinho fica para tentar outra vez
+          const FECHADAS = {
+            anulada: T('Esta encomenda foi anulada. Se tiveres alguma dúvida, manda-nos mensagem.'),
+            expirou: T('O pagamento não se concluiu e a encomenda ficou sem efeito. Não se cobrou nada.'),
+            falhou: T('O pagamento falhou e não se cobrou nada. Podes encomendar outra vez.'),
+            reembolsada: T('O pagamento desta encomenda foi devolvido.'),
+          };
+          if (FECHADAS[e.estado]) {
+            $('h1', obrigado).textContent = T('A tua encomenda');
+            corpo.innerHTML = `<p>${T('A encomenda {numero}: {texto}', { numero: `<strong>${esc(e.encomenda)}</strong>`, texto: FECHADAS[e.estado] })}</p>`;
+            return;
+          }
+          feita();
+          const linhas = e.linhas.map((l) => `<li><span>${esc(l.nome)}${l.qtd > 1 ? ' × ' + l.qtd : ''}${l.escolhas?.length ? `<small>${l.escolhas.map(esc).join(' · ')}</small>` : ''}</span><b>${euro(l.total_cents / 100)}</b></li>`).join('');
+          const pago = ['paga', 'pronta', 'enviada', 'levantada'].includes(e.estado);
+          // pagou por Multibanco e a referência ainda não foi paga: a referência, para pagar já
+          const mb = e.estado === 'pendente' && e.multibanco;
+          const proximo = e.modo === 'online'
+            ? (pago ? T('O pagamento entrou.')
+              : mb ? T('Falta pagar: usa a referência Multibanco abaixo, no multibanco ou na app do teu banco. Assim que o pagamento entrar, avisamos-te por email.')
+                : T('Assim que o pagamento entrar, avisamos-te por email.'))
+            : T('Vamos confirmar a encomenda e combinar contigo o pagamento.');
+          const levantamento = e.entrega === 'mao' ? `<p>${T('Quando a encomenda estiver pronta, contactamos-te pelo WhatsApp para combinar o levantamento.')}</p>` : '';
+          const validade = mb && mb.validade ? new Date(mb.validade * 1000).toLocaleDateString(LOCALE, { timeZone: 'Europe/Lisbon' }) : '';
+          const caixaMB = mb ? `<dl class="obrigado__multibanco" data-multibanco><dt>${T('Entidade')}</dt><dd>${esc(mb.entidade)}</dd><dt>${T('Referência')}</dt><dd>${esc(mb.referencia)}</dd><dt>${T('Valor')}</dt><dd>${euro(e.total_cents / 100)}</dd>${validade ? `<dt>${T('Válida até')}</dt><dd>${esc(validade)}</dd>` : ''}</dl>` : '';
+          const numero = `<strong>${esc(e.encomenda)}</strong>`;
+          corpo.innerHTML = `<p>${e.cliente?.nome ? T('{nome}, recebemos a tua encomenda {numero}.', { nome: esc(e.cliente.nome), numero }) : T('Recebemos a tua encomenda {numero}.', { numero })}</p><p>${proximo}</p>${levantamento}${caixaMB}${espreita()}
+            <ul class="obrigado__linhas">${linhas}</ul>
+            <dl class="obrigado__totais"><dt>${T('Artigos')}</dt><dd>${euro(e.artigos_cents / 100)}</dd>${e.cupao && e.desconto_cents > 0 ? `<dt>${T('Cupão {codigo}', { codigo: esc(e.cupao) })}</dt><dd>−${euro(e.desconto_cents / 100)}</dd>` : ''}<dt>${T('Portes')}</dt><dd>${e.portes_por_confirmar ? T('A confirmar') : e.portes_cents ? euro(e.portes_cents / 100) : e.cupao_portes ? T('Grátis (cupão)') : T('Grátis')}</dd><dt>${T('Total')}</dt><dd>${e.portes_por_confirmar ? T('{total} + portes', { total: euro(e.total_cents / 100) }) : euro(e.total_cents / 100)}</dd></dl>`;
+        }).catch((estado) => {
+          // não existe (um endereço inventado, ou de outra encomenda): não diz que recebeu nada, e o carrinho fica
+          if (estado === 404) { corpo.innerHTML = `<p>${T('Não encontrámos esta encomenda. Se acabaste de encomendar, tens o resumo no teu email.')}</p>`; return; }
+          // sem rede: vinda da Stripe, só se chega aqui depois de pagar
+          if (s) feita();
+          corpo.innerHTML = simples(id);
+        });
+      }
+    });
+    $('h1', obrigado).focus();
+  }
+
+  // ── A barra da primeira visita: «Este site também está em inglês/francês» ──
+  /* Só nas páginas em português, e só a quem tem o navegador em inglês ou francês e nunca escolheu uma língua
+     (franja:lingua). Não muda de página sozinha: oferece. Escolher uma língua (aqui ou no «PT · EN · FR») guarda-a, e a
+     barra não volta. O armazenamento pode não existir (janela privada): tudo dentro de try. */
+  const CHAVE_LINGUA = 'franja:lingua';
+  const guardarLingua = (l) => { try { localStorage.setItem(CHAVE_LINGUA, l); } catch { /* sem armazenamento: a barra volta */ } };
+  const linguaGuardada = () => { try { return localStorage.getItem(CHAVE_LINGUA); } catch { return null; } };
+  // a primeira língua do navegador que o site fala (pt, en ou fr): só interessam en e fr
+  const linguaSugerida = (lista) => {
+    for (const x of Array.isArray(lista) ? lista : []) {
+      const l = String(x || '').toLowerCase().split('-')[0];
+      if (['pt', 'en', 'fr'].includes(l)) return l === 'pt' ? null : l;
+    }
+    return null;
+  };
+  // a barra fala na língua que oferece (não passa pelo T: está numa página em português)
+  const BARRA = {
+    en: { aviso: 'This site is also in English —', nome: 'English', pt: 'Português', rotulo: 'Language' },
+    fr: { aviso: 'Ce site existe aussi en français —', nome: 'Français', pt: 'Português', rotulo: 'Langue' },
+  };
+  // o «PT · EN · FR»: escolher uma língua guarda-a, em todas as páginas
+  $$('.linguas a[hreflang]').forEach((a) => a.addEventListener('click', () => guardarLingua(a.getAttribute('hreflang').toLowerCase().split('-')[0])));
+  if (LINGUA === 'pt') {
+    const sugerida = linguaSugerida(navigator.languages?.length ? navigator.languages : [navigator.language]);
+    const destino = sugerida && $(`.linguas a[hreflang="${sugerida}"]`);
+    if (sugerida && destino && !linguaGuardada()) {
+      const b = BARRA[sugerida];
+      const barra = document.createElement('div');
+      barra.className = 'barra-lingua';
+      barra.setAttribute('role', 'region');
+      barra.setAttribute('aria-label', b.rotulo);
+      barra.lang = sugerida;
+      barra.innerHTML = `<p class="contentor">${esc(b.aviso)} <a href="${esc(destino.getAttribute('href'))}" hreflang="${sugerida}" lang="${sugerida}" data-lingua-escolher="${sugerida}">${esc(b.nome)}</a> / <button type="button" lang="pt" data-lingua-escolher="pt">${esc(b.pt)}</button></p>`;
+      const saltar = $('body > .saltar');
+      if (saltar) saltar.after(barra); else document.body.prepend(barra);
+      barra.addEventListener('click', (e) => {
+        const o = e.target.closest('[data-lingua-escolher]');
+        if (!o) return;
+        guardarLingua(o.dataset.linguaEscolher);
+        if (o.tagName === 'BUTTON') barra.remove();  // o «Português»: fica nesta página e a barra sai
       });
     }
-    $('h1', obrigado).focus();
   }
 })();
