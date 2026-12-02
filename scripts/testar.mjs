@@ -723,6 +723,14 @@ await teste('línguas: os nomes do catálogo nas listas, nas migalhas, no menu e
   assert.match(pagina('en/bebe/index.html'), /<h1 id="t-linha">Baby<\/h1>\s*<p>Babygrows, conjuntos de malha/);
   assert.match(pagina('fr/presentes/papas/index.html'), /<h1 id="t-linha">Presentes para papás<\/h1>/);
   assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome">Papás<\/span>/);
+  // nomes compridos: classe só nas outras línguas (o português fica igual), em dois níveis; os curtos não a têm
+  const P = await import('../src/paginas.mjs');
+  const en = { lingua: 'en' }, pt = { lingua: 'pt' };
+  assert.equal(P.classeDoNome(en, 'Grandparents and great-grandparents'), ' ocasioes__nome--muito-longo');
+  assert.equal(P.classeDoNome(en, 'Pregnancy announcement'), ' ocasioes__nome--longo');
+  assert.equal(P.classeDoNome(en, 'Dads'), '');
+  assert.equal(P.classeDoNome(pt, 'Anunciar uma gravidez'), '', 'o português nunca leva a classe');
+  assert.ok(!/ocasioes__nome--/.test(pagina('index.html')), 'a página inicial em português sem classe de nome comprido');
   assert.match(pagina('presentes/papas/index.html'), /<h1 id="t-linha">Presentes para papás<\/h1>/);
 });
 teste('línguas: na ficha em inglês, as escolhas, a personalização, os prazos e a fotografia vêm traduzidos, e o que se guarda fica em português', () => {

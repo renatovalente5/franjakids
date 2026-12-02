@@ -182,10 +182,15 @@ h1, h2, h3 { font-weight: 400; }
 .ocasioes__seta { position: absolute; left: 18px; bottom: 16px; }
 /* nos ecrãs mais estreitos (320 px), um nome de duas linhas («Bebé a caminho») ficava por cima da fotografia */
 @media (max-width: 359px) { .ocasioes a { min-height: 156px; } .ocasioes__foto { width: 80px; height: 80px; } }
+/* nomes compridos (inglês e francês): letra mais pequena, parte com hífen, e o cartão mais alto para as 3 linhas não
+   chegarem à fotografia (classe posta por classeDoNome, src/paginas.mjs); a partir de 768 px cabem sem isto */
+.ocasioes__nome--longo, .ocasioes__nome--muito-longo { font-size: 1.0625rem; hyphens: auto; overflow-wrap: break-word; }
+.ocasioes__nome--muito-longo { font-size: .9375rem; }
+.ocasioes a:has(.ocasioes__nome--longo, .ocasioes__nome--muito-longo) { min-height: 156px; }
 .ocasioes li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* a partir de 768 px, 3 colunas (1 dez 2026: com auto-fit, no computador ficavam 5 + 1); um cartão sozinho na última
    fila ocupa-a toda, como no telemóvel; e as cores passam às da grelha de 3 (src/paginas.mjs, coresDoCartao) */
-@media (min-width: 768px) { .ocasioes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .ocasioes li:last-child:nth-child(odd) { grid-column: auto; } .ocasioes li:last-child:nth-child(3n+1) { grid-column: 1 / -1; } .ocasioes .ocasioes__cartao--verde { background: var(--pessego); } .ocasioes .ocasioes__cartao--largo-verde { background: var(--salva); } .ocasioes a { min-height: 168px; padding: 22px; } .ocasioes__nome { font-size: 1.375rem; } .ocasioes__foto { width: 116px; height: 116px; } .ocasioes__seta { left: 22px; bottom: 22px; } }
+@media (min-width: 768px) { .ocasioes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .ocasioes li:last-child:nth-child(odd) { grid-column: auto; } .ocasioes li:last-child:nth-child(3n+1) { grid-column: 1 / -1; } .ocasioes .ocasioes__cartao--verde { background: var(--pessego); } .ocasioes .ocasioes__cartao--largo-verde { background: var(--salva); } .ocasioes a, .ocasioes a:has(.ocasioes__nome--longo, .ocasioes__nome--muito-longo) { min-height: 168px; padding: 22px; } .ocasioes__nome, .ocasioes__nome--longo, .ocasioes__nome--muito-longo { font-size: 1.375rem; } .ocasioes__foto { width: 116px; height: 116px; } .ocasioes__seta { left: 22px; bottom: 22px; } }
 
 /* O que fazemos: as secções da loja em fotografia, com o nome (as categorias estão no menu). Uma fila que rola no
    telemóvel e no tablet; no computador, todas lado a lado (--n: quantas, no style da lista). */

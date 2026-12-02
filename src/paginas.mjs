@@ -130,6 +130,11 @@ const PARA_QUEM = {
   en: /^(?:gifts?|presents?|invitations?|ideas?)\s+(?:for|from)\s+(?:the\s+)?/i,
   fr: /^(?:cadeaux?|invitations?|idées?)\s+(?:pour|de)\s+(?:(?:les|la|le)\s+|l[’'])?/i,
 };
+/* Um nome comprido (os das outras línguas: «Grandparents and great-grandparents») não cabe ao lado da fotografia do
+   cartão no telemóvel: ganha uma classe que baixa a letra e alteia o cartão (css). Em português não se põe classe
+   nenhuma (a página tem de ficar igual): lá o limite é 99; nas outras línguas, 2 linhas já tocavam na fotografia. */
+const LIMITE_NOME_LONGO = { pt: 99 };
+export const classeDoNome = (L, n) => (n.length > 30 ? ' ocasioes__nome--muito-longo' : n.length > (LIMITE_NOME_LONGO[L.lingua] ?? 12) ? ' ocasioes__nome--longo' : '');
 const nomeParaQuem = (L, n) => {
   const c = n.replace(PARA_QUEM[L.lingua].test(n) ? PARA_QUEM[L.lingua] : PARA_QUEM.pt, '');
   return c ? c.charAt(0).toUpperCase() + c.slice(1) : n;
@@ -189,7 +194,7 @@ ${paraQuem.length ? `
 <section id="ocasioes" class="seccao" aria-labelledby="t-ocasioes">
   <div class="contentor seccao__topo"><h2 id="t-ocasioes">${L.t('Para quem é?')}</h2></div>
   <ul class="contentor ocasioes">
-    ${paraQuem.map((i, n) => `<li><a class="ocasioes__cartao ${coresDoCartao(i, n).map((c, k) => `ocasioes__cartao--${k ? 'largo-' : ''}${c}`).join(' ')}" href="${L.url(i.href)}"><span class="ocasioes__nome">${esc(nomeParaQuem(L, doCatalogo(L, catalogo, i.chave, 'nome', i.nome)))}</span>${foto(i.foto, { sizes: '116px', alt: '', classe: 'ocasioes__foto' })}${icone('seta', 'icone icone--pequeno ocasioes__seta')}</a></li>`).join('\n    ')}
+    ${paraQuem.map((i, n) => `<li><a class="ocasioes__cartao ${coresDoCartao(i, n).map((c, k) => `ocasioes__cartao--${k ? 'largo-' : ''}${c}`).join(' ')}" href="${L.url(i.href)}">${(() => { const nome = nomeParaQuem(L, doCatalogo(L, catalogo, i.chave, 'nome', i.nome)); return `<span class="ocasioes__nome${classeDoNome(L, nome)}">${esc(nome)}</span>`; })()}${foto(i.foto, { sizes: '116px', alt: '', classe: 'ocasioes__foto' })}${icone('seta', 'icone icone--pequeno ocasioes__seta')}</a></li>`).join('\n    ')}
   </ul>
 </section>
 ` : ''}
