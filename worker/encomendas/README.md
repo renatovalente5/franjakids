@@ -22,6 +22,11 @@ está nas [Decisões](#decisões). O site (`assets/js/site.js`) e o painel
   devolve o número e a chave; em modo **online** abre a página segura da Stripe (hosted, em
   português, com os meios ligados na conta: MB WAY, Multibanco, cartão, Apple Pay e Google Pay) e devolve
   o URL.
+  **A língua** (`lingua`: `pt`, `en` ou `fr`, no corpo do `/checkout`, do `/cupao` e do `/aviso`): gravada em
+  `enc.lingua`, dá ao cliente a página da Stripe (`pt`, `en-GB`, `fr`), os emails, os erros e as linhas do «obrigado»,
+  com as frases dos dicionários do site (`src/i18n`, importados) e os nomes do catálogo traduzido
+  (`assets/catalogo.<língua>.json`, lido por pedido). O email à loja fica em português, com a linha «Língua do cliente».
+  O aviso de stock guarda a língua de quem o pediu. Código: `lingua.js`.
 - `GET /encomenda?e=<id>&c=<chave>` (ou `?s=<sessão Stripe>`) — o que a página «obrigado» mostra:
   sem email, telefone, morada, NIF nem notas, e do nome só o primeiro.
 - `POST /stripe/webhook` — os eventos da Stripe, com a assinatura verificada e a idempotência por

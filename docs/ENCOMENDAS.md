@@ -50,6 +50,9 @@ como travão). Em modo «online» sem `STRIPE_SECRET_KEY` o Worker responde 503 
   `{ ok: false, campo, mensagem }`, e o Worker responde 400 com essa frase. Uma escolha que falta
   num grupo de `opcoes` vale a primeira sem acréscimo (a mesma regra do site).
 - `qtd`: 1 a 20. Até 50 linhas.
+- `lingua`: `"pt"`, `"en"` ou `"fr"` (a língua da página em que a pessoa está; o site manda-a também no `POST /cupao` e
+  no `POST /aviso`). Ausente ou qualquer outra coisa, vale `pt`. O Worker refaz as contas sempre com o catálogo em
+  português e traduz só o que o cliente vê: as recusas, a página da Stripe, os emails e o «obrigado» (§3, §6).
 - `entrega`: um dos ids de `catalogo.zonas` (`continente`, `ilhas`, `ue`, `estrangeiro`, `mao`: o menu de 20
   nov 2026, docs/MENU-E-CATEGORIAS.md §5). Uma zona **sob consulta** (`R.zonaSobConsulta`: os restantes
   países, sempre, e qualquer zona sem portes) recusa-se com 400 `campo: "entrega"`, nos dois modos. Com
@@ -118,7 +121,8 @@ ela, ou errada, 404):
 `cliente.nome` é só o primeiro nome. Pela sessão da Stripe (`s`) responde o mesmo, se a sessão for
 de uma encomenda conhecida (índice `session:`). Uma encomenda «pendente» à espera do Multibanco leva
 também `"multibanco": { "entidade": "12345", "referencia": "123 456 789", "validade": 1800600000 }`
-(a validade em segundos desde 1970, ou `null`): a «obrigado» mostra a referência. Vem da encomenda
+(a validade em segundos desde 1970, ou `null`): a «obrigado» mostra a referência. Os nomes das linhas e das escolhas
+vêm na língua da encomenda (`enc.lingua`), lidos do catálogo daquela língua. Vem da encomenda
 (gravada pelo webhook) ou, de volta da Stripe (`s`), do PaymentIntent da sessão, se o webhook ainda não
 chegou (11 nov 2026).
 
@@ -195,6 +199,9 @@ com entrega `mao`; `enviada` só com as outras. (Ao contrário da LF Mobile, `re
 Campos que o Worker acrescenta à encomenda, além dos de cima: `avisos` (o resultado de cada email
 enviado) e `stripe.reembolsado_cents`.
 
+`lingua` (`"pt"` | `"en"` | `"fr"`) é a do pedido, gravada à criação; as encomendas de antes não a têm e valem `pt`.
+Guia os emails ao cliente, a página da Stripe (`locale`: `pt`, `en-GB`, `fr`) e a leitura do `GET /encomenda`.
+
 ## 5. O que o painel usa (`Authorization: Bearer <PAINEL_SEGREDO>`; sem ele, 401; sem CORS)
 
 - `GET /painel/encomendas?estado=<…>&desde=<AAAA-MM-DD>&ate=<…>&q=<texto>` → `{ encomendas: [resumo…] }`,
@@ -250,6 +257,14 @@ pessoa; o Resend fica como plano B).
 | anulada | «A tua encomenda foi anulada» + nota | — |
 | reembolsada / falhou / expirou | «Reembolso feito» / «O pagamento não se concluiu» (falhou com Multibanco: «A referência Multibanco expirou sem o pagamento») | — (não pede nada à loja: a encomenda não se fez e o painel mostra-a; até 11 nov 2026 ia «FK-… falhou/expirou») |
 
+**A língua (desde dez 2026).** Os emails ao cliente saem na língua da encomenda (`enc.lingua`: português, inglês
+britânico ou francês com «vous»), em texto e HTML, com as ligações sob `/en/` ou `/fr/` e o país da morada traduzido
+(`moradaDe(c, t)`). As frases são as dos dicionários do site (`src/i18n/en.mjs` e `fr.mjs`, a chave é o português; o
+Worker importa-os), e as que faltam saem em português, nunca em branco. O email à loja fica sempre em português e, quando
+o cliente não é português, leva a linha «Língua do cliente: inglês» (ou «francês») para saber em que língua responder.
+O catálogo traduzido (`assets/catalogo.<língua>.json`: nomes dos produtos, das escolhas e das zonas) lê-se por pedido;
+se não estiver, o cliente lê os nomes em português.
+
 ## 7. Vars do Worker (wrangler)
 
 `SITE_URL` (a pré-visualização `https://renatovalente5.github.io/franjakids`, depois o domínio),
@@ -296,7 +311,7 @@ desde?, ate?, limite?, porCliente?, categorias?, ativo, nota? }`. As `categorias
 (`presentes`) ou as suas categorias (`presentes/papas`); um artigo está nelas pelas `categorias` da entrada
 do catálogo publicado.
 
-**Os avisos de stock** (20 nov 2026; worker/encomendas/avisos.js, docs/MENU-E-CATEGORIAS.md §6): `POST /aviso`
+**Os avisos de stock** (20 nov 2026; desde dez 2026 o pedido guarda a `lingua` do site em que se fez e o «Voltou» sai nessa língua; worker/encomendas/avisos.js, docs/MENU-E-CATEGORIAS.md §6): `POST /aviso`
 `{ produto, variante: { grupo, valor } | null, email }` (público, CORS, o travão por IP com a chave `aviso:`) guarda
 o pedido no objecto durável `Avisos` só se o que se pede existe e está esgotado no catálogo publicado (409 se já
 se compra). O painel: `GET /painel/avisos` (quantos esperam, sem os emails) e `POST /painel/avisos/<produto>/enviar`
