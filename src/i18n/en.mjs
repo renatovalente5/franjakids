@@ -24,6 +24,7 @@ export default {
   'Informações legais': 'Legal information',
   'Termos e condições': 'Terms and conditions',
   'Política de privacidade': 'Privacy policy',
+  '(abre numa nova janela)': '(opens in a new window)',
   'Instagram da Franja Kids': 'Franja Kids on Instagram',
   'Enviar uma mensagem': 'Send a message',
   'Sobre Nós': 'About Us',

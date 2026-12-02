@@ -148,6 +148,12 @@ ${semRodape ? '' : rodape(loja, menu, L)}
 // O BASE vai no body para o JavaScript montar caminhos (fotografias e ligações do carrinho).
 const BASE_ATTR = () => esc(url(''));
 
+/* O Livro de Reclamações (legal-comum, que só tem português e não muda): o nome da plataforma fica em português, e o
+   «(abre numa nova janela)» que o leitor de ecrã lê vai na língua da página. */
+const NOVA_JANELA = '<span class="lr-sr"> (abre numa nova janela)</span>';
+const livro = (L) => (L.lingua === 'pt' ? livroReclamacoes()
+  : livroReclamacoes().replace(NOVA_JANELA, `<span class="lr-sr" lang="${HTML_LANG[L.lingua]}"> ${esc(L.t('(abre numa nova janela)'))}</span>`));
+
 export function rodape(loja, menu = [], L) {
   const t = L.t;
   return `<footer class="rodape">
@@ -174,7 +180,7 @@ export function rodape(loja, menu = [], L) {
     <ul>
       <li><a href="${L.url('/termos/')}">${esc(t('Termos e condições'))}</a></li>
       <li><a href="${L.url('/privacidade/')}">${esc(t('Política de privacidade'))}</a></li>
-      <li>${livroReclamacoes()}</li>
+      <li>${livro(L)}</li>
     </ul>
   </div>
 </footer>`;

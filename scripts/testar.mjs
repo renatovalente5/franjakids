@@ -350,12 +350,12 @@ await teste('línguas: os dicionários guardam os nomes do glossário, os marcad
   assert.deepEqual(problemasDoDicionario('en', EN), []);
   assert.deepEqual(problemasDoDicionario('fr', FR), []);
 });
-await teste('línguas: cada frase das páginas (paginas.mjs e layout.mjs) tem tradução em inglês e em francês, sem HTML', async () => {
+await teste('línguas: cada frase das páginas (paginas.mjs, layout.mjs, textos.mjs e as legais) tem tradução em inglês e em francês, sem HTML', async () => {
   const EN = (await import('../src/i18n/en.mjs')).default, FR = (await import('../src/i18n/fr.mjs')).default;
   const { SOBRE_NOS } = await import('../src/layout.mjs');
   const { BOTAO_ENCOMENDA } = await import('../legal-comum/index.mjs');
   // as frases do código: o texto de cada L.t('…') (no layout, t('…'))
-  const fonte = ['src/paginas.mjs', 'src/layout.mjs'].map((f) => fs.readFileSync(path.join(RAIZ, f), 'utf8')).join('\n');
+  const fonte = ['src/paginas.mjs', 'src/layout.mjs', 'src/textos.mjs', 'src/legal/dados.mjs', 'src/legal/en.mjs', 'src/legal/fr.mjs'].map((f) => fs.readFileSync(path.join(RAIZ, f), 'utf8')).join('\n');
   const frases = new Set([...fonte.matchAll(/\b(?:L\.)?t\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1')));
   assert.ok(frases.size > 100, `só ${frases.size} frases no código`);
   // e as que chegam por uma variável: o «Sobre Nós», a «Língua da frase», o botão da encomenda (legal-comum), o
@@ -887,9 +887,9 @@ teste('produção: os dados estruturados da loja, do site e dos produtos (para a
   for (const f of [/O que pode devolver, como, e o que fazer se alguma coisa chegar mal\./, /Por isso, confirme bem o nome, a frase, o tamanho e a cor antes de encomendar: fazemos a peça exatamente como a escreve\./,
     /<h2>Se chegar com defeito ou diferente do que pediu<\/h2>/, /<p>Diga-nos logo, com uma fotografia, e resolvemos\./, /Também pode usar este formulário:/]) assert.match(tr, f);
   assert.doesNotMatch(tr, /confirma bem|encomendares|pediste|Diz-nos|podes usar|O que podes devolver|devolve o bem/);
-  // nenhuma página na grafia antiga, nem «e-mail»
+  // nenhuma página em português na grafia antiga, nem «e-mail» (em inglês e francês, «rectification» é a palavra do RGPD)
   const ANTIGAS = /(?:^|[^\p{L}])(actualiz|directament|rectific|afect|protecç|recepç|excepç|eléctric|electrónic|e-mail)/iu;
-  for (const [f, h] of paginas()) assert.doesNotMatch(h.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, ''), ANTIGAS, f);
+  for (const [f, h] of paginas().filter(([f]) => !/^(en|fr)\//.test(f))) assert.doesNotMatch(h.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, ''), ANTIGAS, f);
 });
 teste('SEO: os títulos e as descrições escritos à mão cabem, e são de secções e categorias que existem', () => {
   for (const [id, v] of Object.entries(SEO.SECCOES)) {
@@ -1286,6 +1286,157 @@ await teste('o texto da loja de 21 nov 2026: as perguntas frequentes e os contac
   assert.match(pf, /<p>Podes pagar por MB WAY, Multibanco, cartão, Apple Pay ou Google Pay, no fim da encomenda\. O pagamento é feito pela Stripe, de forma simples e segura\.<\/p>/);
   assert.doesNotMatch(pf, /Podes consultar os métodos de pagamento/);
   assert.match(pagina('como-funciona/index.html'), /receberás um email com os detalhes da tua encomenda/);
+});
+
+// ---------------------------------------------------------------- os textos da loja e as páginas legais nas línguas
+/* As páginas de ajuda (src/textos.mjs, com o inglês e o francês ao lado do português) e as legais (em inglês e francês,
+   src/legal/<língua>.mjs: prevalece o português). */
+const AJUDA = ['como-funciona', 'como-personalizar', 'envios', 'perguntas-frequentes', 'contactos'];
+const LEGAIS = ['termos', 'privacidade', 'trocas-e-devolucoes', 'informacoes-legais'];
+const PREVALECE = { en: 'In case of any discrepancy, the Portuguese version prevails.', fr: 'En cas de divergence, la version portugaise prévaut.' };
+const FRASE_DO_4 = 'Quando escolhe a frase em francês ou em inglês, fazemos a versão traduzida e enviamos-lhe a pré-visualização, pelo WhatsApp ou pelo Instagram, antes de produzir.';
+/* O texto do <main> de uma página, sem as etiquetas (o topo e o rodapé não entram: não são o texto da página). Só os
+   espaços normais se juntam: o \s do JavaScript apanhava também o inseparável (U+00A0). */
+const textoDoMain = (h, juntar = ' ') => h.slice(h.indexOf('<main'), h.indexOf('</main>')).replace(/<[^>]+>/g, juntar).replace(/[ \t\r\n]+/g, ' ').trim();
+/* O português que ficou por traduzir numa página em inglês ou francês: palavras que só há em português. Os nomes
+   portugueses que ficam de propósito (as leis, as entidades, o Livro de Reclamações, a morada) não têm nenhuma. */
+const PORTUGUES = /(?<![\p{L}])(não|são|uma|para|pelo|pela|nas|encomendas?|artigos?|portes|prazos?|grátis|connosco|você|tem|pode|podes|está|também|dias|úteis|semanas|até|envio|consulta|levantamento|mão|seu|sua|teu|tua|fala)(?![\p{L}])/giu;
+const portuguesQueFicou = (h) => [...new Set((textoDoMain(h).match(PORTUGUES) || []).map((p) => p.toLowerCase()))];
+/* O francês com um espaço normal onde a tipografia pede o inseparável (U+00A0): antes de ! ? : ; » e depois de «. */
+const tipografiaFrancesa = (h) => textoDoMain(h, '').match(/.{0,25}(?: [!?:;»]|« ).{0,25}/g) || [];
+/* As traduções do conteúdo de ensaio que estas páginas mostram (os prazos e as zonas: L.c, com as chaves da loja). */
+const lojaTraduzida = (o, hashDoTexto) => {
+  const tr = (pt, t) => ({ t, h: hashDoTexto(pt), auto: true });
+  const zonas = Object.fromEntries(o.entrega.zonas.map((z) => [z.id, z.nome]));
+  o.i18n = {
+    en: { producao: tr(o.producao, '1 to 2 weeks'), preparacao: tr(o.preparacao, '2 to 3 working days'), 'entrega.prazoContinente': tr(o.entrega.prazoContinente, '2 working days'),
+      'entrega.continente.nome': tr(zonas.continente, 'Mainland Portugal'), 'entrega.ilhas.nome': tr(zonas.ilhas, 'Azores and Madeira'), 'entrega.ue.nome': tr(zonas.ue, 'European Union'),
+      'entrega.estrangeiro.nome': tr(zonas.estrangeiro, 'Other countries'), 'entrega.mao.nome': tr(zonas.mao, 'Collection in person — Valongo') },
+    fr: { producao: tr(o.producao, '1 à 2 semaines'), preparacao: tr(o.preparacao, '2 à 3 jours ouvrés'), 'entrega.prazoContinente': tr(o.entrega.prazoContinente, '2 jours ouvrés'),
+      'entrega.continente.nome': tr(zonas.continente, 'Portugal continental'), 'entrega.ilhas.nome': tr(zonas.ilhas, 'Açores et Madère'), 'entrega.ue.nome': tr(zonas.ue, 'Union européenne'),
+      'entrega.estrangeiro.nome': tr(zonas.estrangeiro, 'Autres pays'), 'entrega.mao.nome': tr(zonas.mao, 'Retrait en main propre — Valongo') },
+  };
+};
+/* A GUARDA DOS LEGAIS: as traduções de src/legal/en.mjs e fr.mjs seguem um texto português. Quando o código o muda
+   (src/textos.mjs, ou uma legal-comum nova), o hash muda e este teste pára, para as traduções serem revistas. Corre sobre
+   o conteúdo de ensaio, em três cenários que passam pelos ramos do texto (o modo de pagamento, o levantamento em mão, o
+   telefone, o fornecedor do email, as zonas com portes e sob consulta, os portes grátis): os dados que a dona muda no
+   painel nunca o fazem parar, e entram nas páginas em inglês e francês pelos mesmos campos. */
+const CENARIOS_LEGAIS = {
+  encomenda: legal,
+  online: (o) => { legal(o); o.pagamentos.modo = 'online'; o.empresa.telefone = '+351 910 000 000'; o.empresa.email = 'ensaio@gmail.com'; o.entrega.zonas[1].portes = 5.5; },
+  'sem-levantamento': (o) => { legal(o); o.empresa.telefone = '+351 220 000 000'; o.empresa.email = 'ola@exemplo.pt'; o.entrega.gratisAPartirDe = null; for (const z of o.entrega.zonas) if (z.id === 'ue' || z.id === 'mao') z.portes = null; },
+};
+const emProducao = (cenario) => { repor(); mexer('loja.json', CENARIOS_LEGAIS[cenario]); const r = construir(['--producao', '--site=https://franjakids.com']); assert.equal(r.status, 0, r.stderr + r.stdout); };
+
+teste('línguas: as páginas legais em inglês e francês abrem com a nota de que prevalece o português; o §4 português ganha a frase da pré-visualização', () => {
+  emProducao('encomenda');
+  const en = pagina('en/termos/index.html'), fr = pagina('fr/termos/index.html');
+  assert.ok(en.includes(PREVALECE.en) && en.includes('123456789') && en.includes('14 days'), 'en/termos');
+  assert.ok(fr.includes(PREVALECE.fr) && fr.includes('14 jours') && fr.includes('Vous disposez de 14 jours'), 'fr/termos');
+  // a frase nova, logo depois da primeira do §4
+  assert.ok(pagina('termos/index.html').includes(`<p>O texto é usado exatamente como foi escrito na encomenda, com as opções escolhidas. ${FRASE_DO_4} Nos pedidos à medida,`), 'termos: a frase nova do §4');
+  // as quatro, nas duas línguas: a nota é a primeira coisa do texto, o título vem traduzido, e ficam fora do Google
+  const titulos = { en: ['Terms and conditions', 'Privacy policy', 'Exchanges and returns', 'Legal information'], fr: ['Conditions générales', 'Politique de confidentialité', 'Échanges et retours', 'Mentions légales'] };
+  for (const l of ['en', 'fr']) {
+    LEGAIS.forEach((p, i) => {
+      const h = pagina(`${l}/${p}/index.html`);
+      assert.ok(h.includes(`<div class="contentor texto">\n<p class="aviso">${PREVALECE[l]}</p>`), `${l}/${p}: abre com a nota`);
+      assert.ok(h.includes(`<h1 id="t-pagina">${titulos[l][i]}</h1>`), `${l}/${p}: o título`);
+      assert.match(h, /<meta name="robots" content="noindex, follow">/, `${l}/${p}`);
+    });
+  }
+  assert.doesNotMatch(pagina('termos/index.html'), /prevalece|In case of any discrepancy/, 'o português não leva a nota');
+});
+teste('línguas: em modo online, as perguntas frequentes em inglês e em francês dizem os meios de pagamento', () => {
+  emProducao('online');
+  assert.ok(pagina('en/perguntas-frequentes/index.html').includes('You can pay by MB WAY, Multibanco, card, Apple Pay or Google Pay'));
+  assert.ok(pagina('fr/perguntas-frequentes/index.html').includes('Vous pouvez payer par MB WAY, Multibanco, carte, Apple Pay ou Google Pay'));
+});
+await teste('legais: o texto português das páginas legais é o das traduções (src/legal/origem.json)', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  const origem = JSON.parse(fs.readFileSync(path.join(RAIZ, 'src/legal/origem.json'), 'utf8'));
+  const novos = {};
+  const mudaram = [];
+  for (const cenario of Object.keys(CENARIOS_LEGAIS)) {
+    emProducao(cenario);
+    novos[cenario] = Object.fromEntries(LEGAIS.map((p) => [`/${p}/`, hashDoTexto(textoDoMain(pagina(`${p}/index.html`)))]));
+    for (const [p, h] of Object.entries(novos[cenario])) if (origem[cenario]?.[p] !== h) mudaram.push(`${p} em «${cenario}»`);
+  }
+  assert.ok(!mudaram.length, `O texto legal português mudou (${mudaram.join(', ')}): rever src/legal/en.mjs e fr.mjs e atualizar src/legal/origem.json com:\n${JSON.stringify({ ...origem, ...novos }, null, 2)}`);
+});
+teste('línguas: as páginas legais em inglês e francês têm as condições do português (o modo de pagamento, as zonas, o levantamento, o telefone, o email)', () => {
+  emProducao('encomenda');
+  let t = pagina('en/termos/index.html');
+  for (const f of ['The order is placed when you click ‘Send order’. Payment is arranged with you after we confirm the order, by MB WAY or bank transfer.',
+    'Delivery costs are shown before you order, and delivery to mainland Portugal is free when your items total 50 € or more.',
+    'For European Union countries, the delivery time varies by destination.',
+    'For the Azores and Madeira, and for all other countries, delivery costs and times are on request, and the order cannot be placed on the site.',
+    'Levantamento em mão — Valongo: free of charge; when the order is ready, we arrange collection via WhatsApp.',
+    '<a href="/en/termos/">general terms and conditions</a>']) assert.ok(t.includes(f), `en/termos (encomenda): ${f}`);
+  assert.doesNotMatch(t, /Stripe|Order and pay/);
+  let p = pagina('en/privacidade/index.html');
+  assert.ok(p.includes('For collection in person, the mobile number is also used to arrange collection via WhatsApp.'));
+  assert.ok(p.includes('<strong>Hostinger International Ltd.</strong> (Cyprus, EU)') && p.includes('WhatsApp conversations (your number and the messages)'));
+  assert.doesNotMatch(p, /Stripe|Google LLC/);
+  // o formulário de livre resolução é o modelo oficial da Diretiva 2011/83/UE (anexo I, B), com a loja preenchida
+  const tr = pagina('en/trocas-e-devolucoes/index.html');
+  for (const f of ['— To Franja Kids, Lda., Rua de Ensaio, 1, 4440-000 Valongo, ola@franjakids.com:',
+    '— I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*),',
+    '— Signature of consumer(s) (only if this form is notified on paper),', '(*) Delete as appropriate.']) assert.ok(tr.includes(f), `en/trocas: ${f}`);
+  const trFr = pagina('fr/trocas-e-devolucoes/index.html');
+  for (const f of ['— À l’attention de Franja Kids, Lda., Rua de Ensaio, 1, 4440-000 Valongo, ola@franjakids.com\u00a0:',
+    '— Je/Nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente du bien (*)/pour la prestation de service (*) ci-dessous',
+    '(*) Biffez la mention inutile.']) assert.ok(trFr.includes(f), `fr/trocas: ${f}`);
+  assert.ok(pagina('fr/termos/index.html').includes('La commande est passée lorsque vous cliquez sur «\u00a0Envoyer la commande\u00a0».'));
+  // em modo online, com o telemóvel, o Gmail e as ilhas com portes
+  emProducao('online');
+  t = pagina('en/termos/index.html');
+  for (const f of ['The order is placed when you click ‘Order and pay’. You can pay by MB WAY, Multibanco, card, Apple Pay or Google Pay.',
+    'Payment is by MB WAY, Multibanco, card, Apple Pay or Google Pay, through Stripe, at the end of the order.',
+    'Telephone: +351 910 000 000 <small>(call to a Portuguese mobile network)</small>',
+    'For the Azores and Madeira, and for European Union countries, the delivery time varies by destination.',
+    'For all other countries, delivery costs and times are on request']) assert.ok(t.includes(f), `en/termos (online): ${f}`);
+  p = pagina('en/privacidade/index.html');
+  assert.ok(p.includes('<strong>Stripe Payments Europe, Ltd. (Ireland) and Stripe, LLC (USA)</strong> (Ireland / USA)'));
+  assert.ok(p.includes('<strong>Google LLC (EU contracting party: Google Ireland Ltd.)</strong> (USA / Ireland)'));
+  assert.ok(p.includes('While you pay on the Stripe page'));
+  assert.doesNotMatch(p, /Hostinger/);
+  assert.ok(pagina('fr/termos/index.html').includes('La commande est passée lorsque vous cliquez sur «\u00a0Commander et payer\u00a0». Vous pouvez payer par MB WAY, Multibanco, carte, Apple Pay ou Google Pay.'));
+  // sem o levantamento em mão, com um telefone fixo, sem portes grátis e um email de outro fornecedor
+  emProducao('sem-levantamento');
+  t = pagina('en/termos/index.html');
+  assert.ok(t.includes('Telephone: +351 220 000 000 <small>(call to a Portuguese landline)</small>'));
+  assert.ok(t.includes('<p>Prices include VAT. Delivery costs are shown before you order. '));
+  assert.doesNotMatch(t, /free of charge; when the order is ready/);
+  p = pagina('en/privacidade/index.html');
+  assert.doesNotMatch(p, /WhatsApp conversations|via WhatsApp|Google LLC|Hostinger/, 'o «WhatsApp Ireland Ltd.» é do nome da Meta');
+  assert.ok(pagina('fr/informacoes-legais/index.html').includes('<dt>Téléphone</dt><dd>+351 220 000 000 <small>(appel vers un réseau fixe portugais)</small></dd>'));
+});
+await teste('línguas: as páginas de ajuda e as legais em inglês e francês, sem português por traduzir, com o conteúdo pelo L.c e a tipografia francesa', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  for (const modo of ['encomenda', 'online']) {
+    repor();
+    mexer('loja.json', (o) => { CENARIOS_LEGAIS[modo](o); lojaTraduzida(o, hashDoTexto); });
+    const r = construir(['--producao', '--site=https://franjakids.com']);
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    for (const l of ['en', 'fr']) {
+      for (const p of [...AJUDA, ...LEGAIS]) {
+        const h = pagina(`${l}/${p}/index.html`);
+        assert.deepEqual(portuguesQueFicou(h), [], `${modo}: ${l}/${p} com português`);
+        if (l === 'fr') assert.deepEqual(tipografiaFrancesa(h), [], `${modo}: fr/${p} sem o espaço inseparável`);
+      }
+    }
+    // o conteúdo da loja chega traduzido (L.c) às ajudas e aos termos
+    assert.ok(pagina('en/envios/index.html').includes('Personalised items usually take 1 to 2 weeks to make. Items without personalisation are prepared for dispatch in 2 to 3 working days.'), `${modo}: en/envios`);
+    assert.ok(pagina('en/termos/index.html').includes('CTT registered post usually arrives within 2 working days of dispatch.'), `${modo}: en/termos`);
+    assert.ok(pagina('fr/perguntas-frequentes/index.html').includes('Il suffit de choisir l’option «\u00a0Retrait en main propre — Valongo\u00a0» en finalisant votre achat.'), `${modo}: fr/perguntas-frequentes`);
+  }
+  // o «(abre numa nova janela)» do Livro de Reclamações do rodapé, na língua da página; o nome da plataforma fica
+  const livro = (h) => h.match(/<footer class="rodape">[\s\S]*?(<a class="lr-discreto"[\s\S]*?<\/a>)/)[1];
+  assert.match(livro(pagina('en/index.html')), /<span>Livro de Reclamações<\/span><span class="lr-sr" lang="en"> \(opens in a new window\)<\/span><\/a>$/);
+  assert.match(livro(pagina('fr/index.html')), /<span>Livro de Reclamações<\/span><span class="lr-sr" lang="fr"> \(s’ouvre dans une nouvelle fenêtre\)<\/span><\/a>$/);
+  assert.match(livro(pagina('index.html')), /<span class="lr-sr"> \(abre numa nova janela\)<\/span><\/a>$/);
 });
 
 teste('o carrinho de 22 nov 2026: uma linha guardada antes de a loja mudar o produto sai, em vez de mostrar um nome ou uma escolha que o Worker não faria', () => {

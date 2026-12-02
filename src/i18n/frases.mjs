@@ -19,6 +19,11 @@ export const frase = (dicionario, pt, vars = {}) => {
   return t.replace(/\{(\w+)\}/g, (m, nome) => (Object.hasOwn(vars, nome) ? String(vars[nome]) : m));
 };
 
+/* A tipografia francesa num texto (ou HTML) já feito: o espaço antes de ! ? : ; » e depois de « passa a inseparável
+   (U+00A0). Para os textos longos escritos em francês no código (src/textos.mjs e src/legal/fr.mjs), e para o conteúdo
+   que entra neles; os dicionários já trazem o inseparável escrito. */
+export const tipografiaFrancesa = (s) => String(s).replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+
 export const criarFrases = (lingua) => {
   const dicionario = DICIONARIOS[linguaValida(lingua)];
   return (pt, vars) => frase(dicionario, pt, vars);
