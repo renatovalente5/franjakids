@@ -280,20 +280,20 @@
     }
   },
   "body-o-sonho-da-mae-1": {
-    "alt": "Body com «O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho»",
+    "alt": "Body com «O sonho da mãe + O desejo do pai + O pedido da mana = Bebé a caminho»",
     "foco": "50% 45%",
     "i18n": {
       "en": {
         "alt": {
-          "t": "Body with “O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho” (Mum’s dream + Dad’s wish + big sister’s request = baby on the way)",
-          "h": "a9dab9fb3d2e",
+          "t": "Body with “O sonho da mãe + O desejo do pai + O pedido da mana = Bebé a caminho” (Mum’s dream + Dad’s wish + big sister’s request = baby on the way)",
+          "h": "dbf8fcd04d71",
           "auto": true
         }
       },
       "fr": {
         "alt": {
-          "t": "Body avec « O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho » (Le rêve de maman + le souhait de papa + la demande de grande sœur = bébé en route)",
-          "h": "a9dab9fb3d2e",
+          "t": "Body avec « O sonho da mãe + O desejo do pai + O pedido da mana = Bebé a caminho » (Le rêve de maman + le souhait de papa + la demande de grande sœur = bébé en route)",
+          "h": "dbf8fcd04d71",
           "auto": true
         }
       }
@@ -1260,20 +1260,20 @@
     }
   },
   "papa-6497dedf": {
-    "alt": "Body branco personalizado com a frase «Papá, prepara o colinho pois estou a caminho.», em letras pretas e com um coração vermelho.",
+    "alt": "Body branco personalizado com a frase «Papá prepara o colinho pois estou a caminho.», em letras pretas e com um coração vermelho.",
     "foco": "50% 50%",
     "i18n": {
       "en": {
         "alt": {
-          "t": "White personalised Body with the phrase “Papá, prepara o colinho pois estou a caminho.” (Dad, get ready for cuddles, because I’m on my way.), in black letters and with a red heart.",
-          "h": "6a1d24aa07d4",
+          "t": "White personalised Body with the phrase “Papá prepara o colinho pois estou a caminho.” (Dad, get ready for cuddles, because I’m on my way.), in black letters and with a red heart.",
+          "h": "2796e858e475",
           "auto": true
         }
       },
       "fr": {
         "alt": {
-          "t": "Body blanc personnalisé avec la phrase « Papá, prepara o colinho pois estou a caminho. » (Papa, prépare tes câlins, car je suis en route.), en lettres noires et avec un cœur rouge.",
-          "h": "6a1d24aa07d4",
+          "t": "Body blanc personnalisé avec la phrase « Papá prepara o colinho pois estou a caminho. » (Papa, prépare tes câlins, car je suis en route.), en lettres noires et avec un cœur rouge.",
+          "h": "2796e858e475",
           "auto": true
         }
       }
@@ -1572,7 +1572,7 @@
       },
       "fr": {
         "alt": {
-          "t": "Body à manches longues avec « Tenho um grande pedido para vos fazer... Querem ser os meus padrinhos? » (J’ai une grande demande à vous faire… Voulez-vous être mon parrain et ma marraine ?) et un ourson qui tient un cœur",
+          "t": "Body à manches longues avec « Tenho um grande pedido para vos fazer... Querem ser os meus padrinhos? » (J’ai une grande demande à vous faire… Voulez-vous être mes parrain et marraine ?) et un ourson qui tient un cœur",
           "h": "85294676af14",
           "auto": true
         }
