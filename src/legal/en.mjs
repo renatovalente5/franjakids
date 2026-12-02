@@ -7,24 +7,23 @@
 // - O formulário de livre resolução é o modelo oficial em inglês da Diretiva 2011/83/UE (anexo I, B), que o DL 24/2014
 //   transpõe.
 // - Os nomes das leis e das entidades portuguesas ficam em português, com uma explicação curta onde ajuda.
-import { ralHtml, destinatarios, tipoDeLinha, BOTAO_ENCOMENDA, LIVRO_URL, CNPD_URL } from '../../legal-comum/index.mjs';
+// - O que se mostra da mesma maneira nas três línguas (o telefone, a identificação, as informações legais, o formulário,
+//   os destinatários, as zonas numa frase) é de src/legal/dados.mjs; aqui ficam só as tabelas do inglês.
+import { ralHtml, BOTAO_ENCOMENDA, LIVRO_URL, CNPD_URL } from '../../legal-comum/index.mjs';
 import { esc, porConfirmar } from '../util.mjs';
 import { texto, mensagemInstagram } from '../paginas.mjs';
-import { dadosDaLoja, valor, moradaJunta, ligacaoEmail, meiosDePagamento } from './dados.mjs';
+import { dadosDaLoja, ligacaoEmail, meiosDePagamento, telefoneNaLingua, identificacao, dadosLegais, formularioPreenchido, destinatariosNaLingua } from './dados.mjs';
 
 const NOTA = '<p class="aviso">In case of any discrepancy, the Portuguese version prevails.</p>';
 
 /* O telefone com o custo da chamada (DL 59/2021): «rede nacional» é a portuguesa, e quem lê em inglês está muitas vezes
    fora de Portugal. */
 const CHAMADA = { movel: 'call to a Portuguese mobile network', fixo: 'call to a Portuguese landline', gratuita: 'free call' };
-const telefone = (t) => { const n = CHAMADA[tipoDeLinha(t)]; return `${esc(t)}${n ? ` <small>(${n})</small>` : ''}`; };
-const identificacao = (e) => `<ul>
-  <li>Name: ${valor(e.nome, 'nome ou firma')}</li>
-  <li>Tax number (NIF): ${valor(e.nif, 'NIF')}</li>
-  <li>Address: ${moradaJunta(valor(e.morada, 'morada'))}</li>
-  <li>Email: ${ligacaoEmail(e)}</li>
-  ${e.telefone ? `<li>Telephone: ${telefone(e.telefone)}</li>` : ''}
-</ul>`;
+const telefone = (t) => telefoneNaLingua(t, CHAMADA);
+const ROTULOS = { nome: 'Name:', nif: 'Tax number (NIF):', morada: 'Address:', email: 'Email:', telefone: 'Telephone:' };
+const DADOS_LEGAIS = { nomeComercial: 'Trading name', titular: 'Business owner', nif: 'Tax number (NIF)', morada: 'Address', email: 'Email', telefone: 'Telephone' };
+// a zona numa frase: «For the Azores and Madeira, and for European Union countries, …»
+const ZONAS = { nomes: { ilhas: 'the Azores and Madeira', ue: 'European Union countries', estrangeiro: 'all other countries' }, e: ', and for ' };
 
 // A livre resolução, a garantia e a falta dela nos personalizados (legal-comum: LIVRE_RESOLUCAO,
 // SEM_LIVRE_RESOLUCAO_PERSONALIZADO e textoGarantia(), com os termos da Diretiva 2011/83/UE).
@@ -32,8 +31,7 @@ const LIVRE_RESOLUCAO = 'You have 14 days to withdraw from the purchase, countin
 const SEM_LIVRE_RESOLUCAO = 'There is no right of withdrawal for items made to your specifications or clearly personalised — with your name, a text, a photograph, a drawing or your own measurements (Decreto-Lei n.º 24/2014, Article 17(1)). Choosing a colour, a size or a model from the catalogue is not personalisation: in those cases you have the 14 days.';
 const GARANTIA = 'Goods have a legal guarantee of 3 years from delivery (Decreto-Lei n.º 84/2021). During the first 2 years, a defect is presumed to have already existed at the time of delivery. Each repair adds 6 months to the guarantee of the repaired item.';
 
-/* O formulário: o modelo oficial em inglês (Diretiva 2011/83/UE, anexo I, B), com o vendedor preenchido quando há os
-   dados (como o formularioLivreResolucao da legal-comum). */
+/* O formulário: o modelo oficial em inglês (Diretiva 2011/83/UE, anexo I, B); o vendedor entra no lugar do MARCADOR. */
 const FORMULARIO = `Withdrawal form
 (complete and return this form only if you wish to withdraw from the contract)
 
@@ -46,9 +44,7 @@ const FORMULARIO = `Withdrawal form
 — Date
 
 (*) Delete as appropriate.`;
-const formulario = (e) => (e.nome && e.morada && e.email
-  ? FORMULARIO.replace(/\[here the trader’s name[^\]]*\]/, () => `${e.nome.trim()}, ${e.morada.trim()}, ${e.email.trim()}`)
-  : FORMULARIO);
+const MARCADOR = /\[here the trader’s name[^\]]*\]/;
 
 /* A resolução alternativa de litígios (legal-comum: ralHtml, que traduz o enquadramento; os centros são nomes). */
 const RAL = {
@@ -59,9 +55,9 @@ const RAL = {
   portal: 'Portal do Consumidor',
 };
 
-/* Os destinatários: os que a legal-comum dá ao português (destinatarios), pela mesma ordem, com o texto que o textos.mjs
-   lhes acrescenta (a Cloudflare guarda as encomendas e manda os emails; as caixas do Hostinger ficam na UE). Um sem
-   tradução aqui (só com código novo, e a guarda dos legais pára antes) sai como em português. */
+/* Os destinatários, por chave da legal-comum, com o que a loja lhes acrescenta em português (a Cloudflare guarda as
+   encomendas e manda os emails; as caixas do Hostinger ficam na UE): destinatariosNaLingua (dados.mjs) põe-nos pela
+   ordem do português, e um sem tradução aqui sai em português (o testar.mjs não o deixa passar). */
 const DPF = 'USA: listed on the Data Privacy Framework List (European Commission adequacy decision).';
 const DESTINATARIOS = {
   cloudflare: () => `<strong>Cloudflare, Inc.</strong> (USA) — hosting and delivery of the site (Pages/Workers); technical access logs; DNS for the domain; storing the orders placed on the site and the stock alerts, and passing them on to us; sending the order and stock-alert emails. ${DPF}`,
@@ -73,9 +69,6 @@ const DESTINATARIOS = {
     c.instagram && 'Instagram profile and its statistics (joint controllership for ‘Page Insights’)',
   ].filter(Boolean).join('; ')}. ${DPF}`,
 };
-const destinatariosHtml = (config) => `<ul class="destinatarios">\n${destinatarios(config).map((d) => `<li>${DESTINATARIOS[d.chave]
-  ? DESTINATARIOS[d.chave](config)
-  : `<span lang="pt-PT"><strong>${esc(d.nome)}</strong> (${esc(d.pais)}) — ${esc(d.finalidade)}.</span>`}</li>`).join('\n')}\n</ul>`;
 
 /* Os direitos (legal-comum: direitosHtml; RGPD, arts. 12.º a 22.º e 77.º). */
 const direitosHtml = (email) => `<div class="direitos">
@@ -93,12 +86,8 @@ const direitosHtml = (email) => `<div class="direitos">
 </div>`;
 
 export function paginasLegais(loja, L) {
-  const { e, ent, mao, online, gratis, producao, preparacao, prazoContinente, nomeDaZona, comPortes, sobConsulta, destinatarios: config } = dadosDaLoja(loja, L);
+  const { e, ent, mao, online, gratis, producao, preparacao, prazoContinente, nomeDaZona, comPortes, sobConsulta, zonasNumaFrase, destinatarios: config } = dadosDaLoja(loja, L);
   const meios = meiosDePagamento(L);
-  // a zona numa frase: «the Azores and Madeira», «European Union countries», «all other countries»
-  const comArtigo = (z) => ({ ilhas: 'the Azores and Madeira', ue: 'European Union countries', estrangeiro: 'all other countries' })[z.id] || nomeDaZona(z);
-  // «For the Azores and Madeira, and for European Union countries, …»
-  const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')}, and for ${l.at(-1)}` : l.join(''));
   return [
     texto('/trocas-e-devolucoes/', L.t('Trocas e devoluções'), 'What you can return, how, and what to do if something arrives damaged or wrong.', `
 ${NOTA}
@@ -111,25 +100,18 @@ ${NOTA}
 <p>Let us know straight away, with a photo, and we will sort it out. ${GARANTIA}</p>
 <h2>How to make a request</h2>
 <p>By email to ${ligacaoEmail(e)} or by <a href="${mensagemInstagram(loja)}">message on Instagram</a>. You can also use this form:</p>
-<pre>${esc(formulario(e))}</pre>`,
+<pre>${esc(formularioPreenchido(FORMULARIO, MARCADOR, e))}</pre>`,
     'Exchanges and returns at Franja Kids: 14 days for items without personalisation; personalised items have no right of withdrawal.', { indexar: false }),
 
     texto('/informacoes-legais/', L.t('Informações legais'), 'Who Franja Kids is, for legal purposes.', `
 ${NOTA}
-<dl class="dados-legais">
-  <dt>Trading name</dt><dd>${esc(loja.nome)}</dd>
-  <dt>Business owner</dt><dd>${valor(e.nome, 'nome do titular')}</dd>
-  <dt>Tax number (NIF)</dt><dd>${valor(e.nif, 'NIF')}</dd>
-  <dt>Address</dt><dd>${moradaJunta(valor(e.morada, 'morada'))}</dd>
-  <dt>Email</dt><dd>${ligacaoEmail(e)}</dd>
-  ${e.telefone ? `<dt>Telephone</dt><dd>${telefone(e.telefone)}</dd>` : ''}
-</dl>`,
+${dadosLegais(loja, e, DADOS_LEGAIS, telefone)}`,
     'Franja Kids legal information: the business owner, the tax number (NIF), the address and the contact details.', { indexar: false }),
 
     texto('/termos/', L.t('Termos e condições'), 'The conditions for purchases from the Franja Kids online shop.', `
 ${NOTA}
 <h2>1. Who is selling</h2>
-${identificacao(e)}
+${identificacao(e, ROTULOS, telefone)}
 <h2>2. How to place an order</h2>
 <ol class="como-encomendar">
 <li>You choose the items and add them to the cart.</li>
@@ -140,7 +122,7 @@ ${identificacao(e)}
 <li>${online
     ? 'As soon as the payment is received, you receive the order confirmation by email, with the summary, the withdrawal conditions and the link to the terms and conditions.'
     : 'You immediately receive the order summary by email, with the withdrawal conditions and the link to the terms and conditions, and another email when the payment is received.'}</li>
-<li>The contract is concluded in Portuguese. We keep the order and the confirmation for 10 years, and you can ask us for a copy at any time.</li>
+<li>The contract is concluded in Portuguese, English or French. We keep the order and the confirmation for 10 years, and you can ask us for a copy at any time.</li>
 <li>The general terms and conditions can be saved and printed: <a href="${L.url('/termos/')}">general terms and conditions</a>.</li>
 </ol>
 <h2>3. Prices and payment</h2>
@@ -148,9 +130,9 @@ ${identificacao(e)}
     ? `Payment is by ${meios}, through Stripe, at the end of the order. With Multibanco, the order only goes ahead once the reference has been paid, and it becomes void if the reference is not paid within the stated time.`
     : 'Once we have confirmed the order, we arrange payment by MB WAY or bank transfer; we only start production once payment has been received.'}</p>
 <h2>4. Personalisation</h2>
-<p>The text is used exactly as written in the order, with the options chosen. When you choose the phrase in French or English, we make the translated version and send you the preview, via WhatsApp or Instagram, before production. For custom requests, arranged by message, we send the preview before production and only produce once you have approved it.</p>
+<p>The text is used exactly as written in the order, with the options chosen. When you choose the phrase in French or English, we make the translated version and send you the preview, via WhatsApp or Instagram, before production. As it is made according to your instructions, the phrase in another language counts as personalisation and is not covered by the right of withdrawal. For custom requests, arranged by message, we send the preview before production and only produce once you have approved it.</p>
 <h2>5. Lead times and delivery</h2>
-<p>Personalised pieces, and pieces printed or embroidered to order, take about ${producao} to make; other items are prepared for dispatch in ${preparacao}. Each item’s page states its lead time, and transport times are added to these. In mainland Portugal, CTT registered post usually arrives within ${prazoContinente} of dispatch.${comPortes.length ? ` For ${juntar(comPortes.map(comArtigo))}, the delivery time varies by destination.` : ''}${sobConsulta.length ? ` For ${juntar(sobConsulta.map(comArtigo))}, delivery costs and times are on request, and the order cannot be placed on the site.` : ''}${mao ? ` ${nomeDaZona(mao)}: free of charge; when the order is ready, we arrange collection via WhatsApp.` : ''}</p>
+<p>Personalised pieces, and pieces printed or embroidered to order, take about ${producao} to make; other items are prepared for dispatch in ${preparacao}. Each item’s page states its lead time, and transport times are added to these. In mainland Portugal, CTT registered post usually arrives within ${prazoContinente} of dispatch.${comPortes.length ? ` For ${zonasNumaFrase(comPortes, ZONAS)}, the delivery time varies by destination.` : ''}${sobConsulta.length ? ` For ${zonasNumaFrase(sobConsulta, ZONAS)}, delivery costs and times are on request, and the order cannot be placed on the site.` : ''}${mao ? ` ${nomeDaZona(mao)}: free of charge; when the order is ready, we arrange collection via WhatsApp.` : ''}</p>
 <h2>6. Right of withdrawal</h2>
 <p>${LIVRE_RESOLUCAO}</p>
 <p>${SEM_LIVRE_RESOLUCAO}</p>
@@ -164,7 +146,7 @@ ${ralHtml({ ambito: 'local', concelhos: [ent.concelho], lingua: 'en', textos: RA
     texto('/privacidade/', L.t('Política de privacidade'), 'What data we ask for, what for, and your rights.', `
 ${NOTA}
 <h2>Who processes the data</h2>
-${identificacao(e)}
+${identificacao(e, ROTULOS, telefone)}
 <h2>What data and what for</h2>
 <ul>
   <li><strong>Orders:</strong> name, email, mobile number, tax number (NIF, if you give it), address and the personalisation text, to make, send and invoice the order (performance of the contract and tax obligations).${mao ? ' For collection in person, the mobile number is also used to arrange collection via WhatsApp.' : ''} We keep orders for 10 years, as tax law requires; the personalisation text is deleted at the end of the guarantee.</li>
@@ -173,7 +155,7 @@ ${identificacao(e)}
   <li><strong>Cart:</strong> kept only in your browser (local storage), so that you don’t lose it between pages.${online ? ' While you pay on the Stripe page, the checkout details are also kept only in this browser tab, so that they come back into the fields if you go back; they are removed when the order is placed or the tab is closed.' : ''} We don’t use cookies or analytics.</li>
 </ul>
 <h2>Who we share it with</h2>
-${destinatariosHtml(config)}
+${destinatariosNaLingua(config, DESTINATARIOS)}
 <h2>Your rights</h2>
 ${direitosHtml(e.email || porConfirmar('email'))}`,
     'Franja Kids privacy policy.', { indexar: false }),

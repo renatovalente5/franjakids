@@ -9,13 +9,13 @@
 // português daqui muda, a guarda dos legais (scripts/testar.mjs) pára até as traduções serem revistas.
 import {
   COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, formularioLivreResolucao,
-  textoGarantia, ralHtml, destinatariosHtml, direitosHtml, notaChamada, BOTAO_ENCOMENDA,
+  textoGarantia, ralHtml, direitosHtml, notaChamada, BOTAO_ENCOMENDA,
 } from '../legal-comum/index.mjs';
 import { esc, euro, icone, porConfirmar } from './util.mjs';
 import { MEIOS_ONLINE, zonaSobConsulta } from './lib/regras.mjs';
 import { texto, coracao, mensagemInstagram } from './paginas.mjs';
 import { tipografiaFrancesa } from './i18n/frases.mjs';
-import { dadosDaLoja, valor, moradaJunta, ligacaoEmail, meiosDePagamento } from './legal/dados.mjs';
+import { dadosDaLoja, ligacaoEmail, meiosDePagamento, identificacao, dadosLegais, destinatariosEmPortugues } from './legal/dados.mjs';
 import { paginasLegais as legaisEmIngles } from './legal/en.mjs';
 import { paginasLegais as legaisEmFrances } from './legal/fr.mjs';
 
@@ -24,18 +24,19 @@ const LEGAIS = { en: legaisEmIngles, fr: legaisEmFrances };
 const telefone = (t) => { const n = notaChamada(t, { frase: 'com-a' }); return `${esc(t)}${n ? ` <small>(${n.charAt(0).toLowerCase() + n.slice(1)})</small>` : ''}`; };
 /* A conversa no WhatsApp com o telemóvel da loja (só um número móvel português tem WhatsApp por certo). */
 const ligacaoWhatsapp = (t) => { const d = String(t || '').replace(/\D/g, ''); const n = /^9\d{8}$/.test(d) ? `351${d}` : d; return /^3519\d{8}$/.test(n) ? `https://wa.me/${n}` : null; };
-const identificacao = (e) => `<ul>
-  <li>Nome: ${valor(e.nome, 'nome ou firma')}</li>
-  <li>NIF: ${valor(e.nif, 'NIF')}</li>
-  <li>Morada: ${moradaJunta(valor(e.morada, 'morada'))}</li>
-  <li>Email: ${ligacaoEmail(e)}</li>
-  ${e.telefone ? `<li>Telefone: ${telefone(e.telefone)}</li>` : ''}
-</ul>`;
+// as tabelas do português para o que as páginas legais mostram da mesma maneira nas três línguas (src/legal/dados.mjs)
+const ROTULOS = { nome: 'Nome:', nif: 'NIF:', morada: 'Morada:', email: 'Email:', telefone: 'Telefone:' };
+const DADOS_LEGAIS = { nomeComercial: 'Nome comercial', titular: 'Titular da atividade', nif: 'NIF', morada: 'Morada', email: 'Email', telefone: 'Telefone' };
+// a zona numa frase: «para os Açores e a Madeira», «para os países da União Europeia», «para os restantes países»
+const ZONAS = { nomes: { ilhas: 'os Açores e a Madeira', ue: 'os países da União Europeia', estrangeiro: 'os restantes países' }, e: ', e para ' };
+/* As línguas em que o contrato se faz (DL 7/2004, art. 28.º, n.º 1, al. c): as do site, porque o finalizar e os emails
+   vêm na língua do cliente (1 dez 2026); prevalece o português (a nota das páginas em inglês e francês). */
+const LINGUAS_DO_CONTRATO = ['português', 'inglês', 'francês'];
 
 const cartoes = (itens, classe = '') => `<ul class="cartoes-ajuda${classe ? ` ${classe}` : ''}">${itens.map(([i, t, d]) => `<li><span class="passos__icone">${icone(i)}</span><div><h2>${t}</h2><p>${d}</p></div></li>`).join('')}</ul>`;
 
 export function paginasDeTexto(loja, L) {
-  const { e, ent, zona, mao, online, gratis, producao, preparacao, prazoContinente, nomeDaZona, comPortes, sobConsulta, destinatarios } = dadosDaLoja(loja, L);
+  const { e, ent, zona, mao, online, gratis, producao, preparacao, prazoContinente, nomeDaZona, comPortes, sobConsulta, zonasNumaFrase, destinatarios } = dadosDaLoja(loja, L);
   /* O texto na língua da página: o português, o inglês e o francês lado a lado (no francês, o espaço antes de ! ? : ;
      e por dentro das « » escreve-se normal: o tipografiaFrancesa passa-o a inseparável). */
   const T = (pt, en, fr) => (L.lingua === 'en' ? en : L.lingua === 'fr' ? tipografiaFrancesa(fr) : pt);
@@ -65,25 +66,23 @@ export function paginasDeTexto(loja, L) {
     const gratisAqui = z.id === 'continente' && gratis && !zonaSobConsulta(z);
     return `<li>${linhaDePortes(z.id === 'mao' ? levantamento : nomeDaZona(z), `${portesDe(z)}${gratisAqui ? T(` — grátis em compras a partir de ${gratis}`, ` — free on purchases of ${gratis} or more`, ` — gratuit dès ${gratis} d’achat`) : ''}`)}</li>`;
   }).join('')}</ul>`;
-  // «Para os Açores e a Madeira, e para os países da União Europeia, …» (o «e» de dentro de uma zona não se mistura)
-  const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')}, e para ${l.at(-1)}` : l.join(''));
-  // a zona numa frase: «para os Açores e a Madeira», «para os países da União Europeia», «para os restantes países»
-  const comArtigo = (z) => ({ ilhas: 'os Açores e a Madeira', ue: 'os países da União Europeia', estrangeiro: 'os restantes países' })[z.id] || nomeDaZona(z);
   // «Como se faz a encomenda»: em modo «encomenda» o botão é outro e o pagamento combina-se depois
   /* (a revisão de 20 nov 2026) os meios com «ou» no fim; e o pagamento combinado tratado por «você», como o resto dos
      termos. (22 nov 2026) Os emails, tal como o Worker os manda (o texto comum prometia um aviso de recepção logo e, à
      parte, a confirmação com anexos): no modo online sai um só quando o pagamento entra, com o resumo, a desistência e
      a ligação para os termos (no Multibanco vem antes o da referência); no modo «encomenda», o resumo logo e outro
-     quando o pagamento entrar. Se o texto comum mudar, a construção pára em vez de deixar a promessa antiga. */
+     quando o pagamento entrar. Se o texto comum mudar, a construção pára em vez de deixar a promessa antiga.
+     (1 dez 2026) As línguas do contrato com «ou» só no fim, como os meios. */
   const AVISO_COMUM = 'Recebe logo um aviso de receção por email e, até ao fim do próprio dia e sempre antes da entrega, a confirmação da encomenda com as condições inteiras em anexo.';
   const EMAILS = online
     ? 'Assim que o pagamento entra, recebe por email a confirmação da encomenda, com o resumo, as condições de desistência e a ligação para os termos e condições.'
     : 'Recebe logo por email o resumo da encomenda, com as condições de desistência e a ligação para os termos e condições, e outro email quando o pagamento entrar.';
   const comoSeFaz = () => {
-    const comum = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos, linguas: ['português'], urlTermos: L.url('/termos/'), prazoConfirmacao: 'ao fim do próprio dia', arquivo: '10 anos' });
+    const comum = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos, linguas: LINGUAS_DO_CONTRATO, urlTermos: L.url('/termos/'), prazoConfirmacao: 'ao fim do próprio dia', arquivo: '10 anos' });
     if (!comum.includes(AVISO_COMUM)) throw new Error('legal-comum: a frase dos emails em «Como se faz a encomenda» mudou; rever src/textos.mjs');
     const h = comum
       .replace(`Pode pagar por ${MEIOS_ONLINE.join(', ')}.`, `Pode pagar por ${meios}.`)
+      .replace(`O contrato é feito em ${LINGUAS_DO_CONTRATO.join(' ou ')}.`, `O contrato é feito em ${LINGUAS_DO_CONTRATO.slice(0, -1).join(', ')} ou ${LINGUAS_DO_CONTRATO.at(-1)}.`)
       .replace(AVISO_COMUM, EMAILS);
     return online ? h : h.replace(`«${BOTAO_ENCOMENDA}».`, `«${botao}». O pagamento é combinado consigo depois de confirmarmos a encomenda, por MB WAY ou transferência.`);
   };
@@ -333,29 +332,23 @@ ${cartoes([
       'Les coordonnées de Franja Kids : email, WhatsApp et Instagram, pour vos questions sur nos articles, les personnalisations et les commandes.')),
 
     legal('/informacoes-legais/', () => texto('/informacoes-legais/', 'Informações legais', 'Quem é a Franja Kids, para efeitos legais.', `
-<dl class="dados-legais">
-  <dt>Nome comercial</dt><dd>${esc(loja.nome)}</dd>
-  <dt>Titular da atividade</dt><dd>${valor(e.nome, 'nome do titular')}</dd>
-  <dt>NIF</dt><dd>${valor(e.nif, 'NIF')}</dd>
-  <dt>Morada</dt><dd>${moradaJunta(valor(e.morada, 'morada'))}</dd>
-  <dt>Email</dt><dd>${ligacaoEmail(e)}</dd>
-  ${e.telefone ? `<dt>Telefone</dt><dd>${telefone(e.telefone)}</dd>` : ''}
-</dl>`,
+${dadosLegais(loja, e, DADOS_LEGAIS, telefone)}`,
     'As informações legais da Franja Kids: o titular da atividade, o NIF, a morada e os contactos.', { indexar: false })),
 
-    /* §4 (1 dez 2026): a frase da pré-visualização quando se escolhe a frase em francês ou em inglês (o desenho das
-       línguas, §4) — essa peça é feita segundo as especificações do cliente, como um nome escrito. */
+    /* §4 (1 dez 2026): a frase em francês ou em inglês (o desenho das línguas, §4) tem a pré-visualização antes de produzir
+       e, feita segundo as indicações do cliente como um nome escrito, não tem livre resolução (DL 24/2014, art. 17.º,
+       n.º 1; a página do produto já o diz antes de pagar). */
     legal('/termos/', () => texto('/termos/', 'Termos e condições', 'As condições das compras na loja online da Franja Kids.', `
 <h2>1. Quem vende</h2>
-${identificacao(e)}
+${identificacao(e, ROTULOS, telefone)}
 <h2>2. Como se faz a encomenda</h2>
 ${comoSeFaz()}
 <h2>3. Preços e pagamento</h2>
 <p>Os preços incluem IVA. Os portes aparecem antes da encomenda${gratis ? ` e são grátis em Portugal continental a partir de ${gratis} em artigos` : ''}. ${online ? `Paga-se por ${meios}, através da Stripe, no fim da encomenda. Com Multibanco, a encomenda só avança depois de a referência ser paga, e fica sem efeito se não for paga dentro do prazo indicado.` : 'Depois de confirmarmos a encomenda, combinamos o pagamento por MB WAY ou transferência; só produzimos depois de recebido.'}</p>
 <h2>4. Personalização</h2>
-<p>O texto é usado exatamente como foi escrito na encomenda, com as opções escolhidas. Quando escolhe a frase em francês ou em inglês, fazemos a versão traduzida e enviamos-lhe a pré-visualização, pelo WhatsApp ou pelo Instagram, antes de produzir. Nos pedidos à medida, combinados por mensagem, enviamos a pré-visualização antes de produzir e só produzimos depois da sua aprovação.</p>
+<p>O texto é usado exatamente como foi escrito na encomenda, com as opções escolhidas. Quando escolhe a frase em francês ou em inglês, fazemos a versão traduzida e enviamos-lhe a pré-visualização, pelo WhatsApp ou pelo Instagram, antes de produzir. Por ser feita segundo as suas indicações, a frase noutra língua conta como personalização e não tem direito de livre resolução. Nos pedidos à medida, combinados por mensagem, enviamos a pré-visualização antes de produzir e só produzimos depois da sua aprovação.</p>
 <h2>5. Prazos e entrega</h2>
-<p>As peças personalizadas, e as estampadas ou bordadas por encomenda, levam cerca de ${producao} a fazer; os outros artigos são preparados para envio em ${preparacao}. A página de cada artigo diz o prazo dele, e os prazos de transporte acrescem a estes. Em Portugal continental, o envio por correio registado CTT chega habitualmente em até ${prazoContinente} depois de enviado.${comPortes.length ? ` Para ${juntar(comPortes.map(comArtigo))}, o prazo varia consoante o destino.` : ''}${sobConsulta.length ? ` Para ${juntar(sobConsulta.map(comArtigo))}, os portes e o prazo são sob consulta, e a encomenda não se faz no site.` : ''}${mao ? ` ${nomeDaZona(mao)}: sem custo; quando a encomenda estiver pronta, combinamos o levantamento pelo WhatsApp.` : ''}</p>
+<p>As peças personalizadas, e as estampadas ou bordadas por encomenda, levam cerca de ${producao} a fazer; os outros artigos são preparados para envio em ${preparacao}. A página de cada artigo diz o prazo dele, e os prazos de transporte acrescem a estes. Em Portugal continental, o envio por correio registado CTT chega habitualmente em até ${prazoContinente} depois de enviado.${comPortes.length ? ` Para ${zonasNumaFrase(comPortes, ZONAS)}, o prazo varia consoante o destino.` : ''}${sobConsulta.length ? ` Para ${zonasNumaFrase(sobConsulta, ZONAS)}, os portes e o prazo são sob consulta, e a encomenda não se faz no site.` : ''}${mao ? ` ${nomeDaZona(mao)}: sem custo; quando a encomenda estiver pronta, combinamos o levantamento pelo WhatsApp.` : ''}</p>
 <h2>6. Direito de livre resolução</h2>
 <p>${LIVRE_RESOLUCAO}</p>
 <p>${SEM_LIVRE_RESOLUCAO_PERSONALIZADO}</p>
@@ -368,7 +361,7 @@ ${ralHtml({ ambito: 'local', concelhos: [ent.concelho] })}
 
     legal('/privacidade/', () => texto('/privacidade/', 'Política de privacidade', 'Que dados pedimos, para quê, e os seus direitos.', `
 <h2>Quem trata os dados</h2>
-${identificacao(e)}
+${identificacao(e, ROTULOS, telefone)}
 <h2>Que dados e para quê</h2>
 <ul>
   <li><strong>Encomendas:</strong> nome, email, telemóvel, NIF (se o der), morada e o texto da personalização, para fazer, enviar e faturar a encomenda (execução do contrato e obrigações fiscais).${mao ? ' No levantamento em mão, o telemóvel serve também para combinarmos o levantamento pelo WhatsApp.' : ''} Guardamos as encomendas 10 anos, como a lei fiscal obriga; o texto da personalização apaga-se no fim da garantia.</li>
@@ -377,15 +370,7 @@ ${identificacao(e)}
   <li><strong>Carrinho:</strong> fica guardado só no seu browser (armazenamento local), para não o perder entre páginas.${online ? ' Enquanto paga na página da Stripe, os dados do finalizar ficam também só neste separador do browser, para voltarem aos campos se voltar atrás; saem quando a encomenda fica feita ou o separador se fecha.' : ''} Não usamos cookies nem estatísticas.</li>
 </ul>
 <h2>A quem os damos</h2>
-${destinatariosHtml(destinatarios, { formato: 'lista' })
-  /* A Cloudflare aloja o site e o DNS desde 10 nov 2026 (antes, o GitHub Pages), guarda as encomendas e os avisos de
-     stock (o Worker franjakids-encomendas) e manda os emails delas (Email Sending; a Resend não se usa): estas
-     finalidades a legal-comum ainda não tem. O testar.mjs confere que entram, e que não fica o GitHub nem a Resend. */
-  .replace('DNS do domínio.', 'DNS do domínio; guardar as encomendas feitas no site e os avisos de stock, e passá-los para nós; envio dos emails das encomendas e dos avisos.')
-  /* A caixa geral@ (22 nov 2026) é do Hostinger Mail: as caixas ficam em centros de dados em França e na Alemanha
-     (a página «Where are Hostinger servers located», 22 nov 2026), sem transferência para fora da UE. A legal-comum
-     deixa «Por confirmar» porque o centro de dados do alojamento depende do plano; o do correio não. */
-  .replace('(Chipre (UE); o centro de dados depende do plano) — caixa de correio (Hostinger Email): os emails que nos envia e as respostas. Por confirmar.', '(Chipre, UE) — caixa de correio (Hostinger Email): os emails que nos envia, as respostas e os avisos das encomendas. Sem transferência: as caixas ficam em centros de dados em França e na Alemanha.')}
+${destinatariosEmPortugues(destinatarios)}
 <h2>Os seus direitos</h2>
 ${direitosHtml({ email: e.email || porConfirmar('email') })}`,
     'Política de privacidade da Franja Kids.', { indexar: false })),

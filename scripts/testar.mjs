@@ -1295,6 +1295,9 @@ const AJUDA = ['como-funciona', 'como-personalizar', 'envios', 'perguntas-freque
 const LEGAIS = ['termos', 'privacidade', 'trocas-e-devolucoes', 'informacoes-legais'];
 const PREVALECE = { en: 'In case of any discrepancy, the Portuguese version prevails.', fr: 'En cas de divergence, la version portugaise prévaut.' };
 const FRASE_DO_4 = 'Quando escolhe a frase em francês ou em inglês, fazemos a versão traduzida e enviamos-lhe a pré-visualização, pelo WhatsApp ou pelo Instagram, antes de produzir.';
+const FRASE_SEM_LIVRE_RESOLUCAO = 'Por ser feita segundo as suas indicações, a frase noutra língua conta como personalização e não tem direito de livre resolução.';
+/* A lista dos destinatários da privacidade (um que ficou por traduzir sai com lang="pt-PT"). */
+const destinatariosDe = (h) => h.match(/<ul class="destinatarios"[^>]*>[\s\S]*?<\/ul>/)[0];
 /* O texto do <main> de uma página, sem as etiquetas (o topo e o rodapé não entram: não são o texto da página). Só os
    espaços normais se juntam: o \s do JavaScript apanhava também o inseparável (U+00A0). */
 const textoDoMain = (h, juntar = ' ') => h.slice(h.indexOf('<main'), h.indexOf('</main>')).replace(/<[^>]+>/g, juntar).replace(/[ \t\r\n]+/g, ' ').trim();
@@ -1329,13 +1332,19 @@ const CENARIOS_LEGAIS = {
 };
 const emProducao = (cenario) => { repor(); mexer('loja.json', CENARIOS_LEGAIS[cenario]); const r = construir(['--producao', '--site=https://franjakids.com']); assert.equal(r.status, 0, r.stderr + r.stdout); };
 
-teste('línguas: as páginas legais em inglês e francês abrem com a nota de que prevalece o português; o §4 português ganha a frase da pré-visualização', () => {
+teste('línguas: as páginas legais em inglês e francês abrem com a nota de que prevalece o português; o §4 ganha a pré-visualização e a falta de livre resolução da frase noutra língua; o contrato nas três línguas', () => {
   emProducao('encomenda');
-  const en = pagina('en/termos/index.html'), fr = pagina('fr/termos/index.html');
+  const en = pagina('en/termos/index.html'), fr = pagina('fr/termos/index.html'), pt = pagina('termos/index.html');
   assert.ok(en.includes(PREVALECE.en) && en.includes('123456789') && en.includes('14 days'), 'en/termos');
   assert.ok(fr.includes(PREVALECE.fr) && fr.includes('14 jours') && fr.includes('Vous disposez de 14 jours'), 'fr/termos');
-  // a frase nova, logo depois da primeira do §4
-  assert.ok(pagina('termos/index.html').includes(`<p>O texto é usado exatamente como foi escrito na encomenda, com as opções escolhidas. ${FRASE_DO_4} Nos pedidos à medida,`), 'termos: a frase nova do §4');
+  // as frases novas do §4, logo depois da primeira, nas três línguas
+  assert.ok(pt.includes(`<p>O texto é usado exatamente como foi escrito na encomenda, com as opções escolhidas. ${FRASE_DO_4} ${FRASE_SEM_LIVRE_RESOLUCAO} Nos pedidos à medida,`), 'termos: as frases novas do §4');
+  assert.ok(en.includes('<p>The text is used exactly as written in the order, with the options chosen. When you choose the phrase in French or English, we make the translated version and send you the preview, via WhatsApp or Instagram, before production. As it is made according to your instructions, the phrase in another language counts as personalisation and is not covered by the right of withdrawal. For custom requests,'), 'en/termos: §4');
+  assert.ok(fr.includes('<p>Le texte est utilisé exactement tel qu’il a été écrit dans la commande, avec les options choisies. Lorsque vous choisissez la phrase en français ou en anglais, nous réalisons la version traduite et nous vous envoyons l’aperçu, par WhatsApp ou par Instagram, avant la fabrication. Comme elle est réalisée selon vos indications, la phrase dans une autre langue compte comme une personnalisation et ne bénéficie pas du droit de rétractation. Pour les demandes sur mesure,'), 'fr/termos: §4');
+  // o contrato faz-se nas três línguas do site (DL 7/2004, art. 28.º), e prevalece o português
+  assert.ok(pt.includes('<li>O contrato é feito em português, inglês ou francês. Guardamos a encomenda'), 'termos: as três línguas');
+  assert.ok(en.includes('<li>The contract is concluded in Portuguese, English or French. We keep the order'), 'en/termos: as três línguas');
+  assert.ok(fr.includes('<li>Le contrat est conclu en portugais, en anglais ou en français. Nous conservons la commande'), 'fr/termos: as três línguas');
   // as quatro, nas duas línguas: a nota é a primeira coisa do texto, o título vem traduzido, e ficam fora do Google
   const titulos = { en: ['Terms and conditions', 'Privacy policy', 'Exchanges and returns', 'Legal information'], fr: ['Conditions générales', 'Politique de confidentialité', 'Échanges et retours', 'Mentions légales'] };
   for (const l of ['en', 'fr']) {
@@ -1365,8 +1374,18 @@ await teste('legais: o texto português das páginas legais é o das traduções
   }
   assert.ok(!mudaram.length, `O texto legal português mudou (${mudaram.join(', ')}): rever src/legal/en.mjs e fr.mjs e atualizar src/legal/origem.json com:\n${JSON.stringify({ ...origem, ...novos }, null, 2)}`);
 });
+await teste('legais: um destinatário sem tradução sai com a linha portuguesa inteira, com a base da transferência (RGPD, art. 13.º), marcado lang="pt-PT"', async () => {
+  const { destinatariosNaLingua } = await import('../src/legal/dados.mjs');
+  const config = { alojamento: 'cloudflare', dns: 'cloudflare', pagamentos: 'stripe', instagram: true };
+  const linhas = destinatariosNaLingua(config, { cloudflare: () => 'Cloudflare in English', meta: () => 'Meta in English' }).match(/<li[^>]*>.*<\/li>/g);
+  assert.deepEqual([linhas.length, linhas[0], linhas[2]], [3, '<li>Cloudflare in English</li>', '<li>Meta in English</li>']);
+  assert.equal(linhas[1], '<li lang="pt-PT"><strong>Stripe Payments Europe, Ltd. (Irlanda) e Stripe, LLC (EUA)</strong> (Irlanda / EUA) — pagamentos online (os dados de pagamento vão diretamente para a Stripe). EUA: consta da lista do Data Privacy Framework (decisão de adequação da Comissão Europeia).</li>');
+});
 teste('línguas: as páginas legais em inglês e francês têm as condições do português (o modo de pagamento, as zonas, o levantamento, o telefone, o email)', () => {
+  // nenhum destinatário da privacidade fica por traduzir (sairia em português, com lang="pt-PT"), em nenhum cenário
+  const destinatariosTraduzidos = (cenario) => { for (const l of ['en', 'fr']) assert.doesNotMatch(destinatariosDe(pagina(`${l}/privacidade/index.html`)), /lang="pt-PT"/, `${cenario}: ${l}/privacidade com um destinatário por traduzir`); };
   emProducao('encomenda');
+  destinatariosTraduzidos('encomenda');
   let t = pagina('en/termos/index.html');
   for (const f of ['The order is placed when you click ‘Send order’. Payment is arranged with you after we confirm the order, by MB WAY or bank transfer.',
     'Delivery costs are shown before you order, and delivery to mainland Portugal is free when your items total 50 € or more.',
@@ -1391,6 +1410,7 @@ teste('línguas: as páginas legais em inglês e francês têm as condições do
   assert.ok(pagina('fr/termos/index.html').includes('La commande est passée lorsque vous cliquez sur «\u00a0Envoyer la commande\u00a0».'));
   // em modo online, com o telemóvel, o Gmail e as ilhas com portes
   emProducao('online');
+  destinatariosTraduzidos('online');
   t = pagina('en/termos/index.html');
   for (const f of ['The order is placed when you click ‘Order and pay’. You can pay by MB WAY, Multibanco, card, Apple Pay or Google Pay.',
     'Payment is by MB WAY, Multibanco, card, Apple Pay or Google Pay, through Stripe, at the end of the order.',
@@ -1405,6 +1425,7 @@ teste('línguas: as páginas legais em inglês e francês têm as condições do
   assert.ok(pagina('fr/termos/index.html').includes('La commande est passée lorsque vous cliquez sur «\u00a0Commander et payer\u00a0». Vous pouvez payer par MB WAY, Multibanco, carte, Apple Pay ou Google Pay.'));
   // sem o levantamento em mão, com um telefone fixo, sem portes grátis e um email de outro fornecedor
   emProducao('sem-levantamento');
+  destinatariosTraduzidos('sem-levantamento');
   t = pagina('en/termos/index.html');
   assert.ok(t.includes('Telephone: +351 220 000 000 <small>(call to a Portuguese landline)</small>'));
   assert.ok(t.includes('<p>Prices include VAT. Delivery costs are shown before you order. '));
