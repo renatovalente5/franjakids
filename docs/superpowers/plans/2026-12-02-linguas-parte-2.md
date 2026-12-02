@@ -14,7 +14,7 @@
 
 **Desenho:** `docs/superpowers/specs/2026-12-01-linguas-design.md`, §2 «A regra ao gravar no painel», §4 «O que é estampado», §6 «O painel» e §7 «Nos testes do painel». A parte 1 está em `docs/superpowers/plans/2026-12-01-linguas-parte-1.md`.
 
-**Onde se trabalha:** os worktrees `~/Websites/_worktrees/linguas-2/franjakids` e `~/Websites/_worktrees/linguas-2/franjakids-painel`, os dois no ramo `linguas-2` (a partir de 119c014 e ed29e05). Nunca nas pastas principais.
+**Onde se trabalha:** os worktrees `~/Websites/_worktrees/linguas-2/franjakids` e `~/Websites/_worktrees/linguas-2/franjakids-painel`, os dois no ramo `linguas-2`, com os `main` de 2 dez já juntos (o site 51867ad, o painel 256de29). Antes de cada tarefa, `git fetch` e, se o `main` avançou, juntá-lo no ramo. Nunca nas pastas principais.
 
 ## Restrições globais
 
@@ -50,8 +50,8 @@
   - `git status` antes de cada commit, e juntar ficheiro a ficheiro (nunca `git add -A`);
   - cada mensagem de commit acaba com `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - **Os testes:**
-  - o site: `PYTHON=/usr/bin/python3 node scripts/testar.mjs` (hoje 99, e «exit 0»);
-  - o Worker das encomendas: `cd worker/encomendas && npm test` (importa as regras; `# fail 0`);
+  - o site: `PYTHON=/usr/bin/python3 node scripts/testar.mjs` (hoje 105, e «exit 0»);
+  - o Worker das encomendas: `cd worker/encomendas && npm test` (importa as regras; hoje `# pass 141`, `# fail 0`);
   - uma bateria do painel: `SITE_PASTA=~/Websites/_worktrees/linguas-2/franjakids node scripts/test-<nome>.mjs` (`falhou=0`);
   - os ecrãs: `PLAYWRIGHT=~/Websites/carimbo/node_modules/playwright PYTHON=/usr/bin/python3 SITE_PASTA=… SO='<expressão>' node scripts/test-painel-ecra.mjs`;
   - todas as do painel: `PLAYWRIGHT=… PYTHON=/usr/bin/python3 SITE_PASTA=… npm test` (cerca de 40 minutos, em fundo).
@@ -143,7 +143,7 @@
   - `'traduções: o painel pode mudar o i18n do produto, da loja e do catálogo (mudancasBloqueadas)'`.
 - [ ] **Passo 2: Correr** `PYTHON=/usr/bin/python3 node scripts/testar.mjs`. Espera-se que falhem os testes novos, por não existirem as funções.
 - [ ] **Passo 3: Implementar** a secção das traduções em `regras.mjs` e reescrever o `conteudo.mjs`. Mantém `manterDoGlossario()`, `emLingua()` e os embrulhos `eTraduzivel(pt, manter = manterDoGlossario())` e `textosTraduziveis(tipo, obj, manter = manterDoGlossario(), coresExtra = [])`. O `scripts/i18n.mjs` não muda.
-- [ ] **Passo 4: Correr** `testar.mjs`: os 99 mais os novos passam.
+- [ ] **Passo 4: Correr** `testar.mjs`: os 105 mais os novos passam.
 - [ ] **Passo 5: Conferir que o conteúdo de hoje não mudou de leitura:**
   - `node scripts/i18n.mjs extrair en` e `extrair fr` dão «0 textos por traduzir»;
   - `node scripts/i18n.mjs conferir` dá 0/0/0/0;
