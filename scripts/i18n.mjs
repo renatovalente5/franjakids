@@ -103,12 +103,14 @@ function construirEmTemporaria() {
 
 /* O português que fica de propósito numa tradução que vale: (a) o nome de um produto feito só de nomes do glossário e da frase
    estampada, igual ao português; (b) o valor de uma escolha como «<português> (<significado>)», para quem compra não achar que a
-   tradução é o que se imprime; (c) o nome de uma zona de entrega que se escreve igual nas duas línguas («Portugal continental»,
-   em francês), e que o próprio texto do site usa. Um resumo copiado, ou o português com inglês colado, é português por traduzir. */
-const deProposito = (u, t) => {
+   tradução é o que se imprime; (c) o nome de uma zona de entrega que, numa língua, se escreve igual ao português, e que o
+   próprio texto do site usa: só os casos conhecidos, em ZONAS_IGUAIS («Portugal continental», em francês). Um resumo copiado,
+   o nome de uma zona copiado noutra língua, ou o português com inglês colado, é português por traduzir. */
+const ZONAS_IGUAIS = { fr: ['Portugal continental'] };
+const deProposito = (u, t, lingua) => {
   const pt = normal(u.pt), tt = normal(t).trim();
   if (u.tipo === 'produto' && u.local === 'nome') return tt === pt;
-  if (u.tipo === 'loja' && /^entrega\.[^.]+\.nome$/.test(u.local)) return tt === pt;
+  if (u.tipo === 'loja' && /^entrega\.[^.]+\.nome$/.test(u.local)) return tt === pt && (ZONAS_IGUAIS[lingua] ?? []).includes(pt);
   if (u.tipo === 'produto' && u.local.startsWith('opcoes.')) return tt.startsWith(`${pt} (`) && /^\([^()]*\)$/.test(tt.slice(pt.length).trim());
   return false;
 };
@@ -144,7 +146,7 @@ function conferir(tudo) {
         for (const { lingua: l, u, t } of validas) {
           // a `frase` é o texto estampado: fica em português de propósito nos nomes dos produtos (o que se traduz é o significado)
           if (l !== lingua || u.pt.length < 12 || (u.tipo === 'produto' && u.local === 'frase')) continue;
-          if (deProposito(u, t)) continue;
+          if (deProposito(u, t, lingua)) continue;
           const agulha = normal(u.pt);
           if (palheiro.includes(agulha)) emPortugues.push({ lingua, ficheiro: u.ficheiro, chave: u.chave, detalhe: u.pt });
         }

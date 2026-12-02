@@ -1934,6 +1934,12 @@ await teste('traduções: «conferir» lista as quatro coisas, e sai com 1 só p
   r = i18n('conferir');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /^2\. .*: 0$/m);
+  // a exceção da zona é só a conhecida: o mesmo nome copiado para o inglês (lá é «Mainland Portugal») é português por traduzir
+  mexer('loja.json', (o) => { o.i18n.en = { 'entrega.continente.nome': tr('Portugal continental', 'Portugal continental') }; });
+  r = i18n('conferir');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /^2\. .*: 1\n   en loja\.json · entrega\.continente\.nome: Portugal continental$/m);
+  mexer('loja.json', (o) => { delete o.i18n.en; });
   // as três estragadas de propósito
   mexer('produtos/body-preparem-o-colinho.json', (o) => { o.i18n = { fr: { nome: tr(o.nome, 'Body Préparez le câlin') } }; });  // perdeu a frase
   mexer('produtos/body-dad-mini.json', (o) => { o.i18n = { en: {
