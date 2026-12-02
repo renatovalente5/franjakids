@@ -11,6 +11,8 @@
 // Worker confere. Os títulos e as descrições para o Google e o JSON-LD (seo.mjs) ainda saem em português.
 import { BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
 import * as R from './lib/regras.mjs';
+import { emPortugues } from './i18n/contexto.mjs';
+import { traducaoDe } from './i18n/conteudo.mjs';
 import { esc, euro, euroRedondo, foto, icone, FOTOS } from './util.mjs';
 import { seccaoSeo, TITULOS, resumir, descricaoDoProduto, tituloDoProduto, ldSite, ldLoja, ldMigalhas, ldProduto } from './seo.mjs';
 
@@ -77,8 +79,8 @@ export function destinoDaLoja(L, seccoes) {
 /** Os ficheiros do conteúdo que mostram estes produtos (o JSON e a fotografia do cartão, ou todas). */
 const fontesDe = (lista, todas = false) => [R.FICHEIROS.fotos, ...lista.flatMap((p) => [R.ficheiroDoArtigo(p.slug), ...(todas ? p.fotos : p.fotos.slice(0, 1)).map(R.ficheiroDaFoto)])];
 
-/** As migalhas à vista: [[nome, caminho], …]; a última é a página onde se está (sem ligação). */
-const navMigalhas = (L, itens) => `<nav aria-label="${esc(L.t('Estás aqui'))}"><ol class="migalhas">${itens.map(([n, c], i) => (i < itens.length - 1 ? `<li><a href="${L.url(c)}">${esc(n)}</a></li>` : `<li aria-current="page">${esc(n)}</li>`)).join('')}</ol></nav>`;
+/** As migalhas à vista: [[nome já em HTML, caminho], …]; a última é a página onde se está (sem ligação). */
+const navMigalhas = (L, itens) => `<nav aria-label="${esc(L.t('Estás aqui'))}"><ol class="migalhas">${itens.map(([n, c], i) => (i < itens.length - 1 ? `<li><a href="${L.url(c)}">${n}</a></li>` : `<li aria-current="page">${n}</li>`)).join('')}</ol></nav>`;
 
 /* Uma descrição para o Google tem de dizer alguma coisa (50 a 160 caracteres): uma frase curta, ou nenhuma, leva o
    resto. */
@@ -97,13 +99,26 @@ export function precoHtml(L, p, classe = 'cartao__preco') {
   return `<p class="${classe}">${R.temSuplementos(p, p._tamanhos) ? L.t('desde {preco}', { preco }) : preco}</p>`;
 }
 
+/* O nome de um produto como HTML. Nas outras línguas, a frase estampada que o nome leva (a de `p.frase`, ou o que vem entre
+   aspas num produto com frase) é português de propósito: leva lang="pt-PT". Um nome sem tradução é português inteiro. */
+const ASPAS = /([“«]\s*)([^”»]+?)(\s*[”»])/;
+export const nomeHtml = (L, p) => {
+  const nome = String(L.c(p, 'nome', p.nome));
+  const frase = typeof p.frase === 'string' ? p.frase.trim() : '';
+  if (L.lingua === 'pt' || !frase || traducaoDe(p, 'nome', p.nome, L.lingua) === null) return L.ch(p, 'nome', p.nome);
+  const i = nome.toLowerCase().indexOf(frase.toLowerCase());
+  if (i >= 0) return esc(nome.slice(0, i)) + emPortugues(nome.slice(i, i + frase.length)) + esc(nome.slice(i + frase.length));
+  const m = ASPAS.exec(nome);
+  return m ? esc(nome.slice(0, m.index)) + esc(m[1]) + emPortugues(m[2]) + esc(m[3]) + esc(nome.slice(m.index + m[0].length)) : L.ch(p, 'nome', p.nome);
+};
+
 /* Um cartão de produto. Numa grelha, os primeiros (os que se vêem logo, até 4 por fila) carregam sem esperar
    (`lazy: false`) e o 1.º com prioridade: é a imagem maior do ecrã (o LCP), e «lazy» atrasava-a. A etiqueta
    «Personalizável» não vai nos produtos das secções personalizadas (lá, é tudo). */
 export function cartao(L, p, { sizes = '(min-width: 1024px) 270px, (min-width: 768px) 30vw, 45vw', selo = !SECCOES_PERSONALIZADAS.has(p._seccao), prioridade = false, lazy = true } = {}) {
   return `<a class="cartao" href="${L.url(`/produtos/${p.slug}/`)}">`
     + `<div class="cartao__foto">${foto(p.fotos[0], { sizes, alt: '', prioridade, lazy })}${p._esgotado ? `<span class="cartao__selo cartao__selo--esgotado">${L.t('Esgotado')}</span>` : selo && p._pers ? `<span class="cartao__selo">${L.t('Personalizável')}</span>` : ''}</div>`
-    + `<h3>${esc(L.c(p, 'nome', p.nome))}</h3>${precoHtml(L, p)}</a>`;
+    + `<h3>${nomeHtml(L, p)}</h3>${precoHtml(L, p)}</a>`;
 }
 
 // ── Início ──────────────────────────────────────────────────────────────────
@@ -193,14 +208,14 @@ ${paraQuem.length ? `
 <section id="ocasioes" class="seccao" aria-labelledby="t-ocasioes">
   <div class="contentor seccao__topo"><h2 id="t-ocasioes">${L.t('Para quem é?')}</h2></div>
   <ul class="contentor ocasioes">
-    ${paraQuem.map((i, n) => `<li><a class="ocasioes__cartao ${coresDoCartao(i, n).map((c, k) => `ocasioes__cartao--${k ? 'largo-' : ''}${c}`).join(' ')}" href="${L.url(i.href)}">${(() => { const nome = nomeParaQuem(L, doCatalogo(L, catalogo, i.chave, 'nome', i.nome)); return `<span class="ocasioes__nome${classeDoNome(L, nome)}">${esc(nome)}</span>`; })()}${foto(i.foto, { sizes: '116px', alt: '', classe: 'ocasioes__foto' })}${icone('seta', 'icone icone--pequeno ocasioes__seta')}</a></li>`).join('\n    ')}
+    ${paraQuem.map((i, n) => `<li><a class="ocasioes__cartao ${coresDoCartao(i, n).map((c, k) => `ocasioes__cartao--${k ? 'largo-' : ''}${c}`).join(' ')}" href="${L.url(i.href)}">${(() => { const nome = nomeParaQuem(L, doCatalogo(L, catalogo, i.chave, 'nome', i.nome)); const semTraducao = L.lingua !== 'pt' && traducaoDe(catalogo, `seccoes.${i.chave.replace('/', '.')}.nome`, i.nome, L.lingua) === null; return `<span class="ocasioes__nome${classeDoNome(L, nome)}">${semTraducao ? emPortugues(nome) : esc(nome)}</span>`; })()}${foto(i.foto, { sizes: '116px', alt: '', classe: 'ocasioes__foto' })}${icone('seta', 'icone icone--pequeno ocasioes__seta')}</a></li>`).join('\n    ')}
   </ul>
 </section>
 ` : ''}
 <section class="seccao" aria-labelledby="t-loja">
   <div class="contentor seccao__topo"><h2 id="t-loja">${L.t('O que fazemos')}</h2></div>
   <ul class="fila montra" style="--n:${Math.max(1, Math.min(6, seccoes.length))}">
-    ${seccoes.map((s) => `<li><a href="${L.url(s.href)}">${foto(fotoDaSeccao(s), { sizes: '(min-width: 1024px) 240px, 60vw', alt: '', classe: 'montra__foto' })}<span class="montra__nome">${esc(doCatalogo(L, catalogo, s.id, 'nome', s.nome))}${icone('seta', 'icone icone--pequeno')}</span></a></li>`).join('\n    ')}
+    ${seccoes.map((s) => `<li><a href="${L.url(s.href)}">${foto(fotoDaSeccao(s), { sizes: '(min-width: 1024px) 240px, 60vw', alt: '', classe: 'montra__foto' })}<span class="montra__nome">${L.ch(catalogo, `seccoes.${s.id}.nome`, s.nome)}${icone('seta', 'icone icone--pequeno')}</span></a></li>`).join('\n    ')}
   </ul>
 </section>
 ${destaques.length ? `
@@ -256,7 +271,8 @@ ${destaques.length ? `
    na língua da página. */
 function listagem(ctx, s, i = null) {
   const { L, catalogo } = ctx;
-  const pastilha = (href, texto, ativa) => `<a class="pastilha" href="${L.url(href)}"${ativa ? ' aria-current="page"' : ''}>${esc(texto)}</a>`;
+  const pastilha = (href, html, ativa) => `<a class="pastilha" href="${L.url(href)}"${ativa ? ' aria-current="page"' : ''}>${html}</a>`;
+  const catHtml = (k, campo, pt) => L.ch(catalogo, `seccoes.${k.replace('/', '.')}.${campo}`, pt);
   const meus = i ? i.produtos : s.produtos;
   // na língua da página
   const nomeDaSeccao = doCatalogo(L, catalogo, s.id, 'nome', s.nome);
@@ -278,13 +294,13 @@ function listagem(ctx, s, i = null) {
     jsonld: [ldMigalhas(migalhas, L)],
     fontes: fontesDe(meus),
     corpo: `<section class="contentor pagina" aria-labelledby="t-linha">
-  ${i ? navMigalhas(L, [[L.t('Início'), '/'], [nomeDaSeccao, s.href], [tituloAVista, i.href]]) : ''}
-  <h1 id="t-linha">${esc(tituloAVista)}</h1>
-  ${fraseAVista ? `<p>${esc(fraseAVista)}</p>` : ''}
+  ${i ? navMigalhas(L, [[esc(L.t('Início')), '/'], [catHtml(s.id, 'nome', s.nome), s.href], [catHtml(i.chave, 'nome', i.nome), i.href]]) : ''}
+  <h1 id="t-linha">${i ? catHtml(i.chave, 'nome', i.nome) : catHtml(s.id, 'nome', s.nome)}</h1>
+  ${fraseAVista ? `<p>${i?.frase ? catHtml(i.chave, 'frase', i.frase) : catHtml(s.id, 'frase', s.frase)}</p>` : ''}
   <div class="filtros" data-filtros>
     <div class="fila filtros__fila" role="group" aria-label="${esc(L.t('Categorias de {nome}', { nome: nomeDaSeccao }))}">
-      ${pastilha(s.href, L.t('Tudo'), !i)}
-      ${s.itens.map((x) => pastilha(x.href, nomeDe(x), x === i)).join('\n      ')}
+      ${pastilha(s.href, esc(L.t('Tudo')), !i)}
+      ${s.itens.map((x) => pastilha(x.href, catHtml(x.chave, 'nome', x.nome), x === i)).join('\n      ')}
     </div>
   </div>
   <h2 class="contagem">${meus.length === 1 ? L.t('{n} artigo', { n: 1 }) : L.t('{n} artigos', { n: meus.length })}</h2>
@@ -352,9 +368,9 @@ function avisoDeStock({ L }, p, esgotados, nomes) {
    personalizada (uma peça estampada é feita por encomenda), o de produção; sem nada disso, o de preparação. */
 function prazoDaPeca({ loja, L }, p) {
   const ps = p._pers;
-  const producao = esc(L.c(loja, 'producao', loja.producao));
+  const producao = L.ch(loja, 'producao', loja.producao);
   const fazer = L.t('Fazemos por encomenda em {prazo}.', { prazo: producao });
-  const preparar = typeof loja.preparacao === 'string' && loja.preparacao.trim() ? esc(L.c(loja, 'preparacao', loja.preparacao.trim())) : null;
+  const preparar = typeof loja.preparacao === 'string' && loja.preparacao.trim() ? L.ch(loja, 'preparacao', loja.preparacao.trim()) : null;
   if (!preparar) return fazer;
   if (ps?.opcional) return L.t('Sem personalização, sai em {preparacao}; com personalização, em {producao}.', { preparacao: preparar, producao });
   if (feitaPorEncomenda(p)) return fazer;
@@ -399,13 +415,13 @@ export function produto(ctx, p) {
   const comFrase = p._opcoes.some((g) => g.nome === R.GRUPO_LINGUA_DA_FRASE);
   const notaDoTexto = ps && comFrase && L.lingua !== 'pt' ? L.t('O texto entra numa frase em português. Para a teres em francês ou inglês, escolhe a língua em «Língua da frase».') : '';
   const campoTexto = ps ? `<div class="campo" data-campo-texto${ps.opcional ? ' hidden' : ''}>
-      <label for="texto">${esc(L.c(p, 'personalizacao.rotulo', ps.rotulo))}${ps.obrigatoria || ps.opcional || R.rotuloDizOpcional(ps.rotulo) ? '' : ` <span class="campo__pista">${L.t('(opcional)')}</span>`}</label>
+      <label for="texto">${L.ch(p, 'personalizacao.rotulo', ps.rotulo)}${ps.obrigatoria || ps.opcional || R.rotuloDizOpcional(ps.rotulo) ? '' : ` <span class="campo__pista">${L.t('(opcional)')}</span>`}</label>
       <p class="campo__pista" id="texto-pista">${pista ? `${esc(pista.replace(/\.$/, ''))}.${lembrete ? ' ' : ''}` : ''}${lembrete}</p>
       <input id="texto" name="texto" type="text" autocomplete="off" spellcheck="false" data-max="${ps.max}"${ps.obrigatoria ? ' data-obrigatorio' : ''} aria-describedby="texto-pista${notaDoTexto ? ' texto-lingua' : ''} texto-contador texto-erro">
       ${notaDoTexto ? `<p class="campo__pista" id="texto-lingua">${notaDoTexto}</p>\n      ` : ''}<p class="campo__contador" id="texto-contador" aria-live="polite" data-contador></p>
       <p class="campo__erro" id="texto-erro" data-erro></p>
     </div>` : '';
-  const personalizar = ps?.opcional ? `<label class="marcar"><input type="checkbox" name="personalizar" data-personalizar data-suplemento="${ps.suplemento || 0}"><span>${esc(L.c(p, 'personalizacao.opcional', ps.opcional))}${ps.suplemento ? ` <small>+${euro(ps.suplemento)}</small>` : ''}</span></label>` : '';
+  const personalizar = ps?.opcional ? `<label class="marcar"><input type="checkbox" name="personalizar" data-personalizar data-suplemento="${ps.suplemento || 0}"><span>${L.ch(p, 'personalizacao.opcional', ps.opcional)}${ps.suplemento ? ` <small>+${euro(ps.suplemento)}</small>` : ''}</span></label>` : '';
   // o nome é o que o carrinho anuncia ao juntar a peça (na língua da página); o slug e o preço não mudam
   const dados = { slug: p.slug, nome: L.c(p, 'nome', p.nome), preco: p.preco };
   // o que está esgotado (para o aviso de stock): o produto inteiro, ou os tamanhos, as cores e os valores esgotados
@@ -427,7 +443,7 @@ export function produto(ctx, p) {
     </div>
     <p class="ficha__total" aria-live="polite">${L.t('Total:')} <strong data-total>${euro(R.precoMinimo(p, p._tamanhos))}</strong></p>`;
   const mao = zonaMao(loja);
-  const prazoContinente = esc(L.c(loja, 'entrega.prazoContinente', loja.entrega.prazoContinente));
+  const prazoContinente = L.ch(loja, 'entrega.prazoContinente', loja.entrega.prazoContinente);
   const depois = mao ? L.t('Depois, até {prazo} por CTT no continente, ou levantamento em mão em {concelho}, sem portes.', { prazo: prazoContinente, concelho: esc(loja.entrega.concelho) })
     : L.t('Depois, até {prazo} por CTT no continente.', { prazo: prazoContinente });
   const troca = ps?.obrigatoria ? L.t('Por ser personalizada, esta peça não tem troca nem devolução por desistência.')
@@ -455,7 +471,7 @@ export function produto(ctx, p) {
     jsonld,
     fontes: [...fontesDe([p], true), ...fontesDe(outros)],
     corpo: `<div class="contentor">
-  <nav aria-label="${esc(L.t('Estás aqui'))}"><ol class="migalhas">${migalhasAVista.map(([n, c]) => `<li><a href="${L.url(c)}">${esc(n)}</a></li>`).join('')}</ol></nav>
+  <nav aria-label="${esc(L.t('Estás aqui'))}"><ol class="migalhas">${[esc(L.t('Início')), L.ch(catalogo, `seccoes.${s.id}.nome`, s.nome), L.ch(catalogo, `seccoes.${categoria.chave.replace('/', '.')}.nome`, categoria.nome)].map((n, k) => `<li><a href="${L.url(migalhasAVista[k][1])}">${n}</a></li>`).join('')}</ol></nav>
   <div class="ficha">
     <div class="galeria" data-galeria>
       <div class="galeria__principal">${fotos.map((f, i) => `<div${i ? ' hidden' : ''} data-foto-grande="${i}">${foto(f, { sizes: '(min-width: 1024px) 600px, calc(100vw - 40px)', prioridade: i === 0, L })}</div>`).join('')}</div>
@@ -463,12 +479,12 @@ export function produto(ctx, p) {
     </div>
     <div class="ficha__info">
       <p class="ficha__etiqueta">${esc(nomeDaCategoria)}${ps ? ` · ${L.t('Personalizável')}` : ''}</p>
-      <h1>${esc(L.c(p, 'nome', p.nome))}</h1>${fraseHtml}
+      <h1>${nomeHtml(L, p)}</h1>${fraseHtml}
       ${p.preco == null ? `<p class="ficha__preco ficha__preco--falta">${L.t('Preço por confirmar')}</p>` : `<p class="ficha__preco">${euro(R.precoMinimo(p, p._tamanhos))}${p._esgotado ? ` <span class="ficha__esgotado">${L.t('Esgotado')}</span>` : ''}</p>`}
-      <p class="ficha__resumo">${esc(L.c(p, 'resumo', p.resumo))}</p>
+      <p class="ficha__resumo">${L.ch(p, 'resumo', p.resumo)}</p>
       <form class="ficha__form" data-ficha novalidate>
         <script type="application/json" data-produto>${JSON.stringify(dados)}</script>
-        ${p.detalhes.length ? `<ul class="ficha__detalhes">${p.detalhes.map((d, k) => `<li>${esc(L.c(p, `detalhes.${k}`, d))}</li>`).join('')}</ul>` : ''}
+        ${p.detalhes.length ? `<ul class="ficha__detalhes">${p.detalhes.map((d, k) => `<li>${L.ch(p, `detalhes.${k}`, d)}</li>`).join('')}</ul>` : ''}
         ${p.preco == null || p._esgotado ? semPreco(ctx, p, nomes) : grupos.join('\n        ') + personalizar + campoTexto}
         ${comprar}
       </form>

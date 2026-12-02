@@ -655,7 +655,33 @@ await teste('línguas: a página de um produto em inglês, com o conteúdo tradu
   assert.doesNotMatch(en, /Old summary/, 'resumo traduzido de um português antigo: fica o português');
   assert.match(en, />Phrase language</); assert.match(en, />Français</); assert.match(en, />English</);
   assert.match(pagina('produtos/manta-remalhada/index.html'), /<h1[^>]*>Manta remalhada<\/h1>/, 'o português não muda');
-  assert.match(pagina('fr/produtos/manta-remalhada/index.html'), /<h1[^>]*>Manta remalhada<\/h1>/, 'sem francês: o português');
+  assert.match(pagina('fr/produtos/manta-remalhada/index.html'), /<h1><span lang="pt-PT">Manta remalhada<\/span><\/h1>/, 'sem francês: o português, marcado como português');
+});
+await teste('línguas: lang="pt-PT" nas páginas em inglês e francês: a frase impressa no nome do produto (h1 e cartões) e o conteúdo que ficou em português por falta de tradução; o português não muda', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  repor();
+  mexer('produtos/manta-remalhada.json', (o) => {
+    o.nome = 'Manta «O meu primeiro Natal»';
+    o.frase = 'O meu primeiro Natal';
+    o.i18n = { en: {
+      nome: { t: 'Blanket “O meu primeiro Natal”', h: hashDoTexto(o.nome), auto: true },
+      resumo: { t: 'A soft blanket.', h: hashDoTexto(o.resumo), auto: true } } };
+  });
+  assert.equal(construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']).status, 0);
+  const frase = '<span lang="pt-PT">O meu primeiro Natal</span>';
+  const en = pagina('en/produtos/manta-remalhada/index.html');
+  assert.match(en, new RegExp(`<h1>Blanket “${frase}”</h1>`), 'a frase impressa, marcada no h1');
+  assert.match(en, /<p class="ficha__resumo">A soft blanket\.<\/p>/, 'o que está traduzido não leva a marca');
+  assert.match(pagina('en/bebe/mantas-e-cobertores/index.html'), new RegExp(`<h3>Blanket “${frase}”</h3>`), 'e nos cartões das listas');
+  // o francês sem tradução: o nome inteiro e o resumo são português, e dizem-no
+  const fr = pagina('fr/produtos/manta-remalhada/index.html');
+  assert.match(fr, /<h1><span lang="pt-PT">Manta «O meu primeiro Natal»<\/span><\/h1>/);
+  assert.match(fr, /<p class="ficha__resumo"><span lang="pt-PT">[^<]+<\/span><\/p>/);
+  // o título e as metas ficam texto simples (sem marcas)
+  assert.doesNotMatch(fr.slice(0, fr.indexOf('</head>')), /<span lang/);
+  // o HTML português não leva nenhuma marca no conteúdo
+  assert.doesNotMatch(pagina('produtos/manta-remalhada/index.html'), /<span lang="pt-PT"/);
+  assert.doesNotMatch(pagina('index.html'), /<span lang="pt-PT"/);
 });
 teste('línguas: a «Língua da frase» leva a nota nas três línguas; em inglês e francês, a frase debaixo do título e a nota no campo do texto', () => {
   repor();
@@ -750,9 +776,9 @@ await teste('línguas: os nomes do catálogo nas listas, nas migalhas, no menu e
   assert.match(ini, /href="\/franjakids\/en\/presentes\/papas\/"><span class="ocasioes__nome">Dads<\/span>/);
   assert.match(ini, /<span class="montra__nome">Gifts</);
   // uma tradução de um português antigo não vale (a frase do Bebé); o francês, sem traduções, fica em português
-  assert.match(pagina('en/bebe/index.html'), /<h1 id="t-linha">Baby<\/h1>\s*<p>Babygrows, conjuntos de malha/);
-  assert.match(pagina('fr/presentes/papas/index.html'), /<h1 id="t-linha">Presentes para papás<\/h1>/);
-  assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome">Papás<\/span>/);
+  assert.match(pagina('en/bebe/index.html'), /<h1 id="t-linha">Baby<\/h1>\s*<p><span lang="pt-PT">Babygrows, conjuntos de malha/);
+  assert.match(pagina('fr/presentes/papas/index.html'), /<h1 id="t-linha"><span lang="pt-PT">Presentes para papás<\/span><\/h1>/);
+  assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome"><span lang="pt-PT">Papás<\/span><\/span>/);
   // nomes compridos: classe só nas outras línguas (o português fica igual), em dois níveis; os curtos não a têm
   const P = await import('../src/paginas.mjs');
   const en = { lingua: 'en' }, pt = { lingua: 'pt' };
@@ -766,7 +792,7 @@ await teste('línguas: os nomes do catálogo nas listas, nas migalhas, no menu e
   // nas páginas construídas: o nome comprido leva a classe em inglês e em francês (aqui com o nome em português), o curto não, e o português não leva nenhuma
   assert.match(pagina('en/index.html'), /<span class="ocasioes__nome ocasioes__nome--longo">Pregnancy announcement<\/span>/);
   assert.match(pagina('en/index.html'), /<span class="ocasioes__nome">Dads<\/span>/);
-  assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome ocasioes__nome--longo">Anunciar uma gravidez<\/span>/);
+  assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome ocasioes__nome--longo"><span lang="pt-PT">Anunciar uma gravidez<\/span><\/span>/);
   assert.ok(!/ocasioes__nome--/.test(pagina('index.html')), 'a página inicial em português sem classe de nome comprido');
   assert.match(pagina('index.html'), /<span class="ocasioes__nome">Anunciar uma gravidez<\/span>/);
   assert.match(pagina('presentes/papas/index.html'), /<h1 id="t-linha">Presentes para papás<\/h1>/);
@@ -794,7 +820,7 @@ teste('línguas: na ficha em inglês, as escolhas, a personalização, os prazos
   assert.match(dad, /<fieldset class="opcao" data-opcao="Peças"[^>]*>\s*<legend><span class="opcao__nome">Pieces<\/span> /);
   assert.match(dad, /name="Peças" value="Body e t-shirt Dad" data-suplemento="15"><span>Body and Dad T-shirt <small>\+15,00 €<\/small><\/span>/);
   assert.match(dad, /<legend><span class="opcao__nome">Manga<\/span> /, 'sem tradução: o português');
-  assert.match(dad, /<label for="texto">Ano e tamanho da t-shirt do pai <span class="campo__pista">\(optional\)<\/span><\/label>/);
+  assert.match(dad, /<label for="texto"><span lang="pt-PT">Ano e tamanho da t-shirt do pai<\/span> <span class="campo__pista">\(optional\)<\/span><\/label>/);
   assert.match(dad, /id="texto-pista">For example: est\. 2026, T-shirt L\. It will be made exactly as you write it\.<\/p>/);
   assert.match(pagina('en/produtos/box-franja/index.html'), /<ul class="ficha__detalhes"><li>Booties, blanket and hairbrush<\/li><\/ul>/);
   // o finalizar: a zona traduzida (as outras em português), o prazo, e o que se envia é o id
