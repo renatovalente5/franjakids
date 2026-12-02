@@ -145,7 +145,7 @@ const frasesDosModulos = () => {
     for (const m of fonte.matchAll(/'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) {
       const texto = (m[1] ?? m[2]).replace(/\\(.)/g, '$1').replace(/\$\{[^}]*\}/g, '{}');
       // uma frase: maiúscula (ou «) no princípio, espaços lá dentro, ponto final
-      if (/^[A-ZÀ-Ú«][^]* [^]*\.$/.test(texto) && !/^[A-Z]{2,}/.test(texto)) frases.add(texto);
+      if (/^[A-ZÀ-Ú«][^]* [^]*[.!?»]$/.test(texto) && !/^[A-Z]{2,}/.test(texto)) frases.add(texto);
     }
   }
   return frases;

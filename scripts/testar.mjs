@@ -1847,6 +1847,12 @@ teste('línguas: o T do site.js usa o algoritmo de frase(); a língua da página
   assert.equal(escolhas('en', { produtos: {} })({ slug: 'x', opcoes: {} }, { opcoes: [] }), '', 'sem traduções (o ficheiro não veio): o português');
   // em francês os dois pontos levam o espaço inseparável antes (como nos emails do Worker); em português e inglês fica «: »
   assert.equal(escolhas('fr', { produtos: {} })(linha, p), 'Tamanho\u00a0: 1 mês · Cor\u00a0: Rosa · Peças\u00a0: Body · Língua da frase\u00a0: Português · Bordar um nome');
+  // o texto da personalização no carrinho: em francês, U+00A0 antes de «:» e por dentro das « »
+  const textoDe = (lingua) => new Function('esc', 'T', 'LINGUA', 'doProduto', 'em', `return ${pedaco(/const textoDe = (\(i, p\) => [^\n]+);/, SITE_JS2())}`)((x) => x, (x) => x, lingua, () => ({}), (o, k, pt) => pt);
+  const pers = { personalizacao: { rotulo: 'Nome a bordar' } };
+  assert.equal(textoDe('fr')({ slug: 'x', texto: 'Clara' }, pers), '<p class="item__texto">Nome a bordar\u00a0: «\u00a0Clara\u00a0»</p>');
+  assert.equal(textoDe('en')({ slug: 'x', texto: 'Clara' }, pers), '<p class="item__texto">Nome a bordar: «Clara»</p>');
+  assert.equal(textoDe('pt')({ slug: 'x', texto: 'Clara' }, pers), '<p class="item__texto">Nome a bordar: «Clara»</p>');
 });
 teste('línguas: semDesistencia (o aviso dos personalizados) e o preço de uma linha guardada sem «Língua da frase»', async () => {
   const sem = new Function('GRUPO_LINGUA', 'LINGUA_DE_OMISSAO', `return ${pedaco(/const semDesistencia = (\(itens\) => [\s\S]*?\n {2}\}\));/, SITE_JS2())}`)('Língua da frase', 'Português');
