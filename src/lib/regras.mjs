@@ -568,6 +568,7 @@ export function conferirEscolha(a, escolha = {}, cat = null) {
     /* Uma frase noutra língua é personalizada (sem direito de livre resolução). O grupo reconhece-se pelo
        nome: o produto publicado não leva a `frase`. O português é o desenho, e não se escreve. */
     if (g.nome === GRUPO_LINGUA_DA_FRASE) {
+      cents += centimos(v.suplemento);   // o grupo padrão custa 0; um escrito pela dona pode ter acréscimo (o site soma-o)
       if (v.nome !== LINGUAS_DA_FRASE[0]) { escolhas.push(`${g.nome}: ${v.nome}`); personalizadaPorLingua = true; }
       continue;
     }
