@@ -266,6 +266,7 @@ const im = imagens();
 if (im.status !== 0) { console.error(`scripts/imagens.py falhou:\n${im.stderr}`); process.exit(1); }
 
 const CONTEUDO = path.join(COPIA, 'content');
+fs.cpSync(path.join(RAIZ, 'content/i18n'), path.join(CONTEUDO, 'i18n'), { recursive: true }); // o glossário (os scripts e textosTraduziveis leem-no)
 const guardado = fs.mkdtempSync(path.join(tmp, 'conteudo-'));
 fs.cpSync(CONTEUDO, guardado, { recursive: true });
 const repor = () => { fs.rmSync(CONTEUDO, { recursive: true, force: true }); fs.cpSync(guardado, CONTEUDO, { recursive: true }); };
@@ -1773,6 +1774,155 @@ await teste('SEO de 22 nov 2026: o cartão de partilha com o logótipo, os títu
   // a chave do IndexNow, na raiz, com ela própria lá dentro
   assert.match(SEO.INDEXNOW, /^[0-9a-f]{32}$/);
   assert.equal(fs.readFileSync(path.join(SAIDA, `${SEO.INDEXNOW}.txt`), 'utf8'), SEO.INDEXNOW);
+});
+
+// ---------------------------------------------------------------- as traduções do conteúdo (scripts/i18n.mjs)
+console.log('traduções do conteúdo');
+const i18n = (...args) => spawnSync(process.execPath, ['scripts/i18n.mjs', ...args], { cwd: COPIA, encoding: 'utf8' });
+const ficheirosDoEnsaio = () => fs.readdirSync(path.join(ENSAIO, 'produtos')).sort().map((f) => [`produtos/${f}`, 'produto', lerEnsaio(`produtos/${f}`)])
+  .concat([['catalogo.json', 'catalogo', catalogo], ['loja.json', 'loja', lerEnsaio('loja.json')]]);
+const todosOsTextosDoEnsaio = async () => {
+  const { textosTraduziveis, coresDosProdutos } = await import('../src/i18n/conteudo.mjs');
+  const cores = coresDosProdutos(ficheirosDoEnsaio().filter(([, tipo]) => tipo === 'produto').map(([, , o]) => o));
+  const lista = ficheirosDoEnsaio().flatMap(([ficheiro, tipo, obj]) => textosTraduziveis(tipo, obj, undefined, tipo === 'catalogo' ? cores : []).map(({ chave, pt }) => ({ ficheiro, chave, pt })));
+  for (const [id, f] of Object.entries(lerEnsaio('fotos.json'))) lista.push(...textosTraduziveis('foto', f).map(({ chave, pt }) => ({ ficheiro: 'fotos.json', chave: `${id}.${chave}`, pt })));
+  return lista;
+};
+await teste('traduções: textosTraduziveis dá as chaves que as páginas leem, e deixa de fora os nomes do glossário', async () => {
+  const { textosTraduziveis: tt } = await import('../src/i18n/conteudo.mjs');
+  const chaves = (tipo, o) => tt(tipo, o).map((x) => x.chave);
+  // «Babygrow» é só um nome do glossário: o nome não se traduz
+  assert.deepEqual(chaves('produto', produto('babygrow-com-nome')), ['resumo', 'personalizacao.rotulo', 'personalizacao.pista', 'personalizacao.opcional']);
+  assert.deepEqual(chaves('produto', produto('manta-remalhada')).slice(0, 2), ['nome', 'resumo']);
+  assert.deepEqual(chaves('produto', produto('box-franja')), ['resumo', 'detalhes.0', 'personalizacao.rotulo', 'personalizacao.pista', 'personalizacao.opcional']);
+  const dad = tt('produto', { ...produto('body-dad-mini'), frase: ' Tal pai, tal mini ' });
+  for (const c of ['nome', 'frase', 'opcoes.Manga', 'opcoes.Manga.Manga curta', 'opcoes.Peças', 'opcoes.Peças.Body e t-shirt Dad']) assert.ok(dad.some((x) => x.chave === c), c);
+  assert.equal(dad.find((x) => x.chave === 'frase').pt, 'Tal pai, tal mini');
+  assert.ok(!dad.some((x) => x.chave.includes('Língua da frase')), 'a «Língua da frase» é do código');
+  // os detalhes contam-se entre os que têm texto (como o gerador); valores que são só nomes do glossário ficam de fora
+  const o = { nome: 'Peça', detalhes: ['Um', '  ', 'Dois'], opcoes: [{ nome: 'Tipo', valores: [{ nome: 'Body' }, { nome: 'Babygrow' }] }] };
+  assert.deepEqual(chaves('produto', o), ['nome', 'detalhes.0', 'detalhes.1', 'opcoes.Tipo']);
+  const c = chaves('catalogo', catalogo);
+  for (const k of ['seccoes.bebe.nome', 'seccoes.bebe.frase', 'seccoes.bebe.bodies-e-babygrows.nome', 'seccoes.presentes.papas.frase', 'tamanhos.babygrow.1 mês', 'cores.Rosa']) assert.ok(c.includes(k), k);
+  assert.ok(!c.includes('seccoes.colecoes.baby-2027.nome'), '«Baby 2027» é do glossário');
+  // cada produto escreve o nome da sua cor («Rosa bebé»), e a página procura-o à letra: entra nas cores do catálogo
+  const { coresDosProdutos } = await import('../src/i18n/conteudo.mjs');
+  assert.deepEqual(coresDosProdutos([{ cores: [{ nome: 'Rosa bebé' }, { nome: 'Azul' }] }, { cores: [{ nome: 'Azul' }] }]), ['Rosa bebé', 'Azul']);
+  assert.deepEqual(tt('catalogo', { cores: { 'Rosa Bebé': '#f2c5d5' } }, undefined, ['Rosa bebé']).map((x) => x.chave), ['cores.Rosa Bebé', 'cores.Rosa bebé']);
+  const l = chaves('loja', lerEnsaio('loja.json'));
+  for (const k of ['slogan', 'descricao', 'producao', 'preparacao', 'entrega.prazoContinente', 'entrega.ue.nome', 'entrega.mao.nome']) assert.ok(l.includes(k), k);
+  assert.deepEqual(tt('foto', { alt: 'Um babygrow branco', foco: '50% 45%' }), [{ chave: 'alt', pt: 'Um babygrow branco' }]);
+  assert.deepEqual(tt('foto', {}), []);
+});
+await teste('traduções: toda a chave que as páginas leem por L.c é uma das que textosTraduziveis lista', async () => {
+  const { textosTraduziveis, eTraduzivel } = await import('../src/i18n/conteudo.mjs');
+  repor();
+  const registo = path.join(tmp, 'registo-c.jsonl');
+  fs.rmSync(registo, { force: true });
+  const r = spawnSync(process.execPath, ['--import', path.join(RAIZ, 'scripts/testes/registar-c.mjs'), 'src/build.mjs', '--base=/franjakids', '--site=https://renatovalente5.github.io'],
+    { cwd: COPIA, encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true', BASE: '', SITE_URL: '', PRODUCAO: '', REGISTAR_C: registo } });
+  assert.equal(r.status, 0, r.stderr);
+  const listados = new Set((await todosOsTextosDoEnsaio()).map((x) => `${x.chave.endsWith('.alt') && x.ficheiro === 'fotos.json' ? 'foto|alt' : `${x.ficheiro}|${x.chave}`}|${x.pt}`));
+  const tipoDe = (campos) => campos.includes('seccoes') ? 'catalogo.json' : campos.includes('slogan') ? 'loja.json' : campos.includes('preco') ? 'produtos/' : campos.includes('alt') ? 'foto' : '?';
+  const lidos = fs.readFileSync(registo, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.ok(lidos.length > 100, `o registo tem as chamadas de L.c (${lidos.length})`);
+  assert.deepEqual([...new Set(lidos.map((x) => tipoDe(x.campos)))].sort(), ['catalogo.json', 'foto', 'loja.json', 'produtos/']);
+  const faltam = new Set();
+  for (const { campos, chave, pt } of lidos) {
+    if (typeof pt !== 'string' || !pt.trim() || !eTraduzivel(pt)) continue;
+    const t = tipoDe(campos);
+    const achou = t === 'produtos/' ? [...listados].some((k) => k.startsWith('produtos/') && k.endsWith(`|${chave}|${pt.trim()}`)) : listados.has(t === 'foto' ? `foto|alt|${pt.trim()}` : `${t}|${chave}|${pt.trim()}`);
+    if (!achou) faltam.add(`${t} ${chave}: ${pt}`);
+  }
+  assert.deepEqual([...faltam], [], 'chaves lidas pelas páginas que nenhuma ferramenta oferece para traduzir');
+});
+await teste('traduções: «extrair» dá tudo o que falta, e deixa de fora o que vale e o que a dona escreveu', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  repor();
+  const todos = await todosOsTextosDoEnsaio();
+  assert.ok(todos.length > 60);
+  for (const l of ['en', 'fr']) {
+    const r = i18n('extrair', l);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(JSON.parse(r.stdout), todos, l);
+  }
+  mexer('produtos/manta-remalhada.json', (o) => { o.i18n = { en: {
+    nome: { t: 'Knitted blanket', h: hashDoTexto(o.nome), auto: true },
+    resumo: { t: 'Mine, but old', h: hashDoTexto('um resumo de antes'), auto: false } } }; });
+  const en = JSON.parse(i18n('extrair', 'en').stdout);
+  assert.ok(!en.some((x) => x.ficheiro === 'produtos/manta-remalhada.json' && (x.chave === 'nome' || x.chave === 'resumo')), 'valida e da dona: fora');
+  assert.equal(en.length, todos.length - 2);
+  assert.equal(JSON.parse(i18n('extrair', 'fr').stdout).length, todos.length, 'o francês continua inteiro');
+  mexer('produtos/manta-remalhada.json', (o) => { o.nome = 'Manta de malha'; });
+  assert.ok(JSON.parse(i18n('extrair', 'en').stdout).some((x) => x.ficheiro === 'produtos/manta-remalhada.json' && x.chave === 'nome' && x.pt === 'Manta de malha'), 'o português mudou: volta a faltar');
+  assert.equal(i18n('extrair', 'de').status, 2);
+});
+await teste('traduções: «aplicar» escreve os hashes certos, respeita o auto: false e o português que mudou, e a página mostra a tradução', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  repor();
+  const antigo = { t: 'Mine, but old', h: hashDoTexto('um resumo de antes'), auto: false };
+  mexer('produtos/manta-remalhada.json', (o) => { o.i18n = { en: { resumo: antigo } }; });
+  const manta = lerEnsaio('produtos/manta-remalhada.json');
+  const pedidas = [
+    { ficheiro: 'produtos/manta-remalhada.json', chave: 'nome', pt: manta.nome, t: 'Knitted blanket' },
+    { ficheiro: 'produtos/manta-remalhada.json', chave: 'resumo', pt: manta.resumo, t: 'Over the dona' },
+    { ficheiro: 'produtos/box-franja.json', chave: 'resumo', pt: 'um resumo de antes', t: 'Stale' },
+    { ficheiro: 'produtos/box-franja.json', chave: 'nao-existe', pt: 'x', t: 'Ghost' },
+    { ficheiro: 'produtos/body-dad-mini.json', chave: 'nome', pt: lerEnsaio('produtos/body-dad-mini.json').nome, t: '   ' },
+    { ficheiro: 'catalogo.json', chave: 'cores.Rosa', pt: 'Rosa', t: 'Pink' },
+    { ficheiro: 'loja.json', chave: 'slogan', pt: lerEnsaio('loja.json').slogan, t: 'A slogan' },
+    { ficheiro: 'fotos.json', chave: 'babygrow-com-nome-1.alt', pt: lerEnsaio('fotos.json')['babygrow-com-nome-1'].alt, t: 'White babygrow' },
+  ];
+  const f = path.join(tmp, 'traducoes.json');
+  fs.writeFileSync(f, JSON.stringify(pedidas));
+  const r = i18n('aplicar', 'en', f);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /4 traduções escritas em en, 4 saltadas/);
+  for (const m of [/resumo.*auto: false/, /box-franja\.json · resumo: o português mudou/, /nao-existe: já não é/, /body-dad-mini\.json · nome: tradução vazia/]) assert.match(r.stderr, m);
+  const lido = (rel) => { const t = fs.readFileSync(path.join(COPIA, 'content', rel), 'utf8'); const o = JSON.parse(t); assert.equal(t, JSON.stringify(o, null, 2) + '\n', `${rel}: escrito como o painel`); return o; };
+  const m = lido('produtos/manta-remalhada.json');
+  assert.deepEqual(m.i18n.en.nome, { t: 'Knitted blanket', h: hashDoTexto(manta.nome), auto: true });
+  assert.deepEqual(m.i18n.en.resumo, antigo, 'a da dona não se toca');
+  assert.equal(Object.keys(m).at(-1), 'i18n', 'o i18n vai para o fim');
+  assert.deepEqual(Object.keys(m).slice(0, -1), Object.keys(manta), 'as chaves de antes ficam pela ordem');
+  assert.equal(lido('produtos/box-franja.json').i18n, undefined);
+  assert.deepEqual(lido('catalogo.json').i18n.en['cores.Rosa'], { t: 'Pink', h: hashDoTexto('Rosa'), auto: true });
+  assert.equal(lido('loja.json').i18n.en.slogan.t, 'A slogan');
+  const foto = lido('fotos.json')['babygrow-com-nome-1'];
+  assert.deepEqual(Object.keys(foto), ['alt', 'foco', 'i18n']);
+  assert.equal(foto.i18n.en.alt.t, 'White babygrow');
+  assert.equal(i18n('aplicar', 'fr', f).status, 0, 'o francês é à parte');
+  assert.equal(lido('produtos/manta-remalhada.json').i18n.fr.nome.t, 'Knitted blanket');
+  assert.equal(i18n('aplicar', 'en', path.join(tmp, 'nao-existe.json')).status, 2);
+  assert.equal(construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']).status, 0);
+  assert.match(pagina('en/produtos/manta-remalhada/index.html'), /<h1[^>]*>Knitted blanket<\/h1>/);
+  assert.match(pagina('produtos/manta-remalhada/index.html'), /<h1[^>]*>Manta remalhada<\/h1>/);
+  assert.ok(!JSON.parse(i18n('extrair', 'en').stdout).some((x) => x.ficheiro === 'catalogo.json' && x.chave === 'cores.Rosa'));
+});
+await teste('traduções: «conferir» lista as quatro coisas, e sai com 1 só pelas três últimas', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  repor();
+  mexer('loja.json', legal);
+  const tr = (pt, t) => ({ t, h: hashDoTexto(pt), auto: true });
+  let r = i18n('conferir');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /1\. Falta traduzir: \d+ \(en \d+, fr \d+/);
+  for (const n of [2, 3, 4]) assert.match(r.stdout, new RegExp(`^${n}\\. .*: 0$`, 'm'));
+  // uma tradução boa não é problema (e continua a faltar o resto)
+  mexer('produtos/manta-remalhada.json', (o) => { o.i18n = { en: { nome: tr(o.nome, 'Knitted blanket') } }; });
+  r = i18n('conferir');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  // as três estragadas de propósito
+  mexer('produtos/babygrow-com-nome.json', (o) => { o.i18n = { en: { resumo: tr(o.resumo, o.resumo) } }; });  // fica em português
+  mexer('produtos/body-preparem-o-colinho.json', (o) => { o.i18n = { fr: { nome: tr(o.nome, 'Body Préparez le câlin') } }; });  // perdeu a frase
+  mexer('produtos/body-dad-mini.json', (o) => { o.i18n = { en: { 'opcoes.Peças.Body e t-shirt Dad': tr('Body e t-shirt Dad', 'Bodysuit and tee') } }; });  // perdeu «Body» e «Dad»
+  r = i18n('conferir');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /^2\. .*: 1\n.*en produtos\/babygrow-com-nome\.json · resumo/m);
+  assert.match(r.stdout, /^3\. .*: 1\n.*fr produtos\/body-preparem-o-colinho\.json · perdeu a frase «Preparem o colinho»/m);
+  assert.match(r.stdout, /^4\. .*: 2\n.*en produtos\/body-dad-mini\.json · opcoes\.Peças\.Body e t-shirt Dad: perdeu «Body»/m);
+  assert.match(r.stdout, /perdeu «Dad»/);
+  repor();
 });
 
 // ---------------------------------------------------------------- os cupões (11 nov 2026)
