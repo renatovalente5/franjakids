@@ -388,6 +388,15 @@ test('língua: com enc.lingua «fr» o assunto do email ao cliente é o do dicio
   assert.equal(JSON.stringify(mensagens(env, 'registada', { ...enc, lingua: 'pt' }, extras)), JSON.stringify(mensagens(env, 'registada', enc, extras)));
 });
 
+test('língua: o país da morada vai na língua do cliente (email ao cliente) e fica em português no email à loja', () => {
+  const ue = { entrega: 'ue', cliente: { ...enc.cliente, morada: '12 Rue de la Paix', codigoPostal: '75002', localidade: 'Paris', pais: 'Alemanha' } };
+  const fr = mensagens(env, 'registada', emLingua('fr', ue), extras);
+  assert.match(fr.cliente.texto, /12 Rue de la Paix, 75002 Paris, Allemagne\./);
+  assert.match(mensagens(env, 'registada', emLingua('en', ue), extras).cliente.texto, /75002 Paris, Germany\./);
+  assert.match(fr.loja.texto, /75002 Paris, Alemanha/);
+  assert.match(mensagens(env, 'enviada', emLingua('fr', ue), { ...extras, nota: '' }).cliente.texto, /Allemagne/);
+});
+
 test('língua: todos os emails ao cliente saem na língua dela, em texto e HTML, sem português, com as ligações sob /en/ ou /fr/ e o lang certo', () => {
   for (const [lingua, dic, lang] of [['en', EN, 'en'], ['fr', FR, 'fr']]) {
     for (const momento of MOMENTOS) {

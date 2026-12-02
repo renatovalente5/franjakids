@@ -56,6 +56,3 @@ export function traduzirMensagem(lingua, mensagem, nomes = {}) {
   }
   return m;
 }
-
-/* O dicionário de uma língua (para quem precisa das chaves). */
-export const dicionarioDe = (lingua) => DICIONARIOS[linguaValida(lingua)] || {};

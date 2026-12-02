@@ -8,9 +8,9 @@ name: Testar o Worker das encomendas
 on:
   push:
     branches: [main]
-    paths: ['worker/encomendas/**', 'src/lib/regras.mjs', '.github/workflows/worker.yml']
+    paths: ['worker/encomendas/**', 'src/lib/regras.mjs', 'src/i18n/**', '.github/workflows/worker.yml']
   pull_request:
-    paths: ['worker/encomendas/**', 'src/lib/regras.mjs', '.github/workflows/worker.yml']
+    paths: ['worker/encomendas/**', 'src/lib/regras.mjs', 'src/i18n/**', '.github/workflows/worker.yml']
   workflow_dispatch:
 
 permissions: {}

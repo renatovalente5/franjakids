@@ -105,7 +105,8 @@ function artigosTexto(enc, c) {
   return [t('Artigos').toLocaleUpperCase(c.locale), ...ls, ...(desconto ? [`  ${junta(t, desconto.rotulo, desconto.valor)}`] : []), `  ${junta(t, portes.rotulo, portes.valor)}`, `  ${junta(t, t('Total'), total)}`];
 }
 
-export const moradaDe = (c) => [c.morada, [c.codigoPostal, c.localidade].filter(Boolean).join(' '), c.pais].filter(Boolean).join(', ');
+/* A morada numa linha. Com `t` (o email ao cliente) o país vai na língua dele; sem ela (o email à loja) fica o que foi escrito. */
+export const moradaDe = (c, t) => [c.morada, [c.codigoPostal, c.localidade].filter(Boolean).join(' '), t && c.pais ? t(c.pais) : c.pais].filter(Boolean).join(', ');
 const nomeDaZona = (enc, c) => {
   const z = c.textos && c.textos.zonas;
   return (z && typeof z[enc.entrega] === 'string' && z[enc.entrega].trim()) || NOMES_ZONAS[enc.entrega] || enc.entrega;
@@ -117,7 +118,7 @@ const nomeDaZona = (enc, c) => {
 function entregaFrase(enc, c) {
   const { t } = c;
   if (emMao(enc)) return junta(t, nomeDaZona(enc, c), t('quando a encomenda estiver pronta, contactamos-te pelo WhatsApp para combinar o levantamento.'));
-  return juntar(t('Envio para {morada}.', { morada: moradaDe(enc.cliente || {}) }), enc.portes_por_confirmar ? t('Confirmamos os portes contigo antes do pagamento.') : '');
+  return juntar(t('Envio para {morada}.', { morada: moradaDe(enc.cliente || {}, t) }), enc.portes_por_confirmar ? t('Confirmamos os portes contigo antes do pagamento.') : '');
 }
 
 /* A oferta: sem preços na encomenda (a promessa do finalizar) e a mensagem do cartão. */
@@ -359,7 +360,7 @@ const AVISOS = {
     cliente: emailCliente(env, enc, c, {
       assunto: c.t('A tua encomenda {numero} seguiu', { numero: enc.encomenda }),
       titulo: c.t('A tua encomenda seguiu'),
-      frase: c.t('A tua encomenda seguiu pelo correio para {morada}.', { morada: moradaDe(enc.cliente || {}) }),
+      frase: c.t('A tua encomenda seguiu pelo correio para {morada}.', { morada: moradaDe(enc.cliente || {}, c.t) }),
       nota,
     }),
     loja: null,

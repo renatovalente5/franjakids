@@ -20,6 +20,7 @@ import { linguaValida } from '../../src/i18n/frases.mjs';
 import { frasesDe } from './lingua.js';
 
 const API = 'https://api.stripe.com/v1';
+const LOCALE_STRIPE = { pt: 'pt', en: 'en-GB', fr: 'fr' };   // a língua da página da Stripe (o inglês é o britânico)
 const DURACAO_SESSAO_SEGUNDOS = 3600;   // uma hora para pagar; a Stripe pede entre 30 min e 24 h
 
 /* A codificação form-urlencoded aninhada que a Stripe exige (não aceita JSON):
@@ -139,7 +140,7 @@ export async function criarSessao(env, enc, zona, textosDaLingua) {
   const params = {
     ui_mode: 'hosted_page',
     mode: 'payment',
-    locale: lingua,
+    locale: LOCALE_STRIPE[lingua] || 'pt',   // o inglês é o britânico
     client_reference_id: enc.encomenda,
     customer_email: enc.cliente.email,
     // o número e a chave vão nos dois endereços: a página «obrigado» lê a encomenda pelo objecto dela (a de

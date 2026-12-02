@@ -6,7 +6,6 @@ export const LINGUAS = ['pt', 'en', 'fr'];
 export const PREFIXO = { pt: '', en: '/en', fr: '/fr' };
 export const HTML_LANG = { pt: 'pt-PT', en: 'en', fr: 'fr' };
 export const OG_LOCALE = { pt: 'pt_PT', en: 'en_GB', fr: 'fr_FR' };
-export const NOMES_LINGUAS = { pt: 'Português', en: 'English', fr: 'Français' };
 
 const DICIONARIOS = { pt: {}, en: EN, fr: FR };
 

@@ -357,7 +357,7 @@ test('língua: o pedido com lingua «en» grava-a, e a Stripe abre em inglês, c
   assert.equal(r.status, 200, r.texto);
   assert.equal((await lerKV(env, r.json.encomenda)).lingua, 'en');
   const params = new URLSearchParams(rede.stripe()[0].corpo);
-  assert.equal(params.get('locale'), 'en');
+  assert.equal(params.get('locale'), 'en-GB');
   assert.equal(params.get('success_url'), `https://renatovalente5.github.io/franjakids/en/obrigado/?e=${r.json.encomenda}&c=${r.json.chave}&s={CHECKOUT_SESSION_ID}`);
   assert.equal(params.get('cancel_url'), `https://renatovalente5.github.io/franjakids/en/finalizar/?cancelado=${r.json.encomenda}&c=${r.json.chave}`);
   assert.equal(params.get('line_items[0][price_data][product_data][name]'), 'Embroidered Babygrow');
