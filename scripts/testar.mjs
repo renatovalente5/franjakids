@@ -302,6 +302,27 @@ teste('frase estampada: em francês ou inglês é personalizada; sem escolha (ca
   assert.equal(R.conferirEscolha(publicado, { cor: 'Areia', opcoes: { 'Língua da frase': 'English' } }, cat).personalizada, true, 'sem a frase (o catálogo publicado): pelo nome do grupo');
   assert.equal(R.conferirEscolha(a, { cor: 'Areia', opcoes: { 'Língua da frase': 'Deutsch' } }, cat).ok, false);
 });
+teste('frase estampada: um grupo «Língua da frase» escrito pela dona, com acréscimo, custa o mesmo no Worker e no site (e só entra uma vez)', () => {
+  const siteJs = fs.readFileSync(path.join(RAIZ, 'assets/js/site.js'), 'utf8');
+  const unidade = new Function('cents', `return ${siteJs.match(/const unidade = (\(i, cat\) => \{[\s\S]*?\n {2}\});/)[1]}`)((v) => Math.round(v * 100));
+  const grupo = { nome: 'Língua da frase', valores: [{ nome: 'Português', suplemento: 0 }, { nome: 'Français', suplemento: 2 }, { nome: 'English', suplemento: 0 }] };
+  const a = { ...produto('manta-remalhada'), frase: 'O meu primeiro Natal', opcoes: [grupo] };
+  const sem = R.conferirEscolha(a, { cor: 'Areia' }, cat);
+  const fr = R.conferirEscolha(a, { cor: 'Areia', opcoes: { 'Língua da frase': 'Français' } }, cat);
+  assert.deepEqual([fr.ok, fr.personalizada, fr.unidade_cents], [true, true, sem.unidade_cents + 200]);
+  const grupos = R.opcoesDe(a);
+  assert.equal(grupos.filter((g) => g.nome === 'Língua da frase').length, 1, 'o grupo da dona não se duplica');
+  const pub = { produtos: { x: { preco: sem.unidade_cents / 100, tamanhos: [], cores: [{ nome: 'Areia' }], opcoes: grupos, personalizacao: null } } };
+  for (const [escolha, esperado] of [['Français', sem.unidade_cents + 200], ['English', sem.unidade_cents], ['Português', sem.unidade_cents]]) {
+    const w = R.conferirEscolha({ ...a, opcoes: grupos }, { cor: 'Areia', opcoes: { 'Língua da frase': escolha } }, cat).unidade_cents;
+    assert.equal(w, esperado, escolha);
+    assert.equal(unidade({ slug: 'x', cor: 'Areia', opcoes: { 'Língua da frase': escolha } }, pub), w, `${escolha}: o site e o Worker cobram o mesmo`);
+  }
+});
+teste('frase estampada: uma frase só de espaços não acrescenta o grupo «Língua da frase»', () => {
+  for (const frase of ['   ', '\t', '   ']) assert.equal(R.opcoesDe({ ...produto('box-franja'), frase }).some((x) => x.nome === 'Língua da frase'), false, JSON.stringify(frase));
+  assert.equal(R.conferirEscolha({ ...produto('manta-remalhada'), frase: '   ' }, { cor: 'Areia' }, cat).escolhas.some((e) => e.startsWith('Língua da frase')), false);
+});
 teste('frase estampada: com mais de 160 caracteres, ou em duas linhas, avisa', () => {
   for (const frase of ['x'.repeat(161), 'uma\nduas']) {
     const p = R.problemasDoArtigo({ ...produto('manta-remalhada'), frase }, { nome: 'manta-remalhada.json', catalogo: cat });
@@ -359,6 +380,10 @@ await teste('línguas: cada frase das páginas (paginas.mjs, layout.mjs, textos.
   const fonte = ['src/paginas.mjs', 'src/layout.mjs', 'src/seo.mjs', 'src/textos.mjs', 'src/legal/dados.mjs', 'src/legal/en.mjs', 'src/legal/fr.mjs'].map((f) => fs.readFileSync(path.join(RAIZ, f), 'utf8')).join('\n');
   const frases = new Set([...fonte.matchAll(/\b(?:L\.)?t\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1')));
   assert.ok(frases.size > 100, `só ${frases.size} frases no código`);
+  // as do site.js (T('…'), algumas entram na página por innerHTML): as mesmas regras
+  const doSite = [...fs.readFileSync(path.join(RAIZ, 'assets/js/site.js'), 'utf8').matchAll(/\bT\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1'));
+  assert.ok(doSite.length > 30, `só ${doSite.length} frases no site.js`);
+  for (const f of doSite) frases.add(f);
   // e as que chegam por uma variável: o «Sobre Nós», a «Língua da frase», o botão da encomenda (legal-comum), o
   // «Cartão» dos meios de pagamento e os países da União Europeia
   for (const f of [SOBRE_NOS.nome, ...SOBRE_NOS.itens.map((i) => i.nome), R.GRUPO_LINGUA_DA_FRASE, BOTAO_ENCOMENDA, 'Cartão', ...R.PAISES_UE]) frases.add(f);
@@ -665,14 +690,14 @@ await teste('línguas: os nomes do catálogo nas listas, nas migalhas, no menu e
   const l = pagina('en/presentes/papas/index.html');
   assert.match(l, /<h1 id="t-linha">Gifts for dads<\/h1>\s*<p>For any day of the year\.<\/p>/);
   assert.match(l, /<nav aria-label="You are here"><ol class="migalhas"><li><a href="\/franjakids\/en\/">Home<\/a><\/li><li><a href="\/franjakids\/en\/presentes\/">Gifts<\/a><\/li><li aria-current="page">Gifts for dads<\/li><\/ol><\/nav>/);
-  assert.match(l, /role="group" aria-label="Categories in Gifts">/);
+  assert.match(l, /role="group" aria-label="Categories: Gifts">/);
   assert.match(l, /<a class="pastilha" href="\/franjakids\/en\/presentes\/">All<\/a>/);
   assert.match(l, /<a class="pastilha" href="\/franjakids\/en\/presentes\/papas\/" aria-current="page">Gifts for dads<\/a>/);
   assert.match(l, /<h2 class="contagem">1 item<\/h2>/);
   // o menu (os dois nomes da secção com a mesma tradução) e o rodapé
   const menu = l.match(/<ul class="contentor menu" data-menu-principal>([\s\S]*?)<\/ul><\/nav>/)[1];
   assert.match(menu, /class="menu__ligacao" href="\/franjakids\/en\/presentes\/" aria-current="page">Gifts</);
-  assert.match(menu, /<span class="so-leitor">Categories in Gifts<\/span>/);
+  assert.match(menu, /<span class="so-leitor">Categories: Gifts<\/span>/);
   assert.match(menu, /<li class="menu__tudo"><a href="\/franjakids\/en\/presentes\/">Everything in Gifts<\/a><\/li>/);
   assert.match(menu, /<a href="\/franjakids\/en\/presentes\/papas\/" aria-current="page">Gifts for dads<\/a>/);
   assert.match(l, /<li><details open><summary>Gifts/);
@@ -928,9 +953,8 @@ await teste('línguas: o Google lê as três línguas — títulos, descrições
   const A = 'https://franjakids.com';
   // a ficha em inglês: os dados estruturados na língua, com os endereços e o nome traduzidos
   const en = pagina('en/produtos/babygrow-com-nome/index.html');
-  assert.ok(en.includes('"inLanguage":"en"'));
   const prod = lds(en).find((j) => j['@type'] === 'Product');
-  assert.equal(prod.inLanguage, 'en');
+  assert.equal(prod.inLanguage, undefined, 'o inLanguage só existe no WebSite (não é propriedade do Product)');
   assert.equal(prod.name, 'Babygrow');
   assert.equal(prod.description.startsWith('Soft cotton babygrow'), true);
   assert.equal(prod.category, 'Bodies and babygrows');
@@ -938,7 +962,7 @@ await teste('línguas: o Google lê as três línguas — títulos, descrições
   assert.equal(prod['@id'], `${A}/produtos/babygrow-com-nome/#produto`, 'o @id é o mesmo nas três línguas');
   assert.equal(prod.offers.price, '16.90');
   const bc = lds(en).find((j) => j['@type'] === 'BreadcrumbList');
-  assert.equal(bc.inLanguage, 'en');
+  assert.equal(bc.inLanguage, undefined);
   assert.deepEqual(bc.itemListElement.map((i) => i.name), ['Home', 'Baby', 'Bodies and babygrows', 'Babygrow']);
   assert.deepEqual(bc.itemListElement.map((i) => i.item), [`${A}/en/`, `${A}/en/bebe/`, `${A}/en/bebe/bodies-e-babygrows/`, `${A}/en/produtos/babygrow-com-nome/`]);
   // o título e a descrição: a categoria em inglês, a descrição do resumo traduzido
@@ -953,13 +977,13 @@ await teste('línguas: o Google lê as três línguas — títulos, descrições
   // português: como estava (o endereço sem prefixo), com a língua
   const pt = lds(pagina('produtos/babygrow-com-nome/index.html')).find((j) => j['@type'] === 'Product');
   assert.equal(pt.offers.url, `${A}/produtos/babygrow-com-nome/`);
-  assert.equal(pt.inLanguage, 'pt-PT');
+  assert.equal(pt.inLanguage, undefined);
   // a página inicial: o título, o site e a loja na língua e no endereço dela
   for (const [pre, lang, titulo] of [['', 'pt-PT', 'Roupa e presentes personalizados para bebé'], ['en/', 'en', 'Personalised clothes and gifts for babies'], ['fr/', 'fr', 'Vêtements et cadeaux personnalisés pour bébé']]) {
     const h = pagina(`${pre}index.html`);
     assert.equal(meta(h).t, `Franja Kids · ${titulo}`);
     const site = lds(h).find((j) => j['@type'] === 'WebSite'), loja = lds(h).find((j) => j['@type'] === 'OnlineStore');
-    assert.equal(site.inLanguage, lang); assert.equal(site.url, `${A}/${pre}`); assert.equal(loja.url, `${A}/${pre}`);
+    assert.equal(site.inLanguage, lang); assert.equal(site.url, `${A}/${pre}`); assert.equal(loja.url, `${A}/${pre}`); assert.equal(loja.inLanguage, undefined);
     assert.equal(loja.hasMerchantReturnPolicy.merchantReturnLink, `${A}/${pre}trocas-e-devolucoes/`);
     assert.equal(loja.vatID, 'PT123456789');
   }
@@ -1112,6 +1136,13 @@ const SITE_JS2 = () => fs.readFileSync(path.join(RAIZ, 'assets/js/site.js'), 'ut
 const CONTAS_JS = fs.readFileSync(path.join(RAIZ, 'worker/encomendas/contas.js'), 'utf8');
 // um bocado do site.js, tirado pelo nome e posto a correr aqui (o site.js é um script sem módulos)
 const pedaco = (re, de = SITE_JS) => { const m = de.match(re); assert.ok(m, `não encontrei ${re}`); return m[1]; };
+teste('seletor de línguas: ao trocar de língua a pesquisa e a âncora seguem (obrigado, procurar)', () => {
+  const comOResto = new Function(`return ${pedaco(/const comOResto = (\(href, resto\) => \([^\n]*\));\n/)}`)();
+  assert.equal(comOResto('/en/obrigado/', '?e=FK-1&c=abc'), '/en/obrigado/?e=FK-1&c=abc');
+  assert.equal(comOResto('/fr/procurar/', '?q=body#x'), '/fr/procurar/?q=body#x');
+  assert.equal(comOResto('/en/', ''), '/en/', 'sem consulta, a ligação fica como está');
+  assert.match(SITE_JS, /\$\$\('\.linguas a\[href\]'\)\.forEach\(\(a\) => a\.setAttribute\('href', comOResto\(a\.getAttribute\('href'\), location\.search \+ location\.hash\)\)\);/);
+});
 await teste('finalizar: as regras dos campos são as do Worker (o que passa no site não é recusado depois do envio)', async () => {
   const C = await import('../worker/encomendas/contas.js');
   assert.ok(SITE_JS.includes(`const RE_EMAIL = /${R.RE_EMAIL.source}/;`), 'o RE_EMAIL do site.js é o de regras.mjs');
