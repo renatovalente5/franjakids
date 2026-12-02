@@ -298,7 +298,7 @@ export function ldProduto({ loja, catalogo = {} }, p, L = PT) {
       availability: p._esgotado ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition',
       seller: { '@id': id('loja') },
       ...(portes != null ? { shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: portes.toFixed(2), currency: 'EUR' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'PT' } } } : {}),
-      ...(p._pers?.obrigatoria ? { hasMerchantReturnPolicy: semDevolucao() } : {}),
+      ...(p._pers?.obrigatoria ? { hasMerchantReturnPolicy: semDevolucao(L) } : {}),
     },
   };
 }

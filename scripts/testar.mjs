@@ -972,6 +972,19 @@ await teste('línguas: o Google lê as três línguas — títulos, descrições
   // as páginas que não entram no Google levam noindex nas três línguas
   for (const c of ['carrinho/', 'finalizar/', 'termos/', 'presentes/papas/']) for (const p of ['', 'en/', 'fr/']) assert.match(pagina(`${p}${c}index.html`), /<meta name="robots" content="noindex, follow">/, p + c);
 });
+teste('línguas: um produto de personalização obrigatória leva a política «sem devolução» com a ligação das trocas na língua da página', () => {
+  const lds = (h) => [...h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(([, j]) => JSON.parse(j));
+  repor();
+  mexer('loja.json', legal);
+  mexer('produtos/babygrow-com-nome.json', (o) => { o.personalizacao = { rotulo: 'Nome', max: 20, obrigatoria: true }; });
+  const r = construir(['--producao', '--site=https://franjakids.com']);
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  for (const [pre, ligacao] of [['', 'https://franjakids.com/trocas-e-devolucoes/'], ['en/', 'https://franjakids.com/en/trocas-e-devolucoes/'], ['fr/', 'https://franjakids.com/fr/trocas-e-devolucoes/']]) {
+    const prod = lds(pagina(`${pre}produtos/babygrow-com-nome/index.html`)).find((j) => j['@type'] === 'Product');
+    assert.equal(prod.offers.hasMerchantReturnPolicy.returnPolicyCategory, 'https://schema.org/MerchantReturnNotPermitted', pre);
+    assert.equal(prod.offers.hasMerchantReturnPolicy.merchantReturnLink, ligacao, pre);
+  }
+});
 teste('SEO: os títulos e as descrições escritos à mão cabem, e são de secções e categorias que existem', () => {
   for (const [id, seccao] of Object.entries(SEO.SECCOES)) {
     assert.ok(cat.seccoes.some((x) => x.id === id), `a secção ${id} não existe`);
