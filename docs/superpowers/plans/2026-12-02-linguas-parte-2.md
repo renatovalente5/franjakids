@@ -66,7 +66,7 @@
 
 ---
 
-### Tarefa 1: As traduções nas regras partilhadas (site)
+### Task 1: As traduções nas regras partilhadas (site)
 
 **Ficheiros:**
 - Modificar: `src/lib/regras.mjs`. Uma secção nova, «As traduções do conteúdo», a seguir à da frase estampada. Mudam também `mudancasBloqueadas` e as quatro funções `problemas…`.
@@ -125,13 +125,13 @@
 - [ ] **Passo 1: Escrever os testes que falham**, em `scripts/testar.mjs`, depois do teste «línguas: a tradução do conteúdo só vale se o hash for o do português de hoje»:
   - `'traduções: o hash puro é o do node:crypto, no conteúdo todo e nos casos difíceis'`
     - para cada unidade de `content/` (os produtos, o catálogo com as `coresDosProdutos`, a loja e cada fotografia): `R.hashDoTexto(pt) === createHash('sha256').update(pt.trim()).digest('hex').slice(0, 12)`;
-    - e também para `''`, `' '`, `'é'`, `'é'`, `'❤️👶🏽'`, `' x '`, `'x'.repeat(55)`, `'x'.repeat(56)`, `'x'.repeat(64)` e `'a'.repeat(10000)`;
+    - e também para `''`, `' '`, `'é'`, `'e\u0301'` (o «e» com o acento à parte), `'❤️👶🏽'`, `'\u00a0x\u00a0'`, `'x'.repeat(55)`, `'x'.repeat(56)`, `'x'.repeat(64)` e `'a'.repeat(10000)`;
     - mais `R.sha256hex('abc') === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'`.
   - `'traduções: as unidades são as de antes, com campo, modo e caminho'`
     - num produto feito no teste, com `opcoes: [{ nome: 'X', valores: [{ nome: 'a' }] }, { nome: 'Para quem é?', estampado: true, valores: [{ nome: 'Mamã' }, { nome: 'Papá' }] }]`, `frase: 'Mamã, amo-te'` e dois `detalhes`;
     - as chaves, por esta ordem: `['nome', 'resumo', 'frase', 'detalhes.0', 'detalhes.1', 'opcoes.Para quem é?', 'opcoes.Para quem é?.Mamã', 'opcoes.Para quem é?.Papá']`;
     - a de `Mamã` tem `{ campo: 'valorNome', modo: 'estampado', caminho: 'opcoes.1.valores.0.nome' }`, e a `frase` tem `{ campo: 'fraseEstampada', modo: 'frase' }`;
-    - a lista de `R.textosTraduziveis` para cada produto de `scripts/testes/conteudo/` é a mesma (chave e pt) que dá o `conteudo.mjs` com o glossário.
+    - as unidades de antes ficam: ANTES de mudar o código, guardar em `scripts/testes/unidades-de-antes.json` o que o `textosTraduziveis` de hoje dá (só `chave` e `pt`) para cada ficheiro de `scripts/testes/conteudo/` (os produtos, o catálogo com as `coresDosProdutos`, a loja e cada fotografia); o teste compara o novo com esse ficheiro, igual.
   - `'traduções: o limite de cada tradução é 2× o do português + 20'`: `limiteDaTraducao('pista') === 220`, `('valorNome') === 140` e `('itemNome') === 120`.
   - `'traduções: o plano — vazia e automática de um português antigo vão à IA; válida e editada não'`: o `pedidos` tem só as duas primeiras, com o `modo` e o `max` certos.
   - `'traduções: o plano — a dona apagou a tradução (t vazio): vai à IA, mesmo com outra entrada do mesmo hash'`.
@@ -151,7 +151,7 @@
 - [ ] **Passo 6: Correr o Worker das encomendas**: `cd worker/encomendas && npm test` dá `# fail 0`.
 - [ ] **Passo 7: Commit**, só `src/lib/regras.mjs`, `src/i18n/conteudo.mjs` e `scripts/testar.mjs`: «Regras: as traduções do conteúdo (o hash puro, as unidades, o plano do que vai à IA, os problemas)».
 
-### Tarefa 2: O painel lê o glossário, com a cópia das regras
+### Task 2: O painel lê o glossário, com a cópia das regras
 
 **Ficheiros:**
 - Modificar: `estatico/js/regras.js` (`cp ~/Websites/_worktrees/linguas-2/franjakids/src/lib/regras.mjs estatico/js/regras.js`).
@@ -184,7 +184,7 @@
 - [ ] **Passo 5: Correr** `test-git`, `test-dados` e `test-regras`: `falhou=0`.
 - [ ] **Passo 6: Commit** dos ficheiros acima: «Painel: as regras das traduções (cópia do site) e o glossário lido do site».
 
-### Tarefa 3: A IA no Worker do painel
+### Task 3: A IA no Worker do painel
 
 **Ficheiros:**
 - Criar: `src/admin/traducoes.js`, o serviço: a instrução, a chamada, afinar, compor, validar, as novas tentativas, o prazo e o tecto.
@@ -313,7 +313,7 @@ Rules:
 - [ ] **Passo 5: Correr** `node scripts/test-painel.mjs`. O `wrangler dev` tem de arrancar com o `[ai]` sem sessão nem rede, como na Picnic Club. Se pedir sessão, parar e dizer.
 - [ ] **Passo 6: Commit** dos ficheiros acima: «Painel: a IA traduz (Workers AI, o glossário, a validação e o tecto do dia)».
 
-### Tarefa 4: As traduções no modelo do painel e ao gravar
+### Task 4: As traduções no modelo do painel e ao gravar
 
 **Ficheiros:**
 - Modificar: `estatico/js/dados.js`.
@@ -372,7 +372,7 @@ Rules:
 - [ ] **Passo 4: Correr** `test-dados`, `test-git` e `test-ensaio`: `falhou=0`.
 - [ ] **Passo 5: Commit** dos ficheiros acima: «Painel: as traduções no modelo e ao gravar (a IA só para o vazio e o mudado)».
 
-### Tarefa 5: A gaveta «EN · FR», a frase estampada e o «estampado» na ficha do produto
+### Task 5: A gaveta «EN · FR», a frase estampada e o «estampado» na ficha do produto
 
 **Ficheiros:**
 - Criar: `estatico/js/traducao.js`, a gaveta.
@@ -418,7 +418,7 @@ Rules:
   - `'as traduções na ficha: a gaveta «EN · FR» mostra as automáticas; editar uma passa a «Editada» e grava auto: false'`;
   - `'as traduções ao gravar: um texto novo vai à IA de ensaio (só ele); o ficheiro gravado tem as duas automáticas, e a gaveta mostra-as'`;
   - `'as traduções ao gravar: o português de uma automática muda e pede-se outra; o de uma editada não, e a gaveta diz «A rever» até «Está certa»'`;
-  - `'a frase estampada e o «estampado»: gravam-se, e o site em inglês publicado mostra a «Língua da frase»'`;
+  - `'a frase estampada e o «estampado»: gravam-se, e o catálogo publicado (assets/catalogo.json do site de ensaio) leva a «Língua da frase» nesse produto'`;
   - `'as traduções com a IA em baixo: grava na mesma, diz que ficou sem tradução, e o site em inglês mostra o português'`.
 - [ ] **Passo 2: Correr** `SO='traduções|frase estampada' node scripts/test-painel-ecra.mjs`: falham.
 - [ ] **Passo 3: Implementar** a gaveta, a ficha, o CSS e a barra.
@@ -426,7 +426,7 @@ Rules:
 - [ ] **Passo 5: Capturas** da ficha com a gaveta aberta, no computador e no telemóvel, para o Renato (`docs/capturas/traducoes-ficha-*.jpg`).
 - [ ] **Passo 6: Commit** dos ficheiros acima: «Painel: as traduções na ficha do produto, a frase estampada e o «estampado»».
 
-### Tarefa 6: A gaveta nas Categorias, nos Dados da loja e nas Fotografias
+### Task 6: A gaveta nas Categorias, nos Dados da loja e nas Fotografias
 
 **Ficheiros:**
 - Modificar: `estatico/js/ecras/categorias.js`: o nome e a frase de cada secção e de cada categoria, cada tamanho de cada conjunto, e cada cor da paleta.
@@ -445,7 +445,7 @@ Rules:
 - [ ] **Passo 4: Correr** esses e os da parte 1 (`SO='traduções|Categorias|loja|Fotografias'`): `falhou=0`.
 - [ ] **Passo 5: Commit**: «Painel: as traduções nas Categorias, nos Dados da loja e nas Fotografias».
 
-### Tarefa 7: Provar e publicar
+### Task 7: Provar e publicar
 
 **Ficheiros:**
 - Modificar: o `README.md` e o `docs/PLANO.md` do painel (o que faz; o `[ai]` e o tecto).
