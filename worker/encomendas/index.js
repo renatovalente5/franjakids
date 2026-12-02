@@ -24,7 +24,7 @@
  * STRIPE_WEBHOOK_SECRET, RESEND_API_KEY. As vars estão no wrangler.toml (§7 do contrato).
  */
 
-import { json, lerCorpoJson } from './http.js';
+import { json, lerCorpoJson, lerTextoComLimite } from './http.js';
 import { lerCatalogo, modoDe, siteDaLingua, lerTextosDaLingua, traduzirLinhas, nomesDaLingua } from './catalogo.js';
 import { linguaDoCorpo, frasesDe, traduzirMensagem } from './lingua.js';
 import { validarPedido, ErroDoPedido, hojeLisboa } from './contas.js';
@@ -50,9 +50,13 @@ const ERRO_PAGAMENTO = 'Não foi possível abrir o pagamento. Tenta outra vez ou
 const ERRO_REGISTO = 'Não foi possível registar a encomenda agora. Tenta daqui a pouco ou manda-nos mensagem no Instagram.';
 const DEMASIADAS = 'Demasiadas tentativas. Espera um minuto e tenta outra vez.';
 
-/* A língua de um pedido que se recusa antes de se ler o corpo (o travão): espreita-se uma cópia. */
+/* A língua de um pedido que se recusa antes de se ler o corpo (o travão): espreita-se uma cópia, com o mesmo limite do
+   lerCorpoJson (um corpo maior não é um pedido: fica em português, sem se ler). */
 async function linguaDoPedido(request) {
-  try { return linguaDoCorpo(await request.clone().json()); } catch { return 'pt'; }
+  try {
+    const bruto = await lerTextoComLimite(request.clone());
+    return bruto === null ? 'pt' : linguaDoCorpo(JSON.parse(bruto));
+  } catch { return 'pt'; }
 }
 
 /* ---------------------------------------------------------------- CORS
