@@ -101,6 +101,16 @@ function construirEmTemporaria() {
   return tmp;
 }
 
+/* O português que fica de propósito numa tradução que vale: (a) o nome de um produto feito só de nomes do glossário e da frase
+   estampada, igual ao português; (b) o valor de uma escolha como «<português> (<significado>)», para quem compra não achar que a
+   tradução é o que se imprime. Um resumo copiado, ou o português com inglês colado, é português por traduzir. */
+const deProposito = (u, t) => {
+  const pt = normal(u.pt), tt = normal(t).trim();
+  if (u.tipo === 'produto' && u.local === 'nome') return tt === pt;
+  if (u.tipo === 'produto' && u.local.startsWith('opcoes.')) return tt.startsWith(`${pt} (`) && /^\([^()]*\)$/.test(tt.slice(pt.length).trim());
+  return false;
+};
+
 function conferir(tudo) {
   const todas = unidades();
   const manter = manterDoGlossario();
@@ -132,8 +142,7 @@ function conferir(tudo) {
         for (const { lingua: l, u, t } of validas) {
           // a `frase` é o texto estampado: fica em português de propósito nos nomes dos produtos (o que se traduz é o significado)
           if (l !== lingua || u.pt.length < 12 || (u.tipo === 'produto' && u.local === 'frase')) continue;
-          // uma tradução que leva o português dentro (igual a ele, ou «Mamã (Mum)») é de propósito: não é o código a mostrar português
-          if (normal(t).includes(normal(u.pt))) continue;
+          if (deProposito(u, t)) continue;
           const agulha = normal(u.pt);
           if (palheiro.includes(agulha)) emPortugues.push({ lingua, ficheiro: u.ficheiro, chave: u.chave, detalhe: u.pt });
         }

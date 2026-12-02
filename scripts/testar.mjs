@@ -1926,23 +1926,27 @@ await teste('traduções: «conferir» lista as quatro coisas, e sai com 1 só p
   assert.equal(r.status, 0, r.stdout + r.stderr);
   // uma frase estampada com tradução válida (o significado), num nome que a guarda em português: não é problema
   mexer('produtos/body-preparem-o-colinho.json', (o) => { o.frase = 'Preparem o colinho'; o.i18n = { en: { nome: tr(o.nome, 'Body «Preparem o colinho»'), frase: tr(o.frase, 'Get your cuddles ready') } }; });
-  // a tradução que leva o português dentro é de propósito: igual a ele, ou «Português (significado)»
-  mexer('produtos/body-dad-mini.json', (o) => { o.i18n = { en: { resumo: tr(o.resumo, o.resumo) } }; });
-  mexer('produtos/manta-remalhada.json', (o) => { o.i18n.en.resumo = tr(o.resumo, `${o.resumo} (Mum)`); });
+  // o português que fica de propósito: o nome igual ao português (o da frase, acima) e o valor de uma escolha «<pt> (<significado>)»
+  mexer('produtos/body-dad-mini.json', (o) => { o.i18n = { en: { 'opcoes.Peças.Body e t-shirt Dad': tr('Body e t-shirt Dad', 'Body e t-shirt Dad (Body and Dad tee)') } }; });
   r = i18n('conferir');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /^2\. .*: 0$/m);
   // as três estragadas de propósito
-  mexer('produtos/body-dad-mini.json', (o) => { delete o.i18n; });
   mexer('produtos/body-preparem-o-colinho.json', (o) => { o.i18n = { fr: { nome: tr(o.nome, 'Body Préparez le câlin') } }; });  // perdeu a frase
-  mexer('produtos/body-dad-mini.json', (o) => { o.i18n = { en: { 'opcoes.Peças.Body e t-shirt Dad': tr('Body e t-shirt Dad', 'Bodysuit and tee') } }; });  // perdeu «Body» e «Dad»
+  mexer('produtos/body-dad-mini.json', (o) => { o.i18n = { en: {
+    'opcoes.Peças.Body e t-shirt Dad': tr('Body e t-shirt Dad', 'Bodysuit and tee'),  // perdeu «Body» e «Dad»
+    resumo: tr(o.resumo, o.resumo) } }; });  // um resumo copiado à letra: português por traduzir
   // o português à vista numa página em inglês, havendo outra tradução (válida e diferente): o resumo do babygrow aparece, em português, na ficha da box
   mexer('produtos/babygrow-com-nome.json', (o) => { o.i18n = { en: { resumo: tr(o.resumo, 'Soft cotton with the Franja Kids label.') } }; });
   const resumoDoBabygrow = lerEnsaio('produtos/babygrow-com-nome.json').resumo;
   mexer('produtos/box-franja.json', (o) => { o.resumo = resumoDoBabygrow; });
   r = i18n('conferir');
   assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.match(r.stdout, /^2\. .*: 1\n.*en produtos\/babygrow-com-nome\.json · resumo/m);
+  mexer('produtos/manta-remalhada.json', (o) => { o.i18n.en.resumo = tr(o.resumo, `${o.resumo} Knitted blanket`); });  // o português com inglês colado
+  r = i18n('conferir');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /^2\. .*: 3$/m);
+  for (const f of ['babygrow-com-nome', 'body-dad-mini', 'manta-remalhada']) assert.match(r.stdout, new RegExp(`^   en produtos/${f}\\.json · resumo`, 'm'));
   assert.match(r.stdout, /^3\. .*: 1\n.*fr produtos\/body-preparem-o-colinho\.json · perdeu a frase «Preparem o colinho»/m);
   assert.match(r.stdout, /^4\. .*: 2\n.*en produtos\/body-dad-mini\.json · opcoes\.Peças\.Body e t-shirt Dad: perdeu «Body»/m);
   assert.match(r.stdout, /perdeu «Dad»/);
