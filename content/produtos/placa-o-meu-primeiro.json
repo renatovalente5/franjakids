@@ -41,7 +41,8 @@
           "nome": "Ano Novo",
           "suplemento": 0
         }
-      ]
+      ],
+      "estampado": true
     }
   ],
   "destaque": false,

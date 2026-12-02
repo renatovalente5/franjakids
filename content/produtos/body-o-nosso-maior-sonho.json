@@ -7,6 +7,7 @@
   ],
   "preco": 12,
   "resumo": "Porque cada bebé tem uma história especial! 🤍 Escolha entre «O nosso maior sonho» ou «O nosso maior milagre» e anuncie a chegada do seu bebé de uma forma única e emocionante.",
+  "frase": "O NOSSO MAIOR … CHEGA EM 2027",
   "fotos": [
     "body-o-nosso-maior-sonho-f04f303d",
     "body-o-nosso-maior-sonho-40ca6c85"
@@ -37,7 +38,8 @@
           "nome": "O nosso maior milagre",
           "suplemento": 0
         }
-      ]
+      ],
+      "estampado": true
     }
   ],
   "detalhes": [

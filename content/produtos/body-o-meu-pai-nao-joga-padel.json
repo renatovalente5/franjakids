@@ -8,6 +8,7 @@
   ],
   "preco": 12,
   "resumo": "Para os papás apaixonados pelo desporto! Um body divertido e original para anunciar uma gravidez ou surpreender o papá. Escolha o desporto favorito e personalize esta surpresa cheia de humor e amor.",
+  "frase": "SOU A PROVA de que o meu pai NÃO JOGA … O TEMPO TODO",
   "fotos": [
     "body-o-meu-pai-nao-joga-padel-1",
     "body-o-meu-pai-nao-joga-padel-57ebb724"
@@ -38,7 +39,8 @@
           "nome": "Ténis — 2.ª fotografia",
           "suplemento": 0
         }
-      ]
+      ],
+      "estampado": true
     }
   ],
   "detalhes": [
