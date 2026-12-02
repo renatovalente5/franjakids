@@ -1928,6 +1928,9 @@ await teste('traduções: «conferir» lista as quatro coisas, e sai com 1 só p
   mexer('produtos/body-preparem-o-colinho.json', (o) => { o.frase = 'Preparem o colinho'; o.i18n = { en: { nome: tr(o.nome, 'Body «Preparem o colinho»'), frase: tr(o.frase, 'Get your cuddles ready') } }; });
   // o português que fica de propósito: o nome igual ao português (o da frase, acima) e o valor de uma escolha «<pt> (<significado>)»
   mexer('produtos/body-dad-mini.json', (o) => { o.i18n = { en: { 'opcoes.Peças.Body e t-shirt Dad': tr('Body e t-shirt Dad', 'Body e t-shirt Dad (Body and Dad tee)') } }; });
+  // e o nome de uma zona de entrega que é o mesmo nas duas línguas («Portugal continental», em francês), e que o texto do
+  // site também usa («… par CTT au Portugal continental»)
+  mexer('loja.json', (o) => { const z = o.entrega.zonas.find((x) => x.id === 'continente'); assert.equal(z.nome, 'Portugal continental'); o.i18n = { fr: { 'entrega.continente.nome': tr(z.nome, z.nome) } }; });
   r = i18n('conferir');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /^2\. .*: 0$/m);
