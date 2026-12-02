@@ -182,7 +182,7 @@ export function envFalso(extra = {}) {
 /* A rede: `catalogo` é o objecto (ou uma função que o devolve, para o mudar a meio); `stripe` e
    `resend` são respostas por omissão ou funções (url, init) → Response. As chamadas ficam em
    `chamadas` ({ url, init, corpo }). */
-export function redeFalsa({ catalogo, stripe, resend } = {}) {
+export function redeFalsa({ catalogo, stripe, resend, textos } = {}) {
   const chamadas = [];
   const original = globalThis.fetch;
   globalThis.fetch = async (url, init = {}) => {
@@ -193,6 +193,12 @@ export function redeFalsa({ catalogo, stripe, resend } = {}) {
       const cat = typeof catalogo === 'function' ? catalogo() : catalogo;
       if (!cat) return new Response('não há', { status: 404 });
       return Response.json(cat);
+    }
+    // os textos de uma língua (assets/catalogo.<l>.json, da Tarefa 7): `textos` = { en: {…}, fr: {…} }; sem eles, 404
+    const lingua = /\/assets\/catalogo\.(en|fr)\.json$/.exec(url);
+    if (lingua && url.startsWith(SITE)) {
+      const t = textos && textos[lingua[1]];
+      return t ? Response.json(t) : new Response('não há', { status: 404 });
     }
     if (url.startsWith('https://api.stripe.com/')) {
       if (typeof stripe === 'function') return stripe(url, init);
@@ -212,6 +218,43 @@ export function redeFalsa({ catalogo, stripe, resend } = {}) {
     repor() { globalThis.fetch = original; },
   };
 }
+
+/* Os textos de cada língua, na forma que o site publica (assets/catalogo.<l>.json; src/build.mjs): os dois produtos que os
+   testes de língua usam. A chave é sempre o português. */
+export const TEXTOS = Object.freeze({
+  fr: {
+    v: 1, lingua: 'fr', frases: {},
+    produtos: {
+      'babygrow-com-nome': {
+        nome: 'Babygrow brodé', url: '/fr/produtos/babygrow-com-nome/', opcoes: {},
+        personalizacao: { rotulo: 'Prénom brodé', pista: 'Jusqu’à 15 lettres', opcional: 'Broder un prénom' },
+        cores: { Rosa: 'Rose', Azul: 'Bleu', Cinzento: 'Gris' }, tamanhos: { '0 meses': '0 mois', '1 mês': '1 mois', '3 meses': '3 mois' },
+      },
+      'manta-remalhada': {
+        nome: 'Couverture tricotée', url: '/fr/produtos/manta-remalhada/',
+        opcoes: { 'Língua da frase': { nome: 'Langue de la phrase', valores: {} } }, personalizacao: null,
+        cores: { 'Rosa maquilhagem': 'Rose poudré', Areia: 'Sable', 'Azul cobalto': 'Bleu cobalt' }, tamanhos: {},
+      },
+    },
+    zonas: { continente: 'Portugal continental', ilhas: 'Açores et Madère', ue: 'Union européenne', estrangeiro: 'Autres pays', mao: 'Retrait en main propre — Valongo' },
+  },
+  en: {
+    v: 1, lingua: 'en', frases: {},
+    produtos: {
+      'babygrow-com-nome': {
+        nome: 'Embroidered Babygrow', url: '/en/produtos/babygrow-com-nome/', opcoes: {},
+        personalizacao: { rotulo: 'Embroidered name', pista: 'Up to 15 letters', opcional: 'Embroider a name' },
+        cores: { Rosa: 'Pink', Azul: 'Blue', Cinzento: 'Grey' }, tamanhos: { '0 meses': '0 months', '1 mês': '1 month', '3 meses': '3 months' },
+      },
+      'manta-remalhada': {
+        nome: 'Knitted blanket', url: '/en/produtos/manta-remalhada/',
+        opcoes: { 'Língua da frase': { nome: 'Language of the phrase', valores: {} } }, personalizacao: null,
+        cores: { 'Rosa maquilhagem': 'Make-up pink', Areia: 'Sand', 'Azul cobalto': 'Cobalt blue' }, tamanhos: {},
+      },
+    },
+    zonas: { continente: 'Mainland Portugal', ilhas: 'Azores and Madeira', ue: 'European Union', estrangeiro: 'Other countries', mao: 'Collection in person — Valongo' },
+  },
+});
 
 /* Cada pedido vem de um IP diferente, salvo quando o teste diz o seu: o travão de memória do Worker
    é por IP e vive no módulo, e os testes do mesmo ficheiro partilham-no. */

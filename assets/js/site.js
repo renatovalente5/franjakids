@@ -450,7 +450,7 @@
       try { variante = escolha ? JSON.parse(escolha.value) : null; } catch { variante = null; }
       b.disabled = true;
       try {
-        const r = await fetch(API + '/aviso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ produto: avisoStock.dataset.avisoProduto, variante, email }) });
+        const r = await fetch(API + '/aviso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ produto: avisoStock.dataset.avisoProduto, variante, email, lingua: LINGUA }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok) {
           avisoStock.hidden = true;
@@ -636,7 +636,7 @@
         const b = $('[data-cupao-aplicar]', blocoCupao);
         b.disabled = true;
         try {
-          const r = await fetch(API + '/cupao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo, linhas: linhasDoPedido(ultimasLinhas), entrega: zonaEscolhida().value }) });
+          const r = await fetch(API + '/cupao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo, linhas: linhasDoPedido(ultimasLinhas), entrega: zonaEscolhida().value, lingua: LINGUA }) });
           const j = await r.json().catch(() => ({}));
           if (r.ok && j.cupao) { porCupao(j.cupao); campoCupao.value = ''; await desenhar(); $('[data-cupao-tirar]', blocoCupao)?.focus(); }
           else { erroCupao.textContent = j.erro || T('Este cupão não existe ou já não vale.'); campoCupao.focus(); }

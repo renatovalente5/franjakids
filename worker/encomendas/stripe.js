@@ -15,7 +15,9 @@
  */
 
 import { mudarEstado, anotarHistorico } from './encomenda.js';
-import { siteUrl } from './catalogo.js';
+import { siteDaLingua, lerTextosDaLingua, traduzirLinhas } from './catalogo.js';
+import { linguaValida } from '../../src/i18n/frases.mjs';
+import { frasesDe } from './lingua.js';
 
 const API = 'https://api.stripe.com/v1';
 const DURACAO_SESSAO_SEGUNDOS = 3600;   // uma hora para pagar; a Stripe pede entre 30 min e 24 h
@@ -117,19 +119,27 @@ export async function criarCupaoDaSessao(env, enc) {
     currency: 'eur',
     duration: 'once',
     max_redemptions: 1,
-    name: `Cupão ${enc.cupao}`.slice(0, 40),
+    // aparece na página da Stripe («Cupão X −5,00 €»), na língua do cliente
+    name: frasesDe(enc.lingua)('Cupão {codigo}', { codigo: enc.cupao }).slice(0, 40),
     redeem_by: Math.floor(Date.now() / 1000) + DURACAO_SESSAO_SEGUNDOS + 600,
     metadata: { encomenda: enc.encomenda, cupao: enc.cupao },
   };
   return stripeFetch(env, '/coupons', { body: params, idempotencyKey: `cup_${enc.encomenda}` });
 }
 
-export async function criarSessao(env, enc, zona) {
-  const site = siteUrl(env);
+export async function criarSessao(env, enc, zona, textosDaLingua) {
+  // a língua do cliente: a página da Stripe, os nomes das linhas e os endereços de volta (/en/, /fr/); sem os textos dela,
+  // a página abre na língua com os nomes em português
+  const lingua = linguaValida(enc.lingua);
+  const site = siteDaLingua(env, lingua);
+  const t = frasesDe(lingua);
+  const textos = textosDaLingua !== undefined ? textosDaLingua : await lerTextosDaLingua(env, lingua);   // o /checkout já os leu
+  const linhas = traduzirLinhas(textos, enc.linhas);
+  const nomeDaZona = zona && zona.nome ? ((textos && textos.zonas && typeof textos.zonas[zona.id] === 'string' && textos.zonas[zona.id].trim()) || zona.nome) : '';
   const params = {
     ui_mode: 'hosted_page',
     mode: 'payment',
-    locale: 'pt',
+    locale: lingua,
     client_reference_id: enc.encomenda,
     customer_email: enc.cliente.email,
     // o número e a chave vão nos dois endereços: a página «obrigado» lê a encomenda pelo objecto dela (a de
@@ -137,7 +147,7 @@ export async function criarSessao(env, enc, zona) {
     success_url: `${site}/obrigado/?e=${enc.encomenda}&c=${enc.chave}&s={CHECKOUT_SESSION_ID}`,
     cancel_url: `${site}/finalizar/?cancelado=${enc.encomenda}&c=${enc.chave}`,
     expires_at: Math.floor(Date.now() / 1000) + DURACAO_SESSAO_SEGUNDOS,
-    line_items: enc.linhas.map((l) => ({
+    line_items: linhas.map((l) => ({
       quantity: l.qtd,
       price_data: { currency: 'eur', unit_amount: l.unidade_cents, product_data: { name: l.nome } },
     })),
@@ -150,10 +160,10 @@ export async function criarSessao(env, enc, zona) {
   if (enc.portes_cents > 0) {
     params.line_items.push({
       quantity: 1,
-      price_data: { currency: 'eur', unit_amount: enc.portes_cents, product_data: { name: 'Portes de envio', description: zona && zona.nome ? zona.nome : 'Envio' } },
+      price_data: { currency: 'eur', unit_amount: enc.portes_cents, product_data: { name: t('Portes de envio'), description: nomeDaZona || t('Envio') } },
     });
   }
-  if (zona && zona.nome) params.custom_text = { submit: { message: zona.nome } };
+  if (nomeDaZona) params.custom_text = { submit: { message: nomeDaZona } };
   if (enc.desconto_cents > 0) {
     const cupao = await criarCupaoDaSessao(env, enc);
     params.discounts = [{ coupon: cupao.id }];

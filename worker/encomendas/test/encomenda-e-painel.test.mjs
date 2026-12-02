@@ -4,7 +4,7 @@ import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../index.js';
 import { razaoParaNao, TRANSICOES_PAINEL, ESTADOS, metadadosDe, gravarEncomenda } from '../encomenda.js';
-import { catalogoDeEnsaio, envFalso, redeFalsa, pedir, pedidoValido, clienteValido, moradaValida, registar, bearer, ORIGEM } from './ajuda.mjs';
+import { catalogoDeEnsaio, envFalso, redeFalsa, TEXTOS, pedir, pedidoValido, clienteValido, moradaValida, registar, bearer, ORIGEM } from './ajuda.mjs';
 
 let rede;
 afterEach(() => { if (rede) rede.repor(); rede = null; });
@@ -334,4 +334,30 @@ test('as notas do painel acrescentam-se e ficam na ficha', async () => {
   const vazia = await pedir(worker, env, 'POST', `/painel/encomendas/${encomenda}/nota`, { cabecalhos: bearer(), corpo: { texto: '   ' } });
   assert.equal(vazia.status, 400);
   assert.equal(vazia.json.campo, 'texto');
+});
+
+test('língua: o GET /encomenda de uma encomenda inglesa traz as linhas traduzidas; a portuguesa (e a de antes das línguas) fica como estava', async () => {
+  rede = redeFalsa({ catalogo: catalogoDeEnsaio(), textos: TEXTOS });
+  const env = envFalso();
+  const en = await registar(worker, env, { lingua: 'en' });
+  const r = await pedir(worker, env, 'GET', `/encomenda?e=${en.encomenda}&c=${en.chave}`, { cabecalhos: { Origin: ORIGEM } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.json.linhas, [{ nome: 'Embroidered Babygrow', qtd: 1, total_cents: 1990, escolhas: ['Size: 1 month', 'Colour: Pink', 'Embroidered name: Clara'] }]);
+  // a verdade guardada continua em português (a loja e o painel leem-na)
+  const guardada = JSON.parse(await env.ORDERS.get(`order:${en.encomenda}`));
+  assert.equal(guardada.linhas[0].nome, 'Babygrow');
+  assert.deepEqual(guardada.linhas[0].escolhas, ['Tamanho: 1 mês', 'Cor: Rosa', 'Nome a bordar: Clara']);
+  // pelo ?s= (a sessão) também
+  const pt = await registar(worker, env, {});
+  const rp = await pedir(worker, env, 'GET', `/encomenda?e=${pt.encomenda}&c=${pt.chave}`, { cabecalhos: { Origin: ORIGEM } });
+  assert.equal(rp.json.linhas[0].nome, 'Babygrow');
+  assert.deepEqual(rp.json.linhas[0].escolhas, ['Tamanho: 1 mês', 'Cor: Rosa', 'Nome a bordar: Clara']);
+  // sem os textos da língua (404 no site), o que há: as linhas em português, sem estragar a página
+  rede.repor();
+  rede = redeFalsa({ catalogo: catalogoDeEnsaio() });
+  const erros = console.error; console.error = () => {};
+  let sem;
+  try { sem = await pedir(worker, env, 'GET', `/encomenda?e=${en.encomenda}&c=${en.chave}`, { cabecalhos: { Origin: ORIGEM } }); } finally { console.error = erros; }
+  assert.equal(sem.status, 200);
+  assert.equal(sem.json.linhas[0].nome, 'Babygrow');
 });

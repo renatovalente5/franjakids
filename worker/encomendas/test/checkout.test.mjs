@@ -4,7 +4,9 @@ import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../index.js';
 import { RE_ID, RE_CHAVE } from '../encomenda.js';
-import { catalogoDeEnsaio, envFalso, redeFalsa, pedir, pedidoValido, pedidoPorCorreio, clienteValido, moradaValida, semAcentos, FRASE_PROIBIDA, ORIGEM } from './ajuda.mjs';
+import FR from '../../../src/i18n/fr.mjs';
+import EN from '../../../src/i18n/en.mjs';
+import { catalogoDeEnsaio, envFalso, redeFalsa, pedir, pedidoValido, TEXTOS, pedidoPorCorreio, clienteValido, moradaValida, semAcentos, FRASE_PROIBIDA, ORIGEM } from './ajuda.mjs';
 
 let rede;
 afterEach(() => { if (rede) rede.repor(); rede = null; });
@@ -32,6 +34,7 @@ test('modo «encomenda»: regista, devolve o número e a chave, e grava a encome
     chave: r.json.chave,
     modo: 'encomenda',
     estado: 'registada',
+    lingua: 'pt',
     entrega: 'mao',
     linhas: [{
       produto: 'babygrow-com-nome', nome: 'Babygrow', qtd: 1,
@@ -343,4 +346,88 @@ test('o travão de memória vale quando o binding falta ou falha: 10 por minuto 
     for (let i = 0; i < 11; i++) estados.push((await pedir(worker, env, 'POST', '/checkout', { corpo: pedidoValido(), cabecalhos: { 'CF-Connecting-IP': ip } })).status);
     assert.deepEqual(estados, [...Array(10).fill(200), 429], ip);
   }
+});
+
+/* ---------------------------------------------------------------- a língua do cliente (a parte 1 das línguas, tarefa 8) */
+
+test('língua: o pedido com lingua «en» grava-a, e a Stripe abre em inglês, com os nomes traduzidos e os endereços de volta em /en/', async () => {
+  rede = redeFalsa({ catalogo: catalogoDeEnsaio({ modo: 'online' }), textos: TEXTOS });
+  const env = envFalso({ STRIPE_SECRET_KEY: 'sk_test_x' });
+  const r = await pedir(worker, env, 'POST', '/checkout', { corpo: pedidoPorCorreio({ lingua: 'en' }) });
+  assert.equal(r.status, 200, r.texto);
+  assert.equal((await lerKV(env, r.json.encomenda)).lingua, 'en');
+  const params = new URLSearchParams(rede.stripe()[0].corpo);
+  assert.equal(params.get('locale'), 'en');
+  assert.equal(params.get('success_url'), `https://renatovalente5.github.io/franjakids/en/obrigado/?e=${r.json.encomenda}&c=${r.json.chave}&s={CHECKOUT_SESSION_ID}`);
+  assert.equal(params.get('cancel_url'), `https://renatovalente5.github.io/franjakids/en/finalizar/?cancelado=${r.json.encomenda}&c=${r.json.chave}`);
+  assert.equal(params.get('line_items[0][price_data][product_data][name]'), 'Embroidered Babygrow');
+  assert.equal(params.get('line_items[1][price_data][product_data][name]'), EN['Portes de envio']);
+  assert.equal(params.get('line_items[1][price_data][product_data][description]'), 'Mainland Portugal');
+  assert.equal(params.get('custom_text[submit][message]'), 'Mainland Portugal');
+  // nada de personalização na Stripe, nem traduzida
+  assert.equal(decodeURIComponent(rede.stripe()[0].corpo.replace(/\+/g, ' ')).includes('Clara'), false);
+});
+
+test('língua: sem lingua (ou com uma que não existe) a encomenda é portuguesa, e a Stripe também', async () => {
+  rede = redeFalsa({ catalogo: catalogoDeEnsaio({ modo: 'online' }), textos: TEXTOS });
+  const env = envFalso({ STRIPE_SECRET_KEY: 'sk_test_x' });
+  for (const lingua of [undefined, 'xx', 42, null]) {
+    const r = await pedir(worker, env, 'POST', '/checkout', { corpo: pedidoValido(lingua === undefined ? {} : { lingua }) });
+    assert.equal(r.status, 200, r.texto);
+    assert.equal((await lerKV(env, r.json.encomenda)).lingua, 'pt');
+  }
+  const params = new URLSearchParams(rede.stripe()[0].corpo);
+  assert.equal(params.get('locale'), 'pt');
+  assert.match(params.get('success_url'), /^https:\/\/renatovalente5\.github\.io\/franjakids\/obrigado\/\?e=/);
+  assert.match(params.get('cancel_url'), /franjakids\/finalizar\/\?cancelado=/);
+  assert.equal(rede.chamadas.filter((c) => /catalogo\.(en|fr)\.json/.test(c.url)).length, 0, 'em português não se pedem textos de outra língua');
+});
+
+test('língua: se os textos da língua faltam, a Stripe abre na língua com os nomes em português (a encomenda não pára)', async () => {
+  rede = redeFalsa({ catalogo: catalogoDeEnsaio({ modo: 'online' }) });
+  const env = envFalso({ STRIPE_SECRET_KEY: 'sk_test_x' });
+  const erros = console.error; console.error = () => {};
+  let r;
+  try { r = await pedir(worker, env, 'POST', '/checkout', { corpo: pedidoValido({ lingua: 'fr' }) }); } finally { console.error = erros; }
+  assert.equal(r.status, 200, r.texto);
+  const params = new URLSearchParams(rede.stripe()[0].corpo);
+  assert.equal(params.get('locale'), 'fr');
+  assert.equal(params.get('line_items[0][price_data][product_data][name]'), 'Babygrow');
+});
+
+test('língua: os erros do finalizar saem na língua do corpo (o total que não bate, o catálogo em baixo, as frases com o nome do produto)', async () => {
+  rede = redeFalsa({ catalogo: catalogoDeEnsaio(), textos: TEXTOS });
+  const env = envFalso();
+  const total = await pedir(worker, env, 'POST', '/checkout', { corpo: pedidoValido({ lingua: 'fr', total_cents: 1 }) });
+  assert.equal(total.status, 409);
+  assert.equal(total.json.erro, FR['Os preços mudaram. Confirma o total e envia outra vez.']);
+  assert.match(total.json.erro, /^Les prix ont changé/);
+  const pt = await pedir(worker, env, 'POST', '/checkout', { corpo: pedidoValido({ total_cents: 1 }) });
+  assert.equal(pt.json.erro, 'Os preços mudaram. Confirma o total e envia outra vez.');
+  // uma frase com o nome do produto (R.conferirEscolha): traduzida, com o nome do produto na língua
+  const sem = pedidoValido({ lingua: 'fr' }); delete sem.linhas[0].tamanho;
+  const t = await pedir(worker, env, 'POST', '/checkout', { corpo: sem });
+  assert.equal(t.status, 400);
+  assert.equal(t.json.erro, 'Choisissez la taille de «\u00a0Babygrow brodé\u00a0».');
+  assert.equal(t.json.campo, 'tamanho');
+  // um erro do contas.js (sem marcadores) e o do cliente
+  const nome = await pedir(worker, env, 'POST', '/checkout', { corpo: pedidoValido({ lingua: 'en', cliente: clienteValido({ nome: '' }) }) });
+  assert.equal(nome.json.erro, EN['Escreve o teu nome.']);
+  assert.equal(nome.json.campo, 'nome');
+  // os termos por aceitar, em inglês
+  const termos = await pedir(worker, env, 'POST', '/checkout', { corpo: pedidoValido({ lingua: 'en', termos: false }) });
+  assert.equal(termos.json.erro, EN['Para encomendar, aceita os termos e condições.']);
+});
+
+test('língua: o travão e o catálogo em baixo também falam a língua do pedido', async () => {
+  rede = redeFalsa({ catalogo: null });
+  const erros = console.error; console.error = () => {};
+  let r;
+  try { r = await pedir(worker, envFalso(), 'POST', '/checkout', { corpo: pedidoValido({ lingua: 'en' }) }); } finally { console.error = erros; }
+  assert.equal(r.status, 503);
+  assert.equal(r.json.erro, EN['Não conseguimos confirmar os preços agora. Tenta daqui a um minuto.']);
+  const travao = envFalso({ TRAVAO_CHECKOUT: { limit: async () => ({ success: false }) } });
+  const t = await pedir(worker, travao, 'POST', '/checkout', { corpo: pedidoValido({ lingua: 'fr' }) });
+  assert.equal(t.status, 429);
+  assert.equal(t.json.erro, FR['Demasiadas tentativas. Espera um minuto e tenta outra vez.']);
 });

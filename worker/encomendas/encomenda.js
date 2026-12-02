@@ -15,6 +15,7 @@
 
 import { cortar } from './contas.js';
 import { pedirAoObjecto } from './objecto.js';
+import { linguaValida } from '../../src/i18n/frases.mjs';
 
 export const TTL_ENCOMENDA = 400 * 86400;
 export const TTL_EVENTO = 30 * 86400;
@@ -113,7 +114,7 @@ export function anotarHistorico(enc, { por, nota, em = agoraISO() }) {
 
 /* A encomenda nova, com a forma do §4. `pedido` vem de contas.js (validarPedido). Os opcionais
    ausentes ficam ausentes (as `notas` sem texto não se gravam). */
-export function criarEncomenda({ id, chave, modo, estado, pedido, termosPagina, em = agoraISO() }) {
+export function criarEncomenda({ id, chave, modo, estado, pedido, termosPagina, lingua = 'pt', em = agoraISO() }) {
   const { zona, contas, cliente, oferta, notas } = pedido;
   return {
     v: 1,
@@ -121,6 +122,8 @@ export function criarEncomenda({ id, chave, modo, estado, pedido, termosPagina, 
     chave,
     modo,
     estado,
+    // a língua do cliente (pt, en ou fr): os emails, a página da Stripe e o «obrigado» saem nela; as de antes das línguas não a têm (= pt)
+    lingua: linguaValida(lingua),
     entrega: zona.id,
     linhas: contas.linhas,
     artigos_cents: contas.artigos_cents,
@@ -227,15 +230,15 @@ export async function idLivre(env, hoje) {
 /* ---------------------------------------------------------------- vistas */
 
 /* O que o site lê (§3): só o que a pessoa já sabe. Sem email, telefone, morada, NIF, notas nem a
-   chave; do nome, só o primeiro. */
-export function vistaPublica(enc) {
+   chave; do nome, só o primeiro. `linhas`: as linhas a mostrar (as da encomenda, ou traduzidas para a língua do cliente). */
+export function vistaPublica(enc, linhas = enc.linhas) {
   return {
     encomenda: enc.encomenda,
     estado: enc.estado,
     modo: enc.modo,
     entrega: enc.entrega,
     portes_por_confirmar: Boolean(enc.portes_por_confirmar),
-    linhas: (enc.linhas || []).map((l) => ({ nome: l.nome, qtd: l.qtd, total_cents: l.total_cents, escolhas: l.escolhas || [] })),
+    linhas: (linhas || []).map((l) => ({ nome: l.nome, qtd: l.qtd, total_cents: l.total_cents, escolhas: l.escolhas || [] })),
     artigos_cents: enc.artigos_cents,
     portes_cents: enc.portes_cents,
     ...(enc.cupao ? { cupao: enc.cupao, desconto_cents: enc.desconto_cents || 0, ...(enc.cupao_portes ? { cupao_portes: true } : {}) } : {}),

@@ -21,11 +21,13 @@
  * os mais velhos apagam-se no primeiro pedido de cada dia. O email guarda-se só para o aviso (a política de
  * privacidade di-lo) e nunca vai para o painel.
  *
- * No objecto: `p:<produto>:<id>` → { produto, variante, email, em, a_enviar? } (o id: o resumo do email e da
+ * No objecto: `p:<produto>:<id>` → { produto, variante, email, lingua, em, a_enviar? } (a `lingua` é a do site em que se pediu, e o
+ * «Voltou» sai nela; os pedidos de antes das línguas não a têm: português) (o id: o resumo do email e da
  * escolha, que não deixa repetir), `e:<resumo do email>` → quantos à espera, `total`, `limpo_em`. */
 
 import { pedirAoObjecto } from './objecto.js';
 import { emailCanonico } from './cupoes.js';
+import { linguaValida } from '../../src/i18n/frases.mjs';
 
 export const MAX_POR_EMAIL = 10;
 export const MAX_POR_PRODUTO = 300;
@@ -120,7 +122,7 @@ export class Avisos {
         const total = (await s.get('total')) || 0;
         if (doEmail >= MAX_POR_EMAIL) { resposta = { erro: 'cheio', de: 'email' }; return; }
         if (total >= MAX_TOTAL || (await s.list({ prefix: `p:${c.produto}:`, limit: MAX_POR_PRODUTO })).size >= MAX_POR_PRODUTO) { resposta = { erro: 'cheio', de: 'loja' }; return; }
-        await s.put(k, { produto: c.produto, variante: c.variante || null, email: c.email, em: new Date(agora).toISOString() });
+        await s.put(k, { produto: c.produto, variante: c.variante || null, email: c.email, lingua: linguaValida(c.lingua), em: new Date(agora).toISOString() });
         await s.put(ke, doEmail + 1);
         await s.put('total', total + 1);
         resposta = { ok: true };
@@ -155,7 +157,7 @@ export class Avisos {
           if (!pode(v.variante || null) || (v.a_enviar && v.a_enviar > agora - RESERVA_MS)) { esperam += 1; continue; }
           if (reservados.length >= max) { faltam += 1; continue; }
           await s.put(k, { ...v, a_enviar: agora });
-          reservados.push({ id: k.slice(`p:${c.produto}:`.length), email: v.email, variante: v.variante || null });
+          reservados.push({ id: k.slice(`p:${c.produto}:`.length), email: v.email, variante: v.variante || null, lingua: linguaValida(v.lingua) });
         }
         resposta = { reservados, esperam, faltam };
         return;

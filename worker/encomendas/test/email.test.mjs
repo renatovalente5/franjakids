@@ -6,7 +6,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mensagens, avisar, eur, dataPT } from '../email.js';
 import { CORES, CORES_ESCURAS } from '../email-html.js';
-import { envFalso, redeFalsa, semAcentos, FRASE_PROIBIDA, clone } from './ajuda.mjs';
+import EN from '../../../src/i18n/en.mjs';
+import FR from '../../../src/i18n/fr.mjs';
+import { frase } from '../../../src/i18n/frases.mjs';
+import { envFalso, redeFalsa, semAcentos, FRASE_PROIBIDA, clone, TEXTOS } from './ajuda.mjs';
 
 const env = envFalso({ STORE_EMAIL: 'loja@exemplo.pt' });
 const BABYGROW = { produto: 'babygrow-com-nome', nome: 'Babygrow', qtd: 1, tamanho: '1 mês', cor: 'Rosa', opcoes: {}, personalizar: true, texto: 'Clara', escolhas: ['Tamanho: 1 mês', 'Cor: Rosa', 'Nome a bordar: Clara'], personalizada: true, unidade_cents: 1990, total_cents: 1990 };
@@ -358,4 +361,109 @@ test('o wrangler.toml: o remetente (MAIL_FROM) é a caixa da loja, e está nos r
   for (const [nome, bloco] of [['no ar', cima], ['ensaio', ensaio]]) {
     assert.ok(permitidos(bloco).includes(endereco(valor(bloco, 'MAIL_FROM'))), `${nome}: o MAIL_FROM está nos remetentes do binding`);
   }
+});
+
+/* ---------------------------------------------------------------- a língua do cliente (tarefa 8) */
+
+const PERSONALIZADA_EN = { ...MANTA, qtd: 1, total_cents: 2190, escolhas: ['Cor: Areia', 'Língua da frase: English'], opcoes: { 'Língua da frase': 'English' }, personalizada: true };
+const emLingua = (lingua, sobre = {}) => ({ ...enc, lingua, entrega: 'continente', linhas: [BABYGROW, MANTA], ...sobre });
+/* palavras que só o português diz: não podem aparecer num email inglês ou francês */
+const SO_PORTUGUES = /\b(Olá|encomenda|pagamento|Recebemos|Vê as|Lê os|Avisamos|Entrega|Portes|Obrigad[oa]|artigos|devolvemos)\b/;
+
+test('língua: com enc.lingua «fr» o assunto do email ao cliente é o do dicionário francês, e o email à loja continua português', () => {
+  const m = mensagens(env, 'registada', emLingua('fr'), extras);
+  assert.equal(m.cliente.assunto, frase(FR, 'Recebemos a tua encomenda {numero}', { numero: 'FK-20261109-7K2Q9M' }));
+  assert.match(m.cliente.assunto, /^Nous avons bien reçu votre commande FK-/);
+  assert.equal(m.loja.assunto, 'Nova encomenda FK-20261109-7K2Q9M — 63,70 €');
+  assert.match(m.loja.texto, /^Nova encomenda FK-20261109-7K2Q9M — 63,70 €\./);
+  assert.ok(m.loja.texto.includes('Língua do cliente: francês'), 'a loja fica a saber em que língua responder');
+  assert.ok(m.loja.html.includes('Língua do cliente: francês'));
+  const en = mensagens(env, 'registada', emLingua('en'), extras);
+  assert.ok(en.loja.texto.includes('Língua do cliente: inglês'));
+  // o português não leva a linha, e é igual ao de sempre
+  for (const pt of [mensagens(env, 'registada', enc, extras), mensagens(env, 'registada', { ...enc, lingua: 'pt' }, extras), mensagens(env, 'registada', { ...enc, lingua: 'xx' }, extras)]) {
+    assert.equal(pt.loja.texto.includes('Língua do cliente'), false);
+    assert.match(pt.cliente.assunto, /^Recebemos a tua encomenda FK-/);
+  }
+  assert.equal(JSON.stringify(mensagens(env, 'registada', { ...enc, lingua: 'pt' }, extras)), JSON.stringify(mensagens(env, 'registada', enc, extras)));
+});
+
+test('língua: todos os emails ao cliente saem na língua dela, em texto e HTML, sem português, com as ligações sob /en/ ou /fr/ e o lang certo', () => {
+  for (const [lingua, dic, lang] of [['en', EN, 'en'], ['fr', FR, 'fr']]) {
+    for (const momento of MOMENTOS) {
+      const e = { ...paraMomento(momento, emLingua(lingua)), entrega: momento === 'pronta' ? 'mao' : 'continente' };
+      const m = mensagens(env, momento, e, { ...extras, textos: TEXTOS[lingua] });
+      const { assunto, texto, html } = m.cliente;
+      const nota = `${lingua}/${momento}`;
+      assert.doesNotMatch(`${assunto}\n${texto}`.replace(/https?:\/\/\S+/g, ''), SO_PORTUGUES, nota);
+      assert.doesNotMatch(html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/https?:\/\/\S+/g, ''), SO_PORTUGUES, `${nota} (html)`);
+      assert.ok(html.includes(`<html lang="${lang}"`), nota);
+      assert.ok(assunto.includes('FK-20261109-7K2Q9M'), nota);
+      assert.ok(texto.includes(`https://renatovalente5.github.io/franjakids/${lingua}/obrigado/?e=FK-20261109-7K2Q9M&c=ABCDEFGHJKLMNPQRSTUV`), `${nota}: a ligação da encomenda`);
+      assert.ok(html.includes(`href="https://renatovalente5.github.io/franjakids/${lingua}/obrigado/?e=`), `${nota}: o botão`);
+      if (!['anulada', 'reembolsada', 'multibanco', 'falhou', 'expirou'].includes(momento)) {
+        assert.ok(texto.includes(`https://renatovalente5.github.io/franjakids/${lingua}/trocas-e-devolucoes/`), `${nota}: as trocas`);
+        assert.ok(texto.includes(`https://renatovalente5.github.io/franjakids/${lingua}/termos/`), `${nota}: os termos`);
+      }
+      assert.ok(texto.includes(lingua === 'en' ? 'Hello Maria,' : 'Bonjour Maria,'), nota);
+      assert.ok(texto.includes(lingua === 'en' ? 'message us on Instagram' : 'message sur Instagram'), nota);
+      assert.doesNotMatch(semAcentos(`${texto}\n${html}`), FRASE_PROIBIDA, nota);
+    }
+  }
+  const fr = mensagens(env, 'registada', emLingua('fr'), extras).cliente;
+  assert.ok(fr.html.includes('Commande FK-20261109-7K2Q9M · 9 novembre 2026'));
+  assert.ok(mensagens(env, 'registada', emLingua('en'), extras).cliente.html.includes('Order FK-20261109-7K2Q9M · 9 November 2026'));
+  assert.ok(mensagens(env, 'registada', emLingua('pt'), extras).cliente.html.includes('Encomenda FK-20261109-7K2Q9M · 9 de novembro de 2026'));
+  // a tipografia francesa: nunca um espaço normal antes de ! ? : ; nem dentro de « »
+  for (const momento of MOMENTOS) {
+    const m = mensagens(env, momento, paraMomento(momento, emLingua('fr')), { ...extras, textos: TEXTOS.fr }).cliente;
+    assert.doesNotMatch(`${m.assunto}\n${m.texto}`.replace(/https?:\/\/\S+/g, ''), / [!?;»]| :|« /, `fr/${momento}`);
+  }
+});
+
+test('língua: com os textos da língua as linhas saem traduzidas (nome, escolhas, o texto da personalização fica); sem eles, ficam como estão', () => {
+  const fr = mensagens(env, 'registada', emLingua('fr'), { ...extras, textos: TEXTOS.fr }).cliente;
+  assert.ok(fr.texto.includes('1 × Babygrow brodé — 19,90 €'), fr.texto);
+  assert.ok(fr.texto.includes('Taille\u00a0: 1 mois · Couleur\u00a0: Rose · Prénom brodé\u00a0: Clara'), fr.texto);
+  assert.ok(fr.html.includes('Prénom brodé\u00a0: Clara'));
+  assert.ok(fr.texto.includes('2 × Couverture tricotée'));
+  const en = mensagens(env, 'registada', emLingua('en'), { ...extras, textos: TEXTOS.en }).cliente;
+  assert.ok(en.texto.includes('Size: 1 month · Colour: Pink · Embroidered name: Clara'), en.texto);
+  // sem os textos (a rede falhou): as linhas em português, o resto na língua
+  const sem = mensagens(env, 'registada', emLingua('en'), extras).cliente;
+  assert.ok(sem.texto.includes('Tamanho: 1 mês · Cor: Rosa'), sem.texto);
+  assert.ok(sem.texto.includes('Babygrow'));
+  // a loja nunca recebe as linhas traduzidas
+  const loja = mensagens(env, 'registada', emLingua('fr'), { ...extras, textos: TEXTOS.fr }).loja;
+  assert.ok(loja.texto.includes('1 × Babygrow — 19,90 €') && loja.texto.includes('Tamanho: 1 mês · Cor: Rosa · Nome a bordar: Clara'), loja.texto);
+});
+
+test('língua: a livre resolução em inglês — o personalizado não a tem, e as ligações vão para /en/', () => {
+  const e = emLingua('en', { linhas: [PERSONALIZADA_EN], artigos_cents: 2190, total_cents: 2190 });
+  const { texto, html } = mensagens(env, 'registada', e, { ...extras, textos: TEXTOS.en }).cliente;
+  assert.ok(texto.includes(EN['Os artigos personalizados não têm troca nem devolução por desistência.']), texto);
+  assert.ok(texto.includes('https://renatovalente5.github.io/franjakids/en/trocas-e-devolucoes/'));
+  assert.ok(html.includes('href="https://renatovalente5.github.io/franjakids/en/trocas-e-devolucoes/"'));
+  assert.ok(texto.includes('Language of the phrase: English'), texto);
+  const n0 = emLingua('en', { linhas: [MANTA], artigos_cents: 4380, total_cents: 4380 });
+  assert.ok(mensagens(env, 'registada', n0, extras).cliente.texto.includes(EN['O prazo para desistir da compra é de 14 dias depois de receberes a encomenda.']));
+});
+
+test('língua: o email avisar() vai buscar os textos da língua, e o do cliente leva as linhas traduzidas', async () => {
+  const rede = redeFalsa({ catalogo: null, textos: TEXTOS, resend: () => Response.json({ id: 're_1' }) });
+  try {
+    const e2 = envFalso({ STORE_EMAIL: 'loja@exemplo.pt', RESEND_API_KEY: 're_x' });
+    const r = await avisar(e2, 'registada', emLingua('fr'), extras);
+    assert.deepEqual([r.cliente, r.loja], ['enviado', 'enviado']);
+    const [paraCliente, paraLoja] = rede.resend();
+    assert.equal(paraCliente.to[0], 'maria@exemplo.pt');
+    assert.ok(paraCliente.text.includes('Couverture tricotée'));
+    assert.match(paraCliente.subject, /^Nous avons bien reçu/);
+    assert.ok(paraLoja.text.includes('Manta remalhada') && !paraLoja.text.includes('Couverture'));
+    assert.match(paraLoja.subject, /^Nova encomenda/);
+    // em português não se pede nada
+    const antes = rede.chamadas.filter((c) => /catalogo\./.test(c.url)).length;
+    await avisar(e2, 'registada', enc, extras);
+    assert.equal(rede.chamadas.filter((c) => /catalogo\./.test(c.url)).length, antes);
+  } finally { rede.repor(); }
 });

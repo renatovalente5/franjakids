@@ -19,13 +19,14 @@
 
 import { json, lerCorpoJson } from './http.js';
 import { lerEncomenda, alterarEncomenda, mudarEstado, anotarHistorico, razaoParaNao, resumoDeMetadados, RE_ID, iguais, agoraISO } from './encomenda.js';
-import { lerCatalogo, modoDe } from './catalogo.js';
+import { lerCatalogo, modoDe, lerTextosDaLingua } from './catalogo.js';
 import { avisar } from './email.js';
 import { limpar } from './contas.js';
 import { stripeFetch } from './stripe.js';
 import { pedirCupoes, normalizarCodigo, validarRegra, descricaoDe, acertarCupao, fazerAcerto } from './cupoes.js';
 import { pedirAvisos, disponivel, MAX_POR_ENVIO } from './avisos.js';
 import { enviar, emailDeStock } from './email.js';
+import { linguaValida } from '../../src/i18n/frases.mjs';
 
 const POR_PAGINA = 200;
 /* As transições do painel que avisam o cliente (§6). «levantada» não manda nada. */
@@ -325,9 +326,18 @@ async function enviarAvisos(env, produto) {
   let enviados = 0;
   let falharam = 0;
   let fim = { esperam: (r.esperam || 0) + (r.faltam || 0) };
-  const url = p && typeof p.url === 'string' && /^https?:/.test(p.url) ? p.url : `${String(env.SITE_URL || '').replace(/\/$/, '')}${p && typeof p.url === 'string' ? p.url : `/produtos/${produto}/`}`;
+  const site = String(env.SITE_URL || '').replace(/\/$/, '');
+  const aSite = (u) => (/^https?:/.test(u) ? u : `${site}${u}`);
+  const urlPT = aSite(p && typeof p.url === 'string' ? p.url : `/produtos/${produto}/`);
+  // cada pedido sai na língua em que se fez (os textos de cada língua lêem-se uma vez por clique)
+  const textosPor = {};
+  const textosDe = async (l) => (Object.hasOwn(textosPor, l) ? textosPor[l] : (textosPor[l] = await lerTextosDaLingua(env, l)));
   for (const x of r.reservados || []) {
-    const m = emailDeStock(env, { nome: p.nome, url, variante: x.variante });
+    const lingua = linguaValida(x.lingua);
+    const textos = await textosDe(lingua);
+    const tp = textos && textos.produtos && Object.hasOwn(textos.produtos, produto) ? textos.produtos[produto] : null;
+    const url = tp && typeof tp.url === 'string' && tp.url ? aSite(tp.url) : urlPT;   // a página do artigo na língua de quem pediu
+    const m = emailDeStock(env, { nome: p.nome, url, variante: x.variante, lingua, textos, produto });
     const estado = await enviar(env, { para: x.email, ...m, responderA: env.STORE_EMAIL || undefined });
     const foi = estado === 'enviado';
     if (foi) enviados += 1; else falharam += 1;

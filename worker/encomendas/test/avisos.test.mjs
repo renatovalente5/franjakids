@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import worker from '../index.js';
 import { pedirAvisos, disponivel, existe, varianteDe, MAX_POR_EMAIL, MAX_POR_PRODUTO, MAX_POR_ENVIO, DURACAO_DIAS } from '../avisos.js';
 import { emailDeStock } from '../email.js';
-import { catalogoDeEnsaio, envFalso, redeFalsa, pedir, bearer, semAcentos, FRASE_PROIBIDA } from './ajuda.mjs';
+import EN from '../../../src/i18n/en.mjs';
+import { catalogoDeEnsaio, envFalso, redeFalsa, TEXTOS, pedir, bearer, semAcentos, FRASE_PROIBIDA } from './ajuda.mjs';
 
 let rede;
 afterEach(() => { if (rede) rede.repor(); rede = null; });
@@ -258,4 +259,59 @@ test('o travão do aviso conta a rede IPv6 /64, e não cada endereço', async ()
   assert.equal(chaveDoIp('2001:db8:abcd:12:1:2:3:4'), '2001:db8:abcd:12::/64');
   assert.equal(chaveDoIp('2001:DB8:ABCD:12:ffff::1'), '2001:db8:abcd:12::/64');
   assert.equal(chaveDoIp('203.0.113.7'), '203.0.113.7');
+});
+
+/* ---------------------------------------------------------------- a língua do aviso (tarefa 8) */
+
+test('língua: o POST /aviso responde na língua do corpo, e o pedido guarda-a (os antigos contam como português)', async () => {
+  rede = redeFalsa({ catalogo: esgotado() });
+  const env = envFalso();
+  const mau = await avisar(env, { produto: 'manta-remalhada', variante: null, email: 'isto não é um email', lingua: 'en' });
+  assert.equal(mau.status, 400);
+  assert.equal(mau.json.erro, EN['Escreve um email como nome@exemplo.pt.']);
+  const naoHa = await avisar(env, { produto: 'inventado', variante: null, email: 'ana@exemplo.pt', lingua: 'fr' });
+  assert.equal(naoHa.status, 404);
+  assert.match(naoHa.json.erro, /^Cet article n’est plus en vente/);
+  const ja = await avisar(env, { produto: 'caixa-surpresa', variante: null, email: 'ana@exemplo.pt', lingua: 'en' });
+  assert.equal(ja.status, 409);
+  assert.equal(ja.json.erro, EN['Já há outra vez! Recarrega a página para encomendar.']);
+  assert.equal((await avisar(env, { produto: 'manta-remalhada', variante: null, email: 'ana@exemplo.pt', lingua: 'en' })).status, 200);
+  assert.equal((await avisar(env, { produto: 'manta-remalhada', variante: null, email: 'rui@exemplo.pt' })).status, 200);
+  assert.equal((await avisar(env, { produto: 'manta-remalhada', variante: null, email: 'eva@exemplo.pt', lingua: 'xx' })).status, 200);
+  const guardados = [...env.AVISOS.instancias.values()][0].ctx.dados;
+  const linguas = [...guardados].filter(([k]) => k.startsWith('p:')).map(([, v]) => [v.email, v.lingua]).sort();
+  assert.deepEqual(linguas, [['ana@exemplo.pt', 'en'], ['eva@exemplo.pt', 'pt'], ['rui@exemplo.pt', 'pt']]);
+});
+
+test('língua: o «Voltou» vai na língua de quem pediu, com o nome, a escolha e a ligação do produto nessa língua', async () => {
+  rede = redeFalsa({ catalogo: esgotado(), textos: TEXTOS });
+  const env = envFalso({ RESEND_API_KEY: 're_teste' });
+  await avisar(env, { produto: 'babygrow-com-nome', variante: { grupo: 'Tamanho', valor: '1 mês' }, email: 'ana@exemplo.pt', lingua: 'fr' });
+  await avisar(env, { produto: 'babygrow-com-nome', variante: { grupo: 'Tamanho', valor: '1 mês' }, email: 'rui@exemplo.pt' });
+  rede.repor();
+  const voltou = esgotado();
+  voltou.produtos['babygrow-com-nome'].tamanhosEsgotados = [];
+  rede = redeFalsa({ catalogo: voltou, textos: TEXTOS });
+  const r = await enviarDe(env, 'babygrow-com-nome');
+  assert.equal(r.json.enviados, 2, r.texto);
+  const emails = Object.fromEntries(rede.resend().map((m) => [m.to[0], m]));
+  const fr = emails['ana@exemplo.pt'];
+  assert.equal(fr.subject, 'De retour\u00a0: Babygrow brodé');
+  assert.ok(fr.text.includes('«\u00a0Babygrow brodé\u00a0» (taille 1 mois)'), fr.text);
+  assert.ok(fr.text.includes('https://renatovalente5.github.io/franjakids/fr/produtos/babygrow-com-nome/'), fr.text);
+  assert.match(fr.html, /<html lang="fr"/);
+  const pt = emails['rui@exemplo.pt'];
+  assert.equal(pt.subject, 'Voltou: Babygrow');
+  assert.ok(pt.text.includes('https://renatovalente5.github.io/franjakids/produtos/babygrow-com-nome/'));
+  assert.ok(pt.text.includes('(tamanho 1 mês)'));
+});
+
+test('língua: o email do aviso em inglês', () => {
+  const env = { STORE_NAME: 'Franja Kids', STORE_INSTAGRAM: 'franjakids', STORE_EMAIL: 'loja@exemplo.pt', SITE_URL: 'https://franjakids.com' };
+  const m = emailDeStock(env, { nome: 'Knitted blanket', url: 'https://franjakids.com/en/produtos/manta-remalhada/', variante: { grupo: 'Cor', valor: 'Areia' }, lingua: 'en', textos: TEXTOS.en, produto: 'manta-remalhada' });
+  assert.equal(m.assunto, 'Back in stock: Knitted blanket');
+  assert.ok(m.texto.includes('“Knitted blanket” (colour Sand) is back in stock.'), m.texto);
+  assert.ok(m.texto.startsWith('Hello,'));
+  assert.ok(m.html.includes('<html lang="en"'));
+  assert.doesNotMatch(semAcentos(`${m.texto}\n${m.html}`), FRASE_PROIBIDA);
 });

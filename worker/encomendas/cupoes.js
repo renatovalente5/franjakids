@@ -18,6 +18,7 @@
  * No objecto: `regra:<CÓDIGO>` → a regra; `usos:<CÓDIGO>` → o número; `cliente:<CÓDIGO>:<resumo>` → a
  * encomenda que o usou, quando é «um por cliente» (o resumo SHA-256 do email, nunca o email). */
 
+import { frase } from '../../src/i18n/frases.mjs';
 import { pedirAoObjecto } from './objecto.js';
 
 export const RE_CODIGO = /^[A-Z0-9][A-Z0-9_-]{2,29}$/;
@@ -37,22 +38,24 @@ const eur = (v) => `${Number(v).toLocaleString('pt-PT', { minimumFractionDigits:
 const dia = (d) => d.split('-').reverse().join('/');
 
 /* A frase do cupão, para o finalizar e para o painel: «10% de desconto em Bodies, nas compras a partir de
-   20 €». `nomes`: { chave: nome } das secções e das categorias (do catálogo publicado). */
-export function descricaoDe(r, nomes = {}) {
-  const base = r.tipo === 'portes' ? 'portes grátis' : r.tipo === 'percentagem' ? `${r.valor}% de desconto` : `${eur(r.valor)} de desconto`;
-  const cats = (Array.isArray(r.categorias) ? r.categorias : []).map((c) => nomes[c] || c);
-  const onde = cats.length ? ` em ${cats.length > 1 ? `${cats.slice(0, -1).join(', ')} e ${cats[cats.length - 1]}` : cats[0]}` : '';
-  const minimo = typeof r.minimo === 'number' && r.minimo > 0 ? `, nas compras a partir de ${eur(r.minimo)}` : '';
+   20 €». `nomes`: { chave: nome } das secções e das categorias (do catálogo publicado). `t`: a função de traduzir da língua
+   do cliente (lingua.js; o painel não a passa e fica em português). */
+export function descricaoDe(r, nomes = {}, t = (pt, vars) => frase(null, pt, vars)) {
+  const base = r.tipo === 'portes' ? t('portes grátis') : r.tipo === 'percentagem' ? t('{valor}% de desconto', { valor: r.valor }) : t('{valor} de desconto', { valor: eur(r.valor) });
+  const cats = (Array.isArray(r.categorias) ? r.categorias : []).map((c) => t(nomes[c] || c));
+  const lista = cats.length > 1 ? t('{lista} e {ultima}', { lista: cats.slice(0, -1).join(', '), ultima: cats[cats.length - 1] }) : cats[0];
+  const onde = cats.length ? ` ${t('em {categorias}', { categorias: lista })}` : '';
+  const minimo = typeof r.minimo === 'number' && r.minimo > 0 ? `, ${t('nas compras a partir de {minimo}', { minimo: eur(r.minimo) })}` : '';
   return `${base}${onde}${minimo}`;
 }
 
 /* O que o site pode saber de um cupão (sem os usos, as datas nem a nota da dona). */
-export function publico(r, nomes = {}) {
+export function publico(r, nomes = {}, t) {
   return {
     codigo: r.codigo, tipo: r.tipo, valor: r.tipo === 'portes' ? 0 : r.valor,
     minimo: typeof r.minimo === 'number' && r.minimo > 0 ? r.minimo : null,
     categorias: Array.isArray(r.categorias) ? r.categorias : [],
-    descricao: descricaoDe(r, nomes),
+    descricao: descricaoDe(r, nomes, t),
   };
 }
 

@@ -25,7 +25,8 @@
  */
 
 import { json, lerCorpoJson } from './http.js';
-import { lerCatalogo, modoDe, siteUrl } from './catalogo.js';
+import { lerCatalogo, modoDe, siteDaLingua, lerTextosDaLingua, traduzirLinhas, nomesDaLingua } from './catalogo.js';
+import { linguaDoCorpo, frasesDe, traduzirMensagem } from './lingua.js';
 import { validarPedido, ErroDoPedido, hojeLisboa } from './contas.js';
 import { criarEncomenda, idLivre, novaChave, lerEncomenda, gravarEncomenda, alterarEncomenda, mudarEstado, vistaPublica, iguais, RE_ID, RE_CHAVE, TTL_ENCOMENDA, TTL_EVENTO, agoraISO } from './encomenda.js';
 import { criarSessao, stripeFetch, verificarAssinatura, aplicarEvento, idDoEvento, metodoDaCobranca, multibancoDe } from './stripe.js';
@@ -44,7 +45,15 @@ export { Avisos } from './avisos.js';
 const JANELA_DE_REENTREGA_SEGUNDOS = 3600;   // até quando vale pedir à Stripe que reentregue
 // Os avisos ao cliente sem pagamento, com o travão por endereço (podeAvisarCliente).
 const TRAVADOS = Object.freeze(['expirou', 'falhou', 'multibanco']);
-const SEM_INSTAGRAM = 'manda-nos mensagem no Instagram';
+// as frases de erro do /checkout que acabam em «manda-nos mensagem no Instagram» (inteiras, para o dicionário as ter)
+const ERRO_PAGAMENTO = 'Não foi possível abrir o pagamento. Tenta outra vez ou manda-nos mensagem no Instagram.';
+const ERRO_REGISTO = 'Não foi possível registar a encomenda agora. Tenta daqui a pouco ou manda-nos mensagem no Instagram.';
+const DEMASIADAS = 'Demasiadas tentativas. Espera um minuto e tenta outra vez.';
+
+/* A língua de um pedido que se recusa antes de se ler o corpo (o travão): espreita-se uma cópia. */
+async function linguaDoPedido(request) {
+  try { return linguaDoCorpo(await request.clone().json()); } catch { return 'pt'; }
+}
 
 /* ---------------------------------------------------------------- CORS
    Só as origens de ALLOWED_ORIGINS. Um pedido SEM Origin (o curl, um servidor) não é um pedido
@@ -95,27 +104,34 @@ async function travado(env, ip, tipo = 'checkout') {
 
 async function checkout(request, env, cors) {
   const ip = request.headers.get('CF-Connecting-IP') || 'desconhecido';
-  if (await travado(env, ip)) return json({ erro: 'Demasiadas tentativas. Espera um minuto e tenta outra vez.' }, 429, cors);
+  if (await travado(env, ip)) return json({ erro: frasesDe(await linguaDoPedido(request))(DEMASIADAS) }, 429, cors);
   const { corpo, resposta } = await lerCorpoJson(request, cors);
   if (resposta) return resposta;
+  // A LÍNGUA DO CLIENTE (pt, en ou fr; qualquer outra coisa é pt): os erros, a página da Stripe e os emails saem nela.
+  const lingua = linguaDoCorpo(corpo);
+  const t = frasesDe(lingua);
 
   let cat;
   try {
     cat = await lerCatalogo(env);
   } catch (e) {
     console.error('catálogo por ler:', e.message);
-    return json({ erro: 'Não conseguimos confirmar os preços agora. Tenta daqui a um minuto.' }, 503, cors);
+    return json({ erro: t('Não conseguimos confirmar os preços agora. Tenta daqui a um minuto.') }, 503, cors);
   }
   const modo = modoDe(cat, env);
-  if (modo === 'online' && !env.STRIPE_SECRET_KEY) return json({ erro: 'O pagamento no site ainda não está ligado. Encomenda por mensagem no Instagram.' }, 503, cors);
+  if (modo === 'online' && !env.STRIPE_SECRET_KEY) return json({ erro: t('O pagamento no site ainda não está ligado. Encomenda por mensagem no Instagram.') }, 503, cors);
+  // os textos da língua (o nome dos produtos, as escolhas, as zonas): uma vez, para os erros, a Stripe e os emails
+  const textos = await lerTextosDaLingua(env, lingua);
+  const nomes = nomesDaLingua(cat, textos);
+  const erroDe = (mensagem) => traduzirMensagem(lingua, mensagem, nomes);
 
   // O cupão (cupoes.js): a regra lê-se do objecto dos cupões; um que já não vale recusa a encomenda com
   // campo «cupao» (o finalizar tira-o e refaz o total).
-  const tirado = (razao) => json({ erro: `${razao} Tirámo-lo: vê o total outra vez.`, campo: 'cupao' }, 400, cors);
+  const tirado = (razao) => json({ erro: `${erroDe(razao)} ${t('Tirámo-lo: vê o total outra vez.')}`, campo: 'cupao' }, 400, cors);
   let cupao = null;
   if (corpo && corpo.cupao !== undefined && corpo.cupao !== null && corpo.cupao !== '') {
     const codigo = normalizarCodigo(corpo.cupao);
-    try { cupao = codigo ? (await pedirCupoes(env, { op: 'ler', codigo })).regra : null; } catch (e) { console.error('cupões por ler', e.message); return json({ erro: 'Não conseguimos confirmar o cupão agora. Tenta daqui a um minuto.' }, 503, cors); }
+    try { cupao = codigo ? (await pedirCupoes(env, { op: 'ler', codigo })).regra : null; } catch (e) { console.error('cupões por ler', e.message); return json({ erro: t('Não conseguimos confirmar o cupão agora. Tenta daqui a um minuto.') }, 503, cors); }
     if (!cupao || cupao.ativo === false) return tirado('Este cupão não existe ou já não vale.');
   }
 
@@ -123,14 +139,14 @@ async function checkout(request, env, cors) {
   try {
     pedido = validarPedido(corpo, cat, modo, { cupao });
   } catch (e) {
-    if (e instanceof ErroDoPedido) return json(e.campo ? { erro: e.message, campo: e.campo } : { erro: e.message }, e.status, cors);
+    if (e instanceof ErroDoPedido) return json(e.campo ? { erro: erroDe(e.message), campo: e.campo } : { erro: erroDe(e.message) }, e.status, cors);
     throw e;
   }
   if (cupao && pedido.contas.cupao_sem_efeito) {
     return tirado(cupao.tipo === 'portes' ? `O cupão ${cupao.codigo} é de portes grátis e não se aplica a esta entrega.` : `O cupão ${cupao.codigo} não dá desconto nestes artigos.`);
   }
   // O que o site mostrou tem de ser o que se cobra: se um preço mudou entretanto, o site redesenha.
-  if (pedido.contas.total_cents !== corpo.total_cents) return json({ erro: 'Os preços mudaram. Confirma o total e envia outra vez.' }, 409, cors);
+  if (pedido.contas.total_cents !== corpo.total_cents) return json({ erro: t('Os preços mudaram. Confirma o total e envia outra vez.') }, 409, cors);
 
   const em = agoraISO();
   const id = await idLivre(env, hojeLisboa());
@@ -138,10 +154,10 @@ async function checkout(request, env, cors) {
   // conferem-se lá): dois clientes ao mesmo tempo não passam o limite. Volta se a encomenda não se gravar.
   if (cupao) {
     let r;
-    try { r = await pedirCupoes(env, { op: 'reservar', codigo: cupao.codigo, cliente: await resumoDoEmail(pedido.cliente.email), encomenda: id, hoje: hojeLisboa(), artigos_cents: pedido.contas.artigos_cents }); } catch (e) { console.error('cupão por reservar', e.message); return json({ erro: 'Não conseguimos confirmar o cupão agora. Tenta daqui a um minuto.' }, 503, cors); }
+    try { r = await pedirCupoes(env, { op: 'reservar', codigo: cupao.codigo, cliente: await resumoDoEmail(pedido.cliente.email), encomenda: id, hoje: hojeLisboa(), artigos_cents: pedido.contas.artigos_cents }); } catch (e) { console.error('cupão por reservar', e.message); return json({ erro: t('Não conseguimos confirmar o cupão agora. Tenta daqui a um minuto.') }, 503, cors); }
     if (r.erro) return tirado(r.erro);
   }
-  const enc = criarEncomenda({ id, chave: novaChave(), modo, estado: modo === 'online' ? 'pendente' : 'registada', pedido, termosPagina: `${siteUrl(env)}/termos/`, em });
+  const enc = criarEncomenda({ id, chave: novaChave(), modo, estado: modo === 'online' ? 'pendente' : 'registada', pedido, termosPagina: `${siteDaLingua(env, lingua)}/termos/`, lingua, em });
 
   if (modo === 'online') {
     // A sessão da Stripe primeiro, a encomenda depois: um pedido que a Stripe recuse não gasta
@@ -149,11 +165,11 @@ async function checkout(request, env, cors) {
     // gravada: não paga uma encomenda que não existe.
     let sessao;
     try {
-      sessao = await criarSessao(env, enc, pedido.zona);
+      sessao = await criarSessao(env, enc, pedido.zona, textos);
     } catch (e) {
       console.error('a Stripe não abriu a sessão', id, e.status, e.codigo, e.message);
       await libertarUso(env, enc);
-      return json({ erro: `Não foi possível abrir o pagamento. Tenta outra vez ou ${SEM_INSTAGRAM}.` }, 502, cors);
+      return json({ erro: t(ERRO_PAGAMENTO) }, 502, cors);
     }
     enc.stripe = { session_id: sessao.id };
     try {
@@ -162,7 +178,7 @@ async function checkout(request, env, cors) {
     } catch (e) {
       console.error('ENCOMENDA NÃO GRAVADA', id, sessao.id, e.message);
       await libertarUso(env, enc);
-      return json({ erro: `Não foi possível registar a encomenda agora. Tenta daqui a pouco ou ${SEM_INSTAGRAM}.` }, 503, cors);
+      return json({ erro: t(ERRO_REGISTO) }, 503, cors);
     }
     return json({ encomenda: id, chave: enc.chave, url: sessao.url, total_cents: enc.total_cents }, 200, cors);
   }
@@ -172,13 +188,13 @@ async function checkout(request, env, cors) {
   } catch (e) {
     console.error('ENCOMENDA NÃO GRAVADA', id, e.message);
     await libertarUso(env, enc);
-    return json({ erro: `Não foi possível registar a encomenda agora. Tenta daqui a pouco ou ${SEM_INSTAGRAM}.` }, 503, cors);
+    return json({ erro: t(ERRO_REGISTO) }, 503, cors);
   }
   // Os emails saem antes de responder (num waitUntil um erro não se vê: memória
   // erro-em-waituntil-nao-falha-nada). Uma falha do envio não apaga a encomenda, que já está
   // gravada: fica registada nela, e só então se grava outra vez. O email ao cliente tem travão por
   // endereço (qualquer pessoa pode encomendar com o email de outra): o da loja sai sempre.
-  const extras = (await podeAvisarCliente(env, enc.cliente.email)) ? {} : { semCliente: 'travado: emails de mais para este endereço hoje' };
+  const extras = { textos, ...((await podeAvisarCliente(env, enc.cliente.email)) ? {} : { semCliente: 'travado: emails de mais para este endereço hoje' }) };
   const resultado = await avisar(env, 'registada', enc, extras);
   if (falhou(resultado) || extras.semCliente) {
     if (falhou(resultado)) console.error('EMAIL NÃO ENVIADO', id, JSON.stringify(resultado));
@@ -207,6 +223,11 @@ async function promoverPelaSessao(env, s, vista) {
   }
 }
 
+/* O que o «obrigado» mostra, com as linhas na língua do cliente (a encomenda guarda-as em português). */
+async function vistaNaLingua(env, enc) {
+  return vistaPublica(enc, traduzirLinhas(await lerTextosDaLingua(env, enc.lingua), enc.linhas));
+}
+
 async function encomenda(url, env, cors) {
   const e = url.searchParams.get('e'), c = url.searchParams.get('c') || '', s = url.searchParams.get('s');
   const naoHa = () => json({ erro: 'Encomenda não encontrada.' }, 404, cors);
@@ -214,7 +235,7 @@ async function encomenda(url, env, cors) {
     if (!RE_ID.test(e) || !RE_CHAVE.test(c)) return naoHa();
     const enc = await lerEncomenda(env, e);
     if (!enc || !iguais(enc.chave, c)) return naoHa();
-    const vista = vistaPublica(enc);
+    const vista = await vistaNaLingua(env, enc);
     // de volta da Stripe (o success_url leva o número, a chave e a sessão): a sessão é a mais fresca
     if (vista.estado === 'pendente' && s && enc.stripe && enc.stripe.session_id === s) await promoverPelaSessao(env, s, vista);
     return json(vista, 200, cors);
@@ -225,7 +246,7 @@ async function encomenda(url, env, cors) {
     const id = await env.ORDERS.get(`session:${s}`);
     const enc = id ? await lerEncomenda(env, id) : null;
     if (!enc) return naoHa();
-    const vista = vistaPublica(enc);
+    const vista = await vistaNaLingua(env, enc);
     if (vista.estado === 'pendente') await promoverPelaSessao(env, s, vista);
     return json(vista, 200, cors);
   }
@@ -286,17 +307,19 @@ async function desistir(request, env, cors) {
    se conferem a sério no /checkout (aqui ainda não há email nem reserva). */
 async function conferirCupao(request, env, cors) {
   const ip = request.headers.get('CF-Connecting-IP') || 'desconhecido';
-  if (await travado(env, ip)) return json({ erro: 'Demasiadas tentativas. Espera um minuto e tenta outra vez.' }, 429, cors);
+  if (await travado(env, ip)) return json({ erro: frasesDe(await linguaDoPedido(request))(DEMASIADAS) }, 429, cors);
   const { corpo, resposta } = await lerCorpoJson(request, cors);
   if (resposta) return resposta;
+  const lingua = linguaDoCorpo(corpo);
+  const t = frasesDe(lingua);
   const codigo = normalizarCodigo(corpo.codigo);
-  if (!codigo) return json({ erro: 'Escreve o código do cupão como está (letras e algarismos).', campo: 'cupao' }, 400, cors);
+  if (!codigo) return json({ erro: t('Escreve o código do cupão como está (letras e algarismos).'), campo: 'cupao' }, 400, cors);
   let lido, cat;
   try {
     [lido, cat] = await Promise.all([pedirCupoes(env, { op: 'ler', codigo }), lerCatalogo(env)]);
   } catch (e) {
     console.error('cupão por conferir', e.message);
-    return json({ erro: 'Não conseguimos confirmar o cupão agora. Tenta daqui a um minuto.' }, 503, cors);
+    return json({ erro: t('Não conseguimos confirmar o cupão agora. Tenta daqui a um minuto.') }, 503, cors);
   }
   const regra = lido && lido.regra;
   const zona = (Array.isArray(cat.zonas) ? cat.zonas : []).find((z) => z && z.id === corpo.entrega) || null;
@@ -305,8 +328,8 @@ async function conferirCupao(request, env, cors) {
   try { if (regra && zona) c = fazerContas(cat, corpo.linhas, zona, { cupao: regra }); } catch { c = null; }
   const razao = porQueNaoVale(regra, { hoje: hoje(), artigos_cents: c ? c.artigos_cents : null, usos: lido ? lido.usos : 0 })
     || (c && c.cupao_sem_efeito ? (regra.tipo === 'portes' ? `O cupão ${regra.codigo} é de portes grátis e não se aplica a esta entrega.` : `O cupão ${regra.codigo} não dá desconto nestes artigos.`) : null);
-  if (razao) return json({ erro: razao, campo: 'cupao' }, 400, cors);
-  return json({ cupao: publico(regra, cat.categorias || {}), desconto_cents: c ? c.desconto_cents : 0 }, 200, cors);
+  if (razao) return json({ erro: traduzirMensagem(lingua, razao), campo: 'cupao' }, 400, cors);
+  return json({ cupao: publico(regra, cat.categorias || {}, t), desconto_cents: c ? c.desconto_cents : 0 }, 200, cors);
 }
 
 /* ---------------------------------------------------------------- POST /aviso
@@ -314,24 +337,26 @@ async function conferirCupao(request, env, cors) {
    que já há, compra-se); o email confere-se como no /checkout. As respostas dizem à pessoa o que fazer. */
 async function pedirAviso(request, env, cors) {
   const ip = request.headers.get('CF-Connecting-IP') || 'desconhecido';
-  if (await travado(env, ip, 'aviso')) return json({ erro: 'Demasiadas tentativas. Espera um minuto e tenta outra vez.' }, 429, cors);
+  if (await travado(env, ip, 'aviso')) return json({ erro: frasesDe(await linguaDoPedido(request))(DEMASIADAS) }, 429, cors);
   const { corpo, resposta } = await lerCorpoJson(request, cors);
   if (resposta) return resposta;
+  const lingua = linguaDoCorpo(corpo);   // o aviso guarda-a: o «Voltou» sai na língua de quem pediu
+  const t = frasesDe(lingua);
   const email = limpar(corpo.email).toLowerCase();
-  if (!emailValido(email)) return json({ erro: 'Escreve um email como nome@exemplo.pt.', campo: 'email' }, 400, cors);
+  if (!emailValido(email)) return json({ erro: t('Escreve um email como nome@exemplo.pt.'), campo: 'email' }, 400, cors);
   const variante = varianteDe(corpo.variante);
-  if (variante === undefined || typeof corpo.produto !== 'string') return json({ erro: 'Pedido inválido.' }, 400, cors);
+  if (variante === undefined || typeof corpo.produto !== 'string') return json({ erro: t('Pedido inválido.') }, 400, cors);
   let cat;
-  try { cat = await lerCatalogo(env); } catch (e) { console.error('catálogo por ler (aviso):', e.message); return json({ erro: 'Não conseguimos guardar o aviso agora. Tenta daqui a um minuto.' }, 503, cors); }
+  try { cat = await lerCatalogo(env); } catch (e) { console.error('catálogo por ler (aviso):', e.message); return json({ erro: t('Não conseguimos guardar o aviso agora. Tenta daqui a um minuto.') }, 503, cors); }
   const produtos = cat && cat.produtos && typeof cat.produtos === 'object' ? cat.produtos : {};
   const p = Object.prototype.hasOwnProperty.call(produtos, corpo.produto) ? produtos[corpo.produto] : null;
-  if (!p) return json({ erro: 'Este artigo já não está à venda no site.' }, 404, cors);
-  if (!existe(p, variante)) return json({ erro: 'Essa escolha já não existe neste artigo. Recarrega a página.' }, 400, cors);
-  if (disponivel(p, variante)) return json({ erro: 'Já há outra vez! Recarrega a página para encomendar.' }, 409, cors);
+  if (!p) return json({ erro: t('Este artigo já não está à venda no site.') }, 404, cors);
+  if (!existe(p, variante)) return json({ erro: t('Essa escolha já não existe neste artigo. Recarrega a página.') }, 400, cors);
+  if (disponivel(p, variante)) return json({ erro: t('Já há outra vez! Recarrega a página para encomendar.') }, 409, cors);
   let r;
-  try { r = await pedirAvisos(env, { op: 'pedir', produto: corpo.produto, variante, email }); } catch (e) { console.error('aviso por guardar', e.message); return json({ erro: 'Não conseguimos guardar o aviso agora. Tenta daqui a um minuto.' }, 503, cors); }
-  if (r.erro === 'cheio') return json({ erro: r.de === 'email' ? 'Este email já tem muitos avisos à espera. Fala connosco no Instagram.' : 'Não conseguimos guardar mais avisos agora. Fala connosco no Instagram.' }, 429, cors);
-  if (!r.ok) return json({ erro: 'Não conseguimos guardar o aviso agora. Tenta daqui a um minuto.' }, 503, cors);
+  try { r = await pedirAvisos(env, { op: 'pedir', produto: corpo.produto, variante, email, lingua }); } catch (e) { console.error('aviso por guardar', e.message); return json({ erro: t('Não conseguimos guardar o aviso agora. Tenta daqui a um minuto.') }, 503, cors); }
+  if (r.erro === 'cheio') return json({ erro: t(r.de === 'email' ? 'Este email já tem muitos avisos à espera. Fala connosco no Instagram.' : 'Não conseguimos guardar mais avisos agora. Fala connosco no Instagram.') }, 429, cors);
+  if (!r.ok) return json({ erro: t('Não conseguimos guardar o aviso agora. Tenta daqui a um minuto.') }, 503, cors);
   return json({ ok: true }, 200, cors);
 }
 

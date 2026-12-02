@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import worker from '../index.js';
 import { assinar } from '../stripe.js';
 import { validarRegra, descontoDoCupao, normalizarCodigo, emailCanonico } from '../cupoes.js';
+import FR from '../../../src/i18n/fr.mjs';
+import EN from '../../../src/i18n/en.mjs';
 import { catalogoDeEnsaio, envFalso, redeFalsa, pedir, bearer, pedidoValido, pedidoPorCorreio, clienteValido } from './ajuda.mjs';
 
 let rede;
@@ -171,4 +173,38 @@ test('a dona anula uma encomenda com cupão: o uso volta; marcá-la paga outra v
   const mudar = (estado) => pedir(worker, env, 'POST', `/painel/encomendas/${r.json.encomenda}/estado`, { corpo: { estado, por: 'dona@exemplo.pt', avisar: false }, cabecalhos: bearer() });
   assert.equal((await mudar('anulada')).status, 200);
   assert.equal(await usos(env, 'CINCO'), 0);
+});
+
+test('língua: o POST /cupao responde na língua do corpo (a frase do cupão e as razões de não valer)', async () => {
+  rede = redeFalsa({ catalogo: catalogoDeEnsaio() });
+  const env = envFalso();
+  await gravarCupao(env, 'DEZ', { tipo: 'percentagem', valor: 10, minimo: 20 });
+  await gravarCupao(env, 'PORTES', { tipo: 'portes' });
+  await gravarCupao(env, 'GRANDE', { tipo: 'valor', valor: 5, minimo: 100 });
+  await gravarCupao(env, 'NATAL', { tipo: 'percentagem', valor: 20, desde: '2099-12-01' });
+  const { linhas } = pedidoValido();
+  const conferir = (codigo, lingua, entrega = 'mao', l = linhas) => pedir(worker, env, 'POST', '/cupao', { corpo: { codigo, linhas: l, entrega, ...(lingua ? { lingua } : {}) }, cabecalhos: ORIGEM });
+  const grande = [{ ...linhas[0], qtd: 5 }];
+  assert.equal((await conferir('DEZ', 'en', 'mao', grande)).json.cupao.descricao, '10% off, for orders of 20 € or more');
+  assert.equal((await conferir('DEZ', 'fr', 'mao', grande)).json.cupao.descricao, '10\u00a0% de réduction, pour toute commande à partir de 20 €');
+  assert.equal((await conferir('DEZ', undefined, 'mao', grande)).json.cupao.descricao, '10% de desconto, nas compras a partir de 20 €');
+  assert.equal((await conferir('PORTES', 'en', 'continente')).json.cupao.descricao, 'free delivery');
+  assert.equal((await conferir('GRANDE', 'en')).json.erro, 'The discount code GRANDE is for orders of 100 € or more.');
+  assert.equal((await conferir('PORTES', 'fr')).json.erro, 'Le code de réduction PORTES offre la livraison gratuite et ne s’applique pas à cette livraison.');
+  assert.equal((await conferir('NATAL', 'en')).json.erro, 'The discount code NATAL is only valid from 01/12/2099.');
+  assert.equal((await conferir('NAOHA', 'fr')).json.erro, FR['Este cupão não existe ou já não vale.']);
+  assert.equal((await conferir('x', 'en')).json.erro, EN['Escreve o código do cupão como está (letras e algarismos).']);
+  assert.equal((await conferir('NAOHA')).json.erro, 'Este cupão não existe ou já não vale.');
+});
+
+test('língua: o /checkout com um cupão que já não vale diz «tirámo-lo» na língua do corpo', async () => {
+  rede = redeFalsa({ catalogo: catalogoDeEnsaio() });
+  const env = envFalso();
+  await gravarCupao(env, 'NATAL', { tipo: 'percentagem', valor: 20, desde: '2099-12-01' });
+  const r = await pedir(worker, env, 'POST', '/checkout', { corpo: pedidoValido({ cupao: 'NATAL', lingua: 'fr', total_cents: 1592 }) });
+  assert.equal(r.status, 400);
+  assert.equal(r.json.campo, 'cupao');
+  assert.equal(r.json.erro, 'Le code de réduction NATAL n’est valable qu’à partir du 01/12/2099. Nous l’avons retiré\u00a0: vérifiez à nouveau le total.');
+  const n = await pedir(worker, env, 'POST', '/checkout', { corpo: pedidoValido({ cupao: 'INVENTADO', lingua: 'en', total_cents: 1592 }) });
+  assert.equal(n.json.erro, `${EN['Este cupão não existe ou já não vale.']} ${EN['Tirámo-lo: vê o total outra vez.']}`);
 });

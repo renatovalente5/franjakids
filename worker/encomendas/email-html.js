@@ -55,7 +55,7 @@ export const separador = () => `<tr><td class="p" style="padding:14px 40px 0 40p
 
 /* A tabela dos produtos e dos totais: uma linha por produto, com as escolhas por baixo (o tamanho,
    a cor, as opções e o texto da personalização, tal e qual vai ser feito). */
-export function tabelaArtigos(enc, { portes, total, desconto = null }) {
+export function tabelaArtigos(enc, { portes, total, desconto = null }, t = (pt) => pt) {
   const filas = (enc.linhas || []).map((l) => `
         <tr>
           <td class="t" style="padding:9px 0;border-bottom:1px solid ${C.linha};font-family:${FONTE};font-size:15px;line-height:22px;color:${C.tinta};">${esc(l.qtd)} × ${esc(l.nome)}${l.escolhas && l.escolhas.length ? `<br><span class="t2" style="font-size:13px;line-height:19px;color:${C.tintaSuave};">${esc(l.escolhas.join(' · '))}</span>` : ''}</td>
@@ -72,7 +72,7 @@ export function tabelaArtigos(enc, { portes, total, desconto = null }) {
           <td align="right" class="t2" style="padding:7px 0 0 12px;font-family:${FONTE};font-size:14px;line-height:20px;color:${C.tintaSuave};white-space:nowrap;">${esc(portes.valor)}</td>
         </tr>
         <tr>
-          <td class="t" style="padding:12px 0 0 0;font-family:${FONTE};font-size:17px;line-height:24px;font-weight:700;color:${C.tinta};">Total</td>
+          <td class="t" style="padding:12px 0 0 0;font-family:${FONTE};font-size:17px;line-height:24px;font-weight:700;color:${C.tinta};">${esc(t('Total'))}</td>
           <td align="right" class="t" style="padding:12px 0 0 12px;font-family:${FONTE};font-size:17px;line-height:24px;font-weight:700;color:${C.tinta};white-space:nowrap;">${esc(total)}</td>
         </tr>
       </table>
@@ -94,18 +94,18 @@ export function ficha(pares) {
    imagem — o Outlook bloqueia imagens e a pessoa tem de a poder copiar. A caixa é castanha, como o
    botão, com o texto creme (o par do botão) e os rótulos na cor das linhas (contraste medido no
    email.test.mjs). */
-export function caixaMultibanco(mb, totalCents) {
+export function caixaMultibanco(mb, totalCents, t = (pt) => pt, locale = 'pt-PT') {
   const campo = (rotulo, valor, grande) => `
           <p style="margin:0 0 4px 0;font-family:${FONTE};font-size:12px;line-height:16px;color:${C.linha};text-transform:uppercase;letter-spacing:1px;">${esc(rotulo)}</p>
           <p style="margin:0 0 ${grande ? '16' : '12'}px 0;font-family:'Courier New',Courier,monospace;font-size:${grande ? '28' : '20'}px;line-height:${grande ? '34' : '26'}px;font-weight:bold;color:${C.botaoTexto};letter-spacing:${grande ? '3' : '1'}px;white-space:nowrap;">${esc(valor)}</p>`;
-  const validade = mb.validade ? new Date(mb.validade * 1000).toLocaleDateString('pt-PT', { timeZone: 'Europe/Lisbon' }) : null;
+  const validade = mb.validade ? new Date(mb.validade * 1000).toLocaleDateString(locale, { timeZone: 'Europe/Lisbon' }) : null;
   return `<tr><td class="p" style="padding:14px 40px 6px 40px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${C.castanho}" style="background-color:${C.castanho};border-radius:12px;">
         <tr><td align="center" style="padding:22px 24px 10px 24px;">
-          ${campo('Entidade', mb.entidade, true)}
-          ${campo('Referência', mb.referencia, true)}
-          ${campo('Valor', `${(totalCents / 100).toFixed(2).replace('.', ',')} €`)}
-          ${validade ? campo('Válida até', validade) : ''}
+          ${campo(t('Entidade'), mb.entidade, true)}
+          ${campo(t('Referência'), mb.referencia, true)}
+          ${campo(t('Valor'), `${(totalCents / 100).toFixed(2).replace('.', ',')} €`)}
+          ${validade ? campo(t('Válida até'), validade) : ''}
         </td></tr>
       </table>
     </td></tr>`;
@@ -131,9 +131,9 @@ export function botao(url, txt) {
 
 /* O documento inteiro: o logótipo, o título, o subtítulo (o número e a data), o corpo e o rodapé.
    `preheader` é a linha que a lista de mensagens mostra. */
-export function documento({ assunto, preheader, titulo, subtitulo, corpo, logo, marca, rodape }) {
+export function documento({ assunto, preheader, titulo, subtitulo, corpo, logo, marca, rodape, lang = 'pt-PT' }) {
   return `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html lang="pt-PT" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="${esc(lang)}" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

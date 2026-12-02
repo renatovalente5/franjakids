@@ -18,26 +18,39 @@
  * À loja só vai o que lhe pede alguma coisa: a encomenda nova e a paga (fazer, enviar, faturar) e o
  * pagamento que chega a uma anulada (devolvê-lo). O «expirou» e o «falhou» não lhe pedem nada — a
  * encomenda não se fez e o painel mostra-a —: só a cliente é avisada (o Renato, 11 nov 2026).
+ *
+ * A LÍNGUA (a parte 1 das línguas): o email ao cliente sai na língua da encomenda (enc.lingua: pt, en ou fr; a de antes
+ * das línguas é pt), com as frases do dicionário dela, as linhas traduzidas e as ligações sob /en ou /fr. O email à
+ * loja é sempre português (e, quando o cliente é de outra língua, diz qual).
  */
 
 import { documento, tabelaArtigos, ficha, botao, caixaMultibanco, separador, bloco, h2, p, pequeno, ligacao, esc, linhas } from './email-html.js';
 import { pedirAoObjecto } from './objecto.js';
 import { primeiroNome, ENTREGA_EM_MAO } from './encomenda.js';
 import { horaDeLisboa } from './contas.js';
-import { siteUrl } from './catalogo.js';
+import { siteUrl, siteDaLingua, lerTextosDaLingua, traduzirLinhas, textoDe } from './catalogo.js';
 import { NOMES_ZONAS } from '../../src/lib/regras.mjs';
+import { criarFrases, linguaValida, HTML_LANG } from '../../src/i18n/frases.mjs';
 
 const RESEND = 'https://api.resend.com/emails';
 
 export const eur = (c) => `${(c / 100).toFixed(2).replace('.', ',')} €`;
 
-/* A data por extenso («9 de novembro de 2026»), na hora de Lisboa e sem o Intl (contas.js diz
-   porquê). */
-const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-export function dataPT(iso) {
+/* A data por extenso («9 de novembro de 2026», «9 November 2026», «9 novembre 2026»), na hora de Lisboa e sem o Intl
+   (contas.js diz porquê). */
+const MESES = {
+  pt: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+};
+export function dataEm(iso, lingua = 'pt') {
+  const l = linguaValida(lingua);
   const d = horaDeLisboa(new Date(iso));
-  return Number.isNaN(d.getTime()) ? '' : `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
+  if (Number.isNaN(d.getTime())) return '';
+  const dia = d.getUTCDate(), mes = MESES[l][d.getUTCMonth()], ano = d.getUTCFullYear();
+  return l === 'pt' ? `${dia} de ${mes} de ${ano}` : l === 'fr' ? `${dia === 1 ? '1er' : dia} ${mes} ${ano}` : `${dia} ${mes} ${ano}`;
 }
+export const dataPT = (iso) => dataEm(iso, 'pt');
 
 const marcaDe = (env) => env.STORE_NAME || 'Franja Kids';
 const logoDe = (env) => env.LOGO_URL || `${siteUrl(env)}/assets/marca/logotipo-320.png`;
@@ -47,128 +60,158 @@ const juntar = (...frases) => frases.filter(Boolean).join(' ');
 const METODOS = { card: 'cartão', mb_way: 'MB WAY', multibanco: 'Multibanco' };
 const metodoPT = (m) => (m ? METODOS[m] || m : '—');
 
+/* ---------------------------------------------------------------- a língua
+   O email ao cliente sai na língua da encomenda (enc.lingua; as de antes das línguas são portuguesas): as frases pelo
+   dicionário dela (src/i18n), as linhas e o nome da zona pelos textos que o site publica (catalogo.<l>.json), as ligações
+   sob o prefixo dela (/en, /fr). O email à loja é SEMPRE português: usa o contexto do português. */
+const LOCALE = { pt: 'pt-PT', en: 'en-GB', fr: 'fr-FR' };
+const LINGUA_POR_EXTENSO = { en: 'inglês', fr: 'francês' };   // para a loja saber em que língua responder
+const contextoDe = (env, lingua, textos = null) => {
+  const l = linguaValida(lingua);
+  return { lingua: l, t: criarFrases(l), site: siteDaLingua(env, l), locale: LOCALE[l], textos: l === 'pt' ? null : textos };
+};
+/* «Rótulo: valor», com a pontuação da língua (em francês, o espaço inseparável antes dos dois pontos). */
+const junta = (t, rotulo, valor) => t('{rotulo}: {valor}', { rotulo, valor });
+/* Uma frase com partes em HTML (uma ligação, o texto do cliente): o resto escapa-se, as partes entram como vêm. */
+function fraseHtml(t, pt, vars = {}, htmls = {}) {
+  const marcas = Object.fromEntries(Object.keys(htmls).map((k) => [k, `\u0001${k}\u0002`]));
+  let s = esc(t(pt, { ...vars, ...marcas }));
+  for (const [k, h] of Object.entries(htmls)) s = s.replace(`\u0001${k}\u0002`, () => h);
+  return s;
+}
+
 /* ---------------------------------------------------------------- as peças comuns */
 
 const emMao = (enc) => enc.entrega === ENTREGA_EM_MAO;
 
 /* Os portes e o total, como o site os mostra: «Grátis», «a confirmar», ou o valor. */
-function totais(enc) {
-  const valor = enc.portes_por_confirmar ? 'a confirmar' : (enc.portes_cents ? eur(enc.portes_cents) : enc.cupao_portes ? 'Grátis (cupão)' : 'Grátis');
-  const portes = { rotulo: emMao(enc) ? 'Levantamento em mão' : 'Portes', valor };
-  const total = enc.portes_por_confirmar ? `${eur(enc.total_cents)} + portes` : eur(enc.total_cents);
+function totais(enc, t) {
+  const valor = enc.portes_por_confirmar ? t('a confirmar') : (enc.portes_cents ? eur(enc.portes_cents) : enc.cupao_portes ? t('Grátis (cupão)') : t('Grátis'));
+  const portes = { rotulo: emMao(enc) ? t('Levantamento em mão') : t('Portes'), valor };
+  const total = enc.portes_por_confirmar ? t('{total} + portes', { total: eur(enc.total_cents) }) : eur(enc.total_cents);
   // o desconto do cupão, quando o há (o de portes grátis diz-se nos portes)
-  const desconto = enc.cupao && enc.desconto_cents > 0 ? { rotulo: `Cupão ${enc.cupao}`, valor: `−${eur(enc.desconto_cents)}` } : null;
+  const desconto = enc.cupao && enc.desconto_cents > 0 ? { rotulo: t('Cupão {codigo}', { codigo: enc.cupao }), valor: `−${eur(enc.desconto_cents)}` } : null;
   return { portes, total, desconto };
 }
-const totalCurto = (enc) => totais(enc).total;
+const totalCurto = (enc) => totais(enc, criarFrases('pt')).total;
 
-function artigosTexto(enc) {
-  const { portes, total } = totais(enc);
+function artigosTexto(enc, c) {
+  const { t } = c;
+  const { portes, total, desconto } = totais(enc, t);
   const ls = (enc.linhas || []).flatMap((l) => [
     `  ${l.qtd} × ${l.nome} — ${eur(l.total_cents)}`,
     ...(l.escolhas && l.escolhas.length ? [`      ${l.escolhas.join(' · ')}`] : []),
   ]);
-  const { desconto } = totais(enc);
-  return ['ARTIGOS', ...ls, ...(desconto ? [`  ${desconto.rotulo}: ${desconto.valor}`] : []), `  ${portes.rotulo}: ${portes.valor}`, `  Total: ${total}`];
+  return [t('Artigos').toLocaleUpperCase(c.locale), ...ls, ...(desconto ? [`  ${junta(t, desconto.rotulo, desconto.valor)}`] : []), `  ${junta(t, portes.rotulo, portes.valor)}`, `  ${junta(t, t('Total'), total)}`];
 }
 
 export const moradaDe = (c) => [c.morada, [c.codigoPostal, c.localidade].filter(Boolean).join(' '), c.pais].filter(Boolean).join(', ');
-const nomeDaZona = (enc) => NOMES_ZONAS[enc.entrega] || enc.entrega;
+const nomeDaZona = (enc, c) => {
+  const z = c.textos && c.textos.zonas;
+  return (z && typeof z[enc.entrega] === 'string' && z[enc.entrega].trim()) || NOMES_ZONAS[enc.entrega] || enc.entrega;
+};
 
 /* A entrega, numa frase: o levantamento em mão (combina-se pelo WhatsApp quando a encomenda estiver pronta: o
    pedido da loja de 20 nov 2026) ou o envio para a morada que a pessoa escreveu, com os portes por confirmar
    quando o forem (as encomendas antigas). */
-const PELO_WHATSAPP = 'quando a encomenda estiver pronta, contactamos-te pelo WhatsApp para combinar o levantamento.';
-function entregaFrase(enc) {
-  if (emMao(enc)) return `${nomeDaZona(enc)}: ${PELO_WHATSAPP}`;
-  return juntar(`Envio para ${moradaDe(enc.cliente || {})}.`, enc.portes_por_confirmar ? 'Confirmamos os portes contigo antes do pagamento.' : '');
+function entregaFrase(enc, c) {
+  const { t } = c;
+  if (emMao(enc)) return junta(t, nomeDaZona(enc, c), t('quando a encomenda estiver pronta, contactamos-te pelo WhatsApp para combinar o levantamento.'));
+  return juntar(t('Envio para {morada}.', { morada: moradaDe(enc.cliente || {}) }), enc.portes_por_confirmar ? t('Confirmamos os portes contigo antes do pagamento.') : '');
 }
 
 /* A oferta: sem preços na encomenda (a promessa do finalizar) e a mensagem do cartão. */
-function oferta(enc) {
+function oferta(enc, c) {
   const o = enc.oferta;
   if (!o || !o.sim) return null;
-  const texto = ['É para oferecer: não pomos preços na encomenda.', ...(o.mensagem ? [`Mensagem para o cartão: «${o.mensagem.replace(/\n/g, '\n    ')}»`] : [])];
-  const html = p('É para oferecer: não pomos preços na encomenda.', !o.mensagem) + (o.mensagem ? p(`Mensagem para o cartão: «${linhas(o.mensagem)}»`, true) : '');
+  const { t } = c;
+  const aviso = t('É para oferecer: não pomos preços na encomenda.');
+  const MENSAGEM = 'Mensagem para o cartão: «{mensagem}»';
+  const texto = [aviso, ...(o.mensagem ? [t(MENSAGEM, { mensagem: o.mensagem.replace(/\n/g, '\n    ') })] : [])];
+  const html = p(esc(aviso), !o.mensagem) + (o.mensagem ? p(fraseHtml(t, MENSAGEM, {}, { mensagem: linhas(o.mensagem) }), true) : '');
   return { texto, html };
 }
 
 /* O que vem a seguir. Sem a pré-visualização: a loja deixou de a mandar nas peças do site (o Samuel, 21 nov 2026:
    só nos pedidos à medida, combinados por mensagem); a peça faz-se tal e qual a cliente a escreveu. */
-const seguinte = (enc) => (emMao(enc) ? 'Quando a encomenda estiver pronta, contactamos-te pelo WhatsApp para combinar o levantamento.' : 'Avisamos-te quando a encomenda seguir.');
+const seguinte = (enc, t) => (emMao(enc) ? t('Quando a encomenda estiver pronta, contactamos-te pelo WhatsApp para combinar o levantamento.') : t('Avisamos-te quando a encomenda seguir.'));
 
-const ligacaoDaEncomenda = (env, enc) => (enc.chave ? `${siteUrl(env)}/obrigado/?e=${encodeURIComponent(enc.encomenda)}&c=${encodeURIComponent(enc.chave)}` : null);
+const ligacaoDaEncomenda = (enc, c) => (enc.chave ? `${c.site}/obrigado/?e=${encodeURIComponent(enc.encomenda)}&c=${encodeURIComponent(enc.chave)}` : null);
 
 /* A livre resolução: 14 dias para o que não é personalizado; os personalizados não a têm (DL
    24/2014, art. 17.º, n.º 1, al. c)). Escolher a cor ou o tamanho não é personalizar: o que conta
    é a linha levar um nome ou uma frase (`personalizada`, de R.conferirEscolha).
    (22 nov 2026, o Renato) Diz o prazo e onde estão as condições, sem empurrar o cliente para desistir: nada de
-   «sem dares justificação» nem «vê como». */
-function desistencia(env, enc) {
-  const site = siteUrl(env);
-  const trocas = `${site}/trocas-e-devolucoes/`;
-  const termos = `${site}/termos/`;
+   «sem dares justificação» nem «vê como». As ligações vão para a página das condições na língua do cliente. */
+function desistencia(enc, c) {
+  const { t } = c;
+  const trocas = `${c.site}/trocas-e-devolucoes/`;
+  const termos = `${c.site}/termos/`;
   const ls = enc.linhas || [];
   const n = ls.filter((l) => l.personalizada).length;
-  const termosTexto = `Os termos e condições estão em ${termos}.`;
-  const termosHtml = `Lê os ${ligacao(termos, 'termos e condições')}.`;
+  const termosTexto = t('Os termos e condições estão em {url}.', { url: termos });
+  const termosHtml = fraseHtml(t, 'Lê os {termos}.', {}, { termos: ligacao(termos, t('termos e condições')) });
   const frase = n === 0
-    ? 'O prazo para desistir da compra é de 14 dias depois de receberes a encomenda.'
+    ? t('O prazo para desistir da compra é de 14 dias depois de receberes a encomenda.')
     : n === ls.length
-      ? 'Os artigos personalizados não têm troca nem devolução por desistência.'
-      : 'O prazo para desistir dos artigos sem personalização é de 14 dias depois de receberes a encomenda; os personalizados não têm troca nem devolução por desistência.';
-  return { texto: `${frase} As condições estão em ${trocas}. ${termosTexto}`, html: `${esc(frase)} ${ligacao(trocas, 'Vê as condições')}. ${termosHtml}` };
+      ? t('Os artigos personalizados não têm troca nem devolução por desistência.')
+      : t('O prazo para desistir dos artigos sem personalização é de 14 dias depois de receberes a encomenda; os personalizados não têm troca nem devolução por desistência.');
+  return { texto: `${frase} ${t('As condições estão em {url}.', { url: trocas })} ${termosTexto}`, html: `${esc(frase)} ${ligacao(trocas, t('Vê as condições'))}. ${termosHtml}` };
 }
 
 /* O contacto da loja: a mensagem no Instagram (é onde a loja responde) e o email, quando o houver. */
-function contactos(env) {
+function contactos(env, t) {
   const ig = instagramDe(env);
   const dm = ig ? `https://ig.me/m/${ig}` : '';
   return {
-    texto: [marcaDe(env), dm ? `mensagem no Instagram: ${dm}` : '', env.STORE_EMAIL].filter(Boolean).join(' · '),
-    html: [esc(marcaDe(env)), dm ? ligacao(dm, `@${ig} no Instagram`) : '', env.STORE_EMAIL ? ligacao(`mailto:${env.STORE_EMAIL}`, env.STORE_EMAIL) : ''].filter(Boolean).join(' · '),
+    texto: [marcaDe(env), dm ? t('mensagem no Instagram: {ligacao}', { ligacao: dm }) : '', env.STORE_EMAIL].filter(Boolean).join(' · '),
+    html: [esc(marcaDe(env)), dm ? ligacao(dm, t('@{ig} no Instagram', { ig })) : '', env.STORE_EMAIL ? ligacao(`mailto:${env.STORE_EMAIL}`, env.STORE_EMAIL) : ''].filter(Boolean).join(' · '),
   };
 }
 
 /* ---------------------------------------------------------------- o email ao cliente */
 
 /* Inteiro: a saudação, a frase do momento, a nota do painel (se a houver), os artigos, a entrega e a
-   oferta (na confirmação), o botão, e o rodapé com a livre resolução e o contacto. */
-function emailCliente(env, enc, { assunto, titulo, frase, nota = '', comEntrega = false, semDesistencia = false, multibanco = null }) {
+   oferta (na confirmação), o botão, e o rodapé com a livre resolução e o contacto. Tudo na língua `c`. */
+function emailCliente(env, encOriginal, c, { assunto, titulo, frase, nota = '', comEntrega = false, semDesistencia = false, multibanco = null }) {
+  const { t } = c;
+  const enc = { ...encOriginal, linhas: traduzirLinhas(c.textos, encOriginal.linhas) };   // as linhas na língua; a decisão da livre resolução é da encomenda
   const nome = primeiroNome((enc.cliente || {}).nome);
-  const subtitulo = `Encomenda ${enc.encomenda} · ${dataPT(enc.criada_em)}`;
-  const ver = ligacaoDaEncomenda(env, enc);
-  const entrega = comEntrega ? entregaFrase(enc) : '';
-  const of = comEntrega ? oferta(enc) : null;
-  const d = semDesistencia ? null : desistencia(env, enc);
-  const k = contactos(env);
+  const subtitulo = t('Encomenda {numero} · {data}', { numero: enc.encomenda, data: dataEm(enc.criada_em, c.lingua) });
+  const ver = ligacaoDaEncomenda(enc, c);
+  const entrega = comEntrega ? entregaFrase(enc, c) : '';
+  const of = comEntrega ? oferta(enc, c) : null;
+  const d = semDesistencia ? null : desistencia(enc, c);
+  const k = contactos(env, t);
+  const titulos = (pt) => t(pt).toLocaleUpperCase(c.locale);
+  const ola = nome ? t('Olá {nome},', { nome }) : t('Olá,');
   const texto = [
-    `Olá${nome ? ` ${nome}` : ''},`,
+    ola,
     '',
     frase,
     ...(nota ? ['', nota] : []),
     '',
-    ...artigosTexto(enc),
+    ...artigosTexto(enc, c),
     '',
-    ...(entrega ? ['ENTREGA', `  ${entrega}`, ''] : []),
-    ...(of ? ['OFERTA', ...of.texto.map((x) => `  ${x}`), ''] : []),
-    ...(multibanco ? ['PAGAR POR MULTIBANCO', `  Entidade: ${multibanco.entidade}`, `  Referência: ${multibanco.referencia}`, `  Valor: ${eur(enc.total_cents)}`, ...(multibanco.validade ? [`  Válida até: ${new Date(multibanco.validade * 1000).toLocaleDateString('pt-PT', { timeZone: 'Europe/Lisbon' })}`] : []), ''] : []),
-    ...(ver ? [`Ver a encomenda: ${ver}`, ''] : []),
+    ...(entrega ? [titulos('Entrega'), `  ${entrega}`, ''] : []),
+    ...(of ? [titulos('Oferta'), ...of.texto.map((x) => `  ${x}`), ''] : []),
+    ...(multibanco ? [titulos('Pagar por Multibanco'), `  ${junta(t, t('Entidade'), multibanco.entidade)}`, `  ${junta(t, t('Referência'), multibanco.referencia)}`, `  ${junta(t, t('Valor'), eur(enc.total_cents))}`, ...(multibanco.validade ? [`  ${junta(t, t('Válida até'), new Date(multibanco.validade * 1000).toLocaleDateString(c.locale, { timeZone: 'Europe/Lisbon' }))}`] : []), ''] : []),
+    ...(ver ? [t('Ver a encomenda: {ligacao}', { ligacao: ver }), ''] : []),
     ...(d ? [d.texto, ''] : []),
     k.texto,
   ].join('\n');
   const corpo = [
-    bloco(p(`Olá${nome ? ` ${esc(nome)}` : ''},`) + p(esc(frase), !nota) + (nota ? p(linhas(nota), true) : '')),
-    tabelaArtigos(enc, totais(enc)),
-    entrega ? bloco(h2('Entrega') + p(esc(entrega), true)) : '',
-    of ? bloco(h2('Oferta') + of.html) : '',
-    multibanco ? caixaMultibanco(multibanco, enc.total_cents) : '',
-    ver ? botao(ver, 'Ver a encomenda') : '',
+    bloco(p(esc(ola)) + p(esc(frase), !nota) + (nota ? p(linhas(nota), true) : '')),
+    tabelaArtigos(enc, totais(enc, t), t),
+    entrega ? bloco(h2(t('Entrega')) + p(esc(entrega), true)) : '',
+    of ? bloco(h2(t('Oferta')) + of.html) : '',
+    multibanco ? caixaMultibanco(multibanco, enc.total_cents, t, c.locale) : '',
+    ver ? botao(ver, t('Ver a encomenda')) : '',
     separador(),
     bloco((d ? pequeno(d.html) : '') + pequeno(k.html, true), '14px 40px 0 40px'),
   ].join('');
-  const rodape = `Recebeste este email porque fizeste uma encomenda em ${dominioDe(env)}. É sobre a tua encomenda, não é publicidade.`;
-  const html = documento({ assunto, preheader: frase, titulo, subtitulo, corpo, logo: logoDe(env), marca: marcaDe(env), rodape });
+  const rodape = t('Recebeste este email porque fizeste uma encomenda em {dominio}. É sobre a tua encomenda, não é publicidade.', { dominio: dominioDe(env) });
+  const html = documento({ assunto, preheader: frase, titulo, subtitulo, corpo, logo: logoDe(env), marca: marcaDe(env), rodape, lang: HTML_LANG[c.lingua] });
   return { assunto, texto, html };
 }
 
@@ -197,23 +240,28 @@ function respondeAoCliente(env) {
 
 /* Tudo o que a loja precisa para fazer, enviar e faturar: as linhas com o texto da personalização,
    a entrega com a morada, a oferta, as notas e o cliente com o telefone e o NIF. Responder a este
-   email responde ao cliente (reply_to), menos com a caixa da loja no domínio do remetente (acima). */
+   email responde ao cliente (reply_to), menos com a caixa da loja no domínio do remetente (acima).
+   SEMPRE em português, com as linhas como a loja as produz; quando o cliente é de outra língua, uma linha diz qual
+   (a loja responde-lhe nela). */
 function emailLoja(env, enc, { assunto, titulo, cabecalho, rodape = [] }) {
   const c = enc.cliente || {};
-  const of = oferta(enc);
+  const cPT = contextoDe(env, 'pt');
+  const of = oferta(enc, cPT);
   const entregaLinhas = emMao(enc)
-    ? [nomeDaZona(enc), `Combinar o levantamento pelo WhatsApp: ${c.telefone || '—'}`]
-    : [`${nomeDaZona(enc)}${enc.portes_por_confirmar ? ' — PORTES POR CONFIRMAR com o cliente' : ''}`, `${c.nome || '—'}, ${moradaDe(c)}`];
+    ? [nomeDaZona(enc, cPT), `Combinar o levantamento pelo WhatsApp: ${c.telefone || '—'}`]
+    : [`${nomeDaZona(enc, cPT)}${enc.portes_por_confirmar ? ' — PORTES POR CONFIRMAR com o cliente' : ''}`, `${c.nome || '—'}, ${moradaDe(c)}`];
   const clientePares = [
     ['Nome', c.nome || '—'],
     ['Telemóvel', c.telefone || '—'],
     ['Email', c.email || '—'],
     ['NIF', c.nif || '(não indicado)'],
   ];
+  const lingua = linguaValida(enc.lingua);
+  const notas = [...rodape, ...(lingua !== 'pt' ? [`Língua do cliente: ${LINGUA_POR_EXTENSO[lingua]}.`] : [])];
   const texto = [
     cabecalho,
     '',
-    ...artigosTexto(enc),
+    ...artigosTexto(enc, cPT),
     '',
     'ENTREGA',
     ...entregaLinhas.map((x) => `  ${x}`),
@@ -222,18 +270,18 @@ function emailLoja(env, enc, { assunto, titulo, cabecalho, rodape = [] }) {
     ...(enc.notas ? ['NOTAS DO CLIENTE', `  ${enc.notas.replace(/\n/g, '\n  ')}`, ''] : []),
     'CLIENTE',
     ...clientePares.map(([k, v]) => `  ${k}: ${v}`),
-    ...(rodape.length ? ['', ...rodape] : []),
+    ...(notas.length ? ['', ...notas] : []),
   ].join('\n');
   const corpo = [
     bloco(p(esc(cabecalho), true)),
-    tabelaArtigos(enc, totais(enc)),
+    tabelaArtigos(enc, totais(enc, cPT.t)),
     bloco(h2('Entrega') + entregaLinhas.map((x, i) => p(esc(x), i === entregaLinhas.length - 1)).join('')),
     of ? bloco(h2('Oferta') + of.html) : '',
     enc.notas ? bloco(h2('Notas do cliente') + p(linhas(enc.notas), true)) : '',
     bloco(h2('Cliente'), '20px 40px 0 40px'),
     ficha(clientePares.map(([k, v]) => [k, k === 'Email' && c.email ? ligacao(`mailto:${c.email}`, c.email) : esc(v)])),
-    rodape.length ? separador() : '',
-    rodape.length ? bloco(rodape.map((x, i) => pequeno(esc(x), i === rodape.length - 1)).join(''), '14px 40px 0 40px') : '',
+    notas.length ? separador() : '',
+    notas.length ? bloco(notas.map((x, i) => pequeno(esc(x), i === notas.length - 1)).join(''), '14px 40px 0 40px') : '',
   ].join('');
   const html = documento({
     assunto, preheader: cabecalho, titulo, subtitulo: `Encomenda ${enc.encomenda} · ${dataPT(enc.criada_em)}`, corpo,
@@ -247,12 +295,13 @@ function emailLoja(env, enc, { assunto, titulo, cabecalho, rodape = [] }) {
 
 const pagamentoTexto = (enc) => `Pagamento: ${metodoPT((enc.stripe || {}).metodo)} · Stripe: ${(enc.stripe || {}).payment_intent || '—'}`;
 
+/* Cada momento recebe (env, enc, extras, c): `c` é a língua do cliente (contextoDe). O que vai à loja ignora-a. */
 const AVISOS = {
-  registada: (env, enc) => ({
-    cliente: emailCliente(env, enc, {
-      assunto: `Recebemos a tua encomenda ${enc.encomenda}`,
-      titulo: 'Recebemos a tua encomenda',
-      frase: 'A tua encomenda ficou registada. Vamos confirmá-la e combinar contigo o pagamento.',
+  registada: (env, enc, _extras, c) => ({
+    cliente: emailCliente(env, enc, c, {
+      assunto: c.t('Recebemos a tua encomenda {numero}', { numero: enc.encomenda }),
+      titulo: c.t('Recebemos a tua encomenda'),
+      frase: c.t('A tua encomenda ficou registada. Vamos confirmá-la e combinar contigo o pagamento.'),
       comEntrega: true,
     }),
     loja: emailLoja(env, enc, {
@@ -262,7 +311,8 @@ const AVISOS = {
       rodape: ['Falta confirmar a encomenda com o cliente e combinar o pagamento.'],
     }),
   }),
-  paga: (env, enc, { origem }) => {
+  paga: (env, enc, { origem }, c) => {
+    const { t } = c;
     // Um pagamento que chega a uma encomenda já anulada (ou já reembolsada, por um evento atrasado)
     // não se festeja com o cliente: a loja é que tem de o devolver.
     if (enc.estado === 'anulada') {
@@ -279,13 +329,13 @@ const AVISOS = {
     if (enc.estado === 'reembolsada') return { cliente: null, loja: null };
     const stripe = origem === 'stripe';
     return {
-      cliente: emailCliente(env, enc, {
-        assunto: `Pagamento recebido — encomenda ${enc.encomenda}`,
-        titulo: 'Pagamento recebido',
+      cliente: emailCliente(env, enc, c, {
+        assunto: t('Pagamento recebido — encomenda {numero}', { numero: enc.encomenda }),
+        titulo: t('Pagamento recebido'),
         // Pela Stripe, este é o primeiro email (a confirmação): leva a entrega.
         // Marcada no painel, a encomenda já foi confirmada com o cliente.
         // Em mão e pela Stripe, a entrega já diz que se combina pelo WhatsApp: a frase não o repete (22 nov 2026).
-        frase: juntar('Recebemos o teu pagamento.', stripe && emMao(enc) ? '' : seguinte(enc)),
+        frase: juntar(t('Recebemos o teu pagamento.'), stripe && emMao(enc) ? '' : seguinte(enc, t)),
         comEntrega: stripe,
       }),
       // Pela Stripe, a loja tem de saber (faturar, produzir); pelo painel, foi ela que marcou.
@@ -297,98 +347,113 @@ const AVISOS = {
       }) : null,
     };
   },
-  pronta: (env, enc) => ({
-    cliente: emailCliente(env, enc, {
-      assunto: `A tua encomenda ${enc.encomenda} está pronta`,
-      titulo: 'A tua encomenda está pronta',
-      frase: 'A tua encomenda está pronta. Vamos contactar-te pelo WhatsApp para combinar o levantamento.',
+  pronta: (env, enc, _extras, c) => ({
+    cliente: emailCliente(env, enc, c, {
+      assunto: c.t('A tua encomenda {numero} está pronta', { numero: enc.encomenda }),
+      titulo: c.t('A tua encomenda está pronta'),
+      frase: c.t('A tua encomenda está pronta. Vamos contactar-te pelo WhatsApp para combinar o levantamento.'),
     }),
     loja: null,
   }),
-  enviada: (env, enc, { nota }) => ({
-    cliente: emailCliente(env, enc, {
-      assunto: `A tua encomenda ${enc.encomenda} seguiu`,
-      titulo: 'A tua encomenda seguiu',
-      frase: `A tua encomenda seguiu pelo correio para ${moradaDe(enc.cliente || {})}.`,
+  enviada: (env, enc, { nota }, c) => ({
+    cliente: emailCliente(env, enc, c, {
+      assunto: c.t('A tua encomenda {numero} seguiu', { numero: enc.encomenda }),
+      titulo: c.t('A tua encomenda seguiu'),
+      frase: c.t('A tua encomenda seguiu pelo correio para {morada}.', { morada: moradaDe(enc.cliente || {}) }),
       nota,
     }),
     loja: null,
   }),
-  anulada: (env, enc, { nota }) => ({
-    cliente: emailCliente(env, enc, {
-      assunto: `A tua encomenda ${enc.encomenda} foi anulada`,
-      titulo: 'Encomenda anulada',
+  anulada: (env, enc, { nota }, c) => ({
+    cliente: emailCliente(env, enc, c, {
+      assunto: c.t('A tua encomenda {numero} foi anulada', { numero: enc.encomenda }),
+      titulo: c.t('Encomenda anulada'),
       // uma que já estava paga: a pessoa fica a saber do dinheiro, mesmo que a loja não escreva nota (22 nov 2026)
-      frase: juntar('A tua encomenda foi anulada.', (enc.historico || []).some((h) => h.estado === 'paga') ? 'Como já estava paga, devolvemos-te o valor e avisamos-te quando estiver feito.' : ''),
+      frase: juntar(c.t('A tua encomenda foi anulada.'), (enc.historico || []).some((h) => h.estado === 'paga') ? c.t('Como já estava paga, devolvemos-te o valor e avisamos-te quando estiver feito.') : ''),
       nota,
       semDesistencia: true,
     }),
     loja: null,
   }),
-  reembolsada: (env, enc) => ({
-    cliente: emailCliente(env, enc, {
-      assunto: `Reembolso feito — encomenda ${enc.encomenda}`,
-      titulo: 'Reembolso feito',
-      frase: `Devolvemos ${eur((enc.stripe || {}).reembolsado_cents || enc.total_cents)} ao meio de pagamento que usaste. O banco pode demorar alguns dias a mostrá-lo.`,
+  reembolsada: (env, enc, _extras, c) => ({
+    cliente: emailCliente(env, enc, c, {
+      assunto: c.t('Reembolso feito — encomenda {numero}', { numero: enc.encomenda }),
+      titulo: c.t('Reembolso feito'),
+      frase: c.t('Devolvemos {valor} ao meio de pagamento que usaste. O banco pode demorar alguns dias a mostrá-lo.', { valor: eur((enc.stripe || {}).reembolsado_cents || enc.total_cents) }),
       semDesistencia: true,
     }),
     loja: null,
   }),
   // A referência Multibanco: o pagamento ainda não entrou (o Worker manda este email; o da Stripe, com
   // as instruções, está desligado, para não chegarem dois). Sem email à loja: ela sabe quando pagar.
-  multibanco: (env, enc) => ({
-    cliente: emailCliente(env, enc, {
-      assunto: `Falta pagar: referência Multibanco da encomenda ${enc.encomenda}`,
-      titulo: 'Falta pagar',
-      frase: 'Para concluíres a encomenda, paga a referência Multibanco abaixo. Assim que o pagamento entrar, avisamos-te.',
+  multibanco: (env, enc, _extras, c) => ({
+    cliente: emailCliente(env, enc, c, {
+      assunto: c.t('Falta pagar: referência Multibanco da encomenda {numero}', { numero: enc.encomenda }),
+      titulo: c.t('Falta pagar'),
+      frase: c.t('Para concluíres a encomenda, paga a referência Multibanco abaixo. Assim que o pagamento entrar, avisamos-te.'),
       multibanco: (enc.stripe || {}).multibanco,
       semDesistencia: true,
     }),
     loja: null,
   }),
   // Pela Stripe, só um meio diferido falha depois da página: a referência Multibanco que não se pagou a tempo.
-  falhou: (env, enc) => naoConcluido(env, enc, (enc.stripe || {}).multibanco ? 'A referência Multibanco expirou sem o pagamento.' : 'O pagamento não se concluiu.'),
-  expirou: (env, enc) => naoConcluido(env, enc, 'A página de pagamento expirou sem o pagamento.'),
+  falhou: (env, enc, _extras, c) => naoConcluido(env, enc, c, (enc.stripe || {}).multibanco ? c.t('A referência Multibanco expirou sem o pagamento.') : c.t('O pagamento não se concluiu.')),
+  expirou: (env, enc, _extras, c) => naoConcluido(env, enc, c, c.t('A página de pagamento expirou sem o pagamento.')),
 };
 
 /* O pagamento que não se fez: só à cliente (à loja não pede nada; o painel mostra a encomenda). */
-function naoConcluido(env, enc, razao) {
+function naoConcluido(env, enc, c, razao) {
   return {
-    cliente: emailCliente(env, enc, {
-      assunto: `O pagamento da encomenda ${enc.encomenda} não se concluiu`,
-      titulo: 'O pagamento não se concluiu',
-      frase: `${razao} Nada foi cobrado. Podes encomendar outra vez no site ou mandar-nos mensagem no Instagram.`,
+    cliente: emailCliente(env, enc, c, {
+      assunto: c.t('O pagamento da encomenda {numero} não se concluiu', { numero: enc.encomenda }),
+      titulo: c.t('O pagamento não se concluiu'),
+      frase: `${razao} ${c.t('Nada foi cobrado. Podes encomendar outra vez no site ou mandar-nos mensagem no Instagram.')}`,
       semDesistencia: true,
     }),
     loja: null,
   };
 }
 
-/* As mensagens de um momento, sem as mandar (os testes lêem-nas). */
+/* As mensagens de um momento, sem as mandar (os testes lêem-nas). `extras.textos`: os textos da língua do cliente
+   (catalogo.<l>.json), para as linhas e a zona; sem eles, as linhas ficam em português. */
 export function mensagens(env, aviso, enc, extras = {}) {
   const f = AVISOS[aviso];
-  return f ? f(env, enc, extras) : { cliente: null, loja: null };
+  return f ? f(env, enc, extras, contextoDe(env, enc.lingua, extras.textos)) : { cliente: null, loja: null };
 }
 
 /* ---------------------------------------------------------------- o aviso de stock (20 nov 2026; avisos.js)
    «Voltou»: a quem pediu, na página de um artigo esgotado, para ser avisada. Uma vez, quando a loja carrega em
    «Avisar quem pediu» no painel. Não é uma encomenda: sem artigos, sem livre resolução. `variante`: null (o
-   artigo inteiro) ou { grupo, valor }; `url`: a página do artigo. */
-export function emailDeStock(env, { nome, url, variante = null }) {
-  const escolha = !variante ? '' : variante.grupo === 'Tamanho' || variante.grupo === 'Cor' ? ` (${variante.grupo.toLowerCase()} ${variante.valor})` : ` (${variante.grupo}: ${variante.valor})`;
-  const assunto = `Voltou: ${nome}`;
-  const frase = `Pediste-nos um aviso: «${nome}»${escolha} já está outra vez à venda.`;
-  const fim = 'Este aviso só se manda uma vez: o teu pedido já foi apagado.';
-  const k = contactos(env);
-  const texto = ['Olá,', '', frase, '', `Ver no site: ${url}`, '', fim, '', k.texto].join('\n');
+   artigo inteiro) ou { grupo, valor }; `url`: a página do artigo (na língua de quem pediu). `lingua` e `textos`
+   (catalogo.<l>.json) põem o nome e a escolha na língua dela; `produto` é o slug. */
+export function emailDeStock(env, { nome, url, variante = null, lingua = 'pt', textos = null, produto = '' }) {
+  const c = contextoDe(env, lingua, textos);
+  const { t } = c;
+  const tp = c.textos && c.textos.produtos && Object.hasOwn(c.textos.produtos, produto) ? c.textos.produtos[produto] : null;
+  if (tp) nome = textoDe(tp, 'nome', nome);
+  let escolha = '';
+  if (variante) {
+    const og = tp && tp.opcoes && Object.hasOwn(tp.opcoes, variante.grupo) ? tp.opcoes[variante.grupo] : null;
+    if (variante.grupo === 'Tamanho' || variante.grupo === 'Cor') {
+      const valor = tp ? textoDe(variante.grupo === 'Tamanho' ? tp.tamanhos : tp.cores, variante.valor, variante.valor) : variante.valor;
+      escolha = ` ${t('({grupo} {valor})', { grupo: t(variante.grupo.toLowerCase()), valor })}`;
+    } else {
+      escolha = ` ${t('({grupo}: {valor})', { grupo: textoDe(og, 'nome', variante.grupo), valor: textoDe(og && og.valores, variante.valor, variante.valor) })}`;
+    }
+  }
+  const assunto = t('Voltou: {nome}', { nome });
+  const frase = t('Pediste-nos um aviso: «{nome}»{escolha} já está outra vez à venda.', { nome, escolha });
+  const fim = t('Este aviso só se manda uma vez: o teu pedido já foi apagado.');
+  const k = contactos(env, t);
+  const texto = [t('Olá,'), '', frase, '', t('Ver no site: {ligacao}', { ligacao: url }), '', fim, '', k.texto].join('\n');
   const corpo = [
-    bloco(p('Olá,') + p(esc(frase), true)),
-    botao(url, 'Ver no site'),
+    bloco(p(esc(t('Olá,'))) + p(esc(frase), true)),
+    botao(url, t('Ver no site')),
     separador(),
     bloco(pequeno(esc(fim)) + pequeno(k.html, true), '14px 40px 0 40px'),
   ].join('');
-  const rodape = `Recebeste este email porque pediste, em ${dominioDe(env)}, um aviso quando este artigo voltasse.`;
-  const html = documento({ assunto, preheader: frase, titulo: 'Voltou!', subtitulo: nome, corpo, logo: logoDe(env), marca: marcaDe(env), rodape });
+  const rodape = t('Recebeste este email porque pediste, em {dominio}, um aviso quando este artigo voltasse.', { dominio: dominioDe(env) });
+  const html = documento({ assunto, preheader: frase, titulo: t('Voltou!'), subtitulo: nome, corpo, logo: logoDe(env), marca: marcaDe(env), rodape, lang: HTML_LANG[c.lingua] });
   return { assunto, texto, html };
 }
 
@@ -434,8 +499,10 @@ export async function enviar(env, { para, assunto, texto, html, responderA }) {
    'enviado' | 'falhou' | 'sem chave' | 'sem email' (o cliente) | 'sem destinatário' (a loja, sem
    STORE_EMAIL) | 'não se aplica' (o momento não tem esse email). */
 export async function avisar(env, aviso, enc, extras = {}) {
-  const m = mensagens(env, aviso, enc, extras);
   const email = (enc.cliente || {}).email;
+  // as linhas e a zona na língua do cliente: os textos dela vêm do site (só se o email ao cliente vai sair)
+  const textos = extras.textos !== undefined || !email || extras.semCliente ? extras.textos : await lerTextosDaLingua(env, enc.lingua);
+  const m = mensagens(env, aviso, enc, { ...extras, textos });
   const [cliente, loja] = await Promise.all([
     !m.cliente ? 'não se aplica' : !email ? 'sem email' : extras.semCliente ? String(extras.semCliente) : enviar(env, { para: email, ...m.cliente, responderA: env.STORE_EMAIL || undefined }),
     !m.loja ? 'não se aplica' : !env.STORE_EMAIL ? 'sem destinatário' : enviar(env, { para: env.STORE_EMAIL, ...m.loja, responderA: respondeAoCliente(env) ? email || undefined : undefined }),
