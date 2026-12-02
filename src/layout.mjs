@@ -76,7 +76,7 @@ export function pagina({ loja, versao, api = '', L, caminho, titulo, tituloSeo, 
   // um nome comprido (os produtos têm os nomes que a dona escreve) vai sem « · Franja Kids»: o Google corta
   // o título a ~60 caracteres e já mostra o nome do site por cima do resultado
   const base = tituloSeo || titulo;
-  const tituloCompleto = caminho === '/' ? `${loja.nome} · ${TITULO_INICIO}` : `${base} · ${loja.nome}`.length > 65 ? base : `${base} · ${loja.nome}`;
+  const tituloCompleto = caminho === '/' ? `${loja.nome} · ${TITULO_INICIO[L.lingua]}` : `${base} · ${loja.nome}`.length > 65 ? base : `${base} · ${loja.nome}`;
   return `<!doctype html>
 <html lang="${HTML_LANG[L.lingua]}">
 <head>

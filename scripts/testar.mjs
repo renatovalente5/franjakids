@@ -355,7 +355,7 @@ await teste('línguas: cada frase das páginas (paginas.mjs, layout.mjs, textos.
   const { SOBRE_NOS } = await import('../src/layout.mjs');
   const { BOTAO_ENCOMENDA } = await import('../legal-comum/index.mjs');
   // as frases do código: o texto de cada L.t('…') (no layout, t('…'))
-  const fonte = ['src/paginas.mjs', 'src/layout.mjs', 'src/textos.mjs', 'src/legal/dados.mjs', 'src/legal/en.mjs', 'src/legal/fr.mjs'].map((f) => fs.readFileSync(path.join(RAIZ, f), 'utf8')).join('\n');
+  const fonte = ['src/paginas.mjs', 'src/layout.mjs', 'src/seo.mjs', 'src/textos.mjs', 'src/legal/dados.mjs', 'src/legal/en.mjs', 'src/legal/fr.mjs'].map((f) => fs.readFileSync(path.join(RAIZ, f), 'utf8')).join('\n');
   const frases = new Set([...fonte.matchAll(/\b(?:L\.)?t\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1')));
   assert.ok(frases.size > 100, `só ${frases.size} frases no código`);
   // e as que chegam por uma variável: o «Sobre Nós», a «Língua da frase», o botão da encomenda (legal-comum), o
@@ -527,7 +527,7 @@ teste('línguas: numa página em inglês, as ligações para as páginas do site
     }
   }
 });
-teste('línguas: o menu e o rodapé de en/index.html têm os nomes em inglês, e o sitemap fica só com o português', () => {
+teste('línguas: o menu e o rodapé de en/index.html têm os nomes em inglês e em francês', () => {
   const h = pagina('en/index.html');
   const menu = h.match(/<ul class="contentor menu" data-menu-principal>([\s\S]*?)<\/ul><\/nav>/)[1];
   assert.equal([...menu.matchAll(/class="menu__ligacao" href="[^"]+"[^>]*>([^<]+)</g)].at(-1)[1], 'About Us');
@@ -539,7 +539,6 @@ teste('línguas: o menu e o rodapé de en/index.html têm os nomes em inglês, e
   assert.match(rod, /<h2 id="rodape-ajuda">Help<\/h2>/);
   const fr = pagina('fr/index.html');
   assert.match(fr, /<a href="\/franjakids\/fr\/envios\/">Livraison et délais<\/a>/);
-  assert.doesNotMatch(pagina('sitemap.xml'), /\/(en|fr)\//);
 });
 teste('pré-visualização: a página inicial — «Para quem é?», a montra das secções, o «Como funciona» e «A nossa história»', () => {
   const h = pagina('index.html');
@@ -831,23 +830,39 @@ teste('produção: fora do Google só as páginas de serviço, as legais e as li
   const FORA = ['carrinho/', 'finalizar/', 'obrigado/', 'procurar/', 'termos/', 'privacidade/', 'envios/', 'trocas-e-devolucoes/', 'informacoes-legais/', '404.html', 'presentes/papas/', 'presentes/caixas-presente/', 'colecoes/'];
   const mapa = fs.readFileSync(path.join(SAIDA, 'sitemap.xml'), 'utf8');
   const noMapa = new Set([...mapa.matchAll(/<loc>https:\/\/franjakids\.com\/([^<]*)<\/loc>/g)].map(([, c]) => c));
-  const titulos = new Set();
-  // (o sitemap das línguas é da Tarefa 6: aqui, só as páginas em português)
-  for (const [f, h] of paginas().filter(([f]) => !/^(en|fr)\//.test(f))) {
-    const c = f.replace(/index\.html$/, '');
+  const titulos = { pt: new Set(), en: new Set(), fr: new Set() };
+  // o português e as duas línguas: o mesmo critério (o endereço sem o prefixo é o mesmo)
+  for (const [f, h] of paginas()) {
+    const lingua = f.match(/^(en|fr)\//)?.[1] || 'pt';
+    const c = f.replace(/^(en|fr)\//, '').replace(/index\.html$/, '');
+    const pref = lingua === 'pt' ? '' : `${lingua}/`;
     const fora = /<meta name="robots" content="noindex, follow">/.test(h);
     if (FORA.includes(c)) assert.ok(fora, `${f}: devia ter noindex, follow`);
     assert.doesNotMatch(h, /noindex, nofollow/, f);
-    assert.equal(noMapa.has(c), !fora && c !== '404.html', `${f}: no sitemap ${noMapa.has(c)}, noindex ${fora}`);
+    assert.equal(noMapa.has(pref + c), !fora && c !== '404.html', `${f}: no sitemap ${noMapa.has(pref + c)}, noindex ${fora}`);
     if (fora) continue;
     // o que entra no Google: um título que cabe e não se repete, e uma descrição com tamanho de descrição
     const t = h.match(/<title>([^<]*)<\/title>/)[1];
     const d = h.match(/<meta name="description" content="([^"]*)"/)[1];
-    assert.ok(t.length <= 65 && !titulos.has(t), `${f}: o título «${t}»`);
-    titulos.add(t);
+    assert.ok(t.length <= 65 && !titulos[lingua].has(t), `${f}: o título «${t}»`);
+    titulos[lingua].add(t);
     assert.ok(d.length >= 50 && d.length <= 160, `${f}: a descrição tem ${d.length}: ${d}`);
   }
   assert.ok(noMapa.has('') && noMapa.has('produtos/box-franja/') && noMapa.has('como-funciona/') && noMapa.has('perguntas-frequentes/') && noMapa.has('presentes/'));
+  assert.ok(noMapa.has('en/produtos/box-franja/') && noMapa.has('fr/produtos/box-franja/') && noMapa.has('en/') && noMapa.has('fr/presentes/'));
+  // 3 × os endereços sem /en/ nem /fr/, e cada <url> com as três alternativas e o x-default, recíprocas
+  const urls = [...mapa.matchAll(/<url>(.*?)<\/url>/g)].map((m) => m[1]);
+  const semPrefixo = [...noMapa].filter((c) => !/^(en|fr)(\/|$)/.test(c));
+  assert.equal(urls.length, 3 * semPrefixo.length);
+  for (const c of semPrefixo) {
+    const esperadas = [['pt-PT', ''], ['en', 'en/'], ['fr', 'fr/']].map(([l, p]) => `<xhtml:link rel="alternate" hreflang="${l}" href="https://franjakids.com/${p}${c}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="https://franjakids.com/${c}"/>`;
+    for (const p of ['', 'en/', 'fr/']) {
+      const u = urls.find((x) => x.startsWith(`<loc>https://franjakids.com/${p}${c}</loc>`));
+      assert.ok(u, `${p}${c}: falta no sitemap`);
+      assert.ok(u.endsWith(esperadas + ''), `${p}${c}: alternativas diferentes: ${u}`);
+    }
+  }
+  assert.match(mapa, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9" xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml">/);
 });
 teste('produção: os dados estruturados da loja, do site e dos produtos (para as fichas de comerciante do Google)', () => {
   const lds = (h) => [...h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(([, j]) => JSON.parse(j));
@@ -891,17 +906,95 @@ teste('produção: os dados estruturados da loja, do site e dos produtos (para a
   const ANTIGAS = /(?:^|[^\p{L}])(actualiz|directament|rectific|afect|protecç|recepç|excepç|eléctric|electrónic|e-mail)/iu;
   for (const [f, h] of paginas().filter(([f]) => !/^(en|fr)\//.test(f))) assert.doesNotMatch(h.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, ''), ANTIGAS, f);
 });
+await teste('línguas: o Google lê as três línguas — títulos, descrições e dados estruturados com a língua, os nomes traduzidos e os endereços de cada língua', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  const lds = (h) => [...h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(([, j]) => JSON.parse(j));
+  const meta = (h) => ({ t: h.match(/<title>([^<]*)<\/title>/)[1], d: h.match(/<meta name="description" content="([^"]*)"/)[1] });
+  repor();
+  mexer('loja.json', legal);
+  mexer('produtos/babygrow-com-nome.json', (o) => {
+    o.i18n = { en: {
+      nome: { t: 'Babygrow', h: hashDoTexto(o.nome), auto: true },
+      resumo: { t: 'Soft cotton babygrow, personalised with the name you choose.', h: hashDoTexto(o.resumo), auto: true } } };
+  });
+  mexer('catalogo.json', (o) => {
+    o.i18n = { en: {
+      'seccoes.bebe.nome': { t: 'Baby', h: hashDoTexto('Bebé'), auto: true },
+      'seccoes.bebe.bodies-e-babygrows.nome': { t: 'Bodies and babygrows', h: hashDoTexto('Bodies e babygrows'), auto: true } } };
+  });
+  const r = construir(['--producao', '--site=https://franjakids.com']);
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const A = 'https://franjakids.com';
+  // a ficha em inglês: os dados estruturados na língua, com os endereços e o nome traduzidos
+  const en = pagina('en/produtos/babygrow-com-nome/index.html');
+  assert.ok(en.includes('"inLanguage":"en"'));
+  const prod = lds(en).find((j) => j['@type'] === 'Product');
+  assert.equal(prod.inLanguage, 'en');
+  assert.equal(prod.name, 'Babygrow');
+  assert.equal(prod.description.startsWith('Soft cotton babygrow'), true);
+  assert.equal(prod.category, 'Bodies and babygrows');
+  assert.equal(prod.offers.url, `${A}/en/produtos/babygrow-com-nome/`);
+  assert.equal(prod['@id'], `${A}/produtos/babygrow-com-nome/#produto`, 'o @id é o mesmo nas três línguas');
+  assert.equal(prod.offers.price, '16.90');
+  const bc = lds(en).find((j) => j['@type'] === 'BreadcrumbList');
+  assert.equal(bc.inLanguage, 'en');
+  assert.deepEqual(bc.itemListElement.map((i) => i.name), ['Home', 'Baby', 'Bodies and babygrows', 'Babygrow']);
+  assert.deepEqual(bc.itemListElement.map((i) => i.item), [`${A}/en/`, `${A}/en/bebe/`, `${A}/en/bebe/bodies-e-babygrows/`, `${A}/en/produtos/babygrow-com-nome/`]);
+  // o título e a descrição: a categoria em inglês, a descrição do resumo traduzido
+  const m = meta(en);
+  assert.ok(m.t.startsWith('Babygrow · Personalised babygrows with a name'), m.t);
+  assert.ok(m.d.startsWith('Soft cotton babygrow, personalised with the name you choose.'), m.d);
+  // sem tradução (francês), o nome e o resumo em português, mas o título da categoria e as migalhas em francês
+  const fr = pagina('fr/produtos/babygrow-com-nome/index.html');
+  assert.ok(meta(fr).t.startsWith('Babygrow · Babygrows personnalisés avec prénom'), meta(fr).t);
+  assert.ok(meta(fr).d.includes('Franja Kids réalise votre pièce sur commande'), meta(fr).d);
+  assert.equal(lds(fr).find((j) => j['@type'] === 'Product').offers.url, `${A}/fr/produtos/babygrow-com-nome/`);
+  // português: como estava (o endereço sem prefixo), com a língua
+  const pt = lds(pagina('produtos/babygrow-com-nome/index.html')).find((j) => j['@type'] === 'Product');
+  assert.equal(pt.offers.url, `${A}/produtos/babygrow-com-nome/`);
+  assert.equal(pt.inLanguage, 'pt-PT');
+  // a página inicial: o título, o site e a loja na língua e no endereço dela
+  for (const [pre, lang, titulo] of [['', 'pt-PT', 'Roupa e presentes personalizados para bebé'], ['en/', 'en', 'Personalised clothes and gifts for babies'], ['fr/', 'fr', 'Vêtements et cadeaux personnalisés pour bébé']]) {
+    const h = pagina(`${pre}index.html`);
+    assert.equal(meta(h).t, `Franja Kids · ${titulo}`);
+    const site = lds(h).find((j) => j['@type'] === 'WebSite'), loja = lds(h).find((j) => j['@type'] === 'OnlineStore');
+    assert.equal(site.inLanguage, lang); assert.equal(site.url, `${A}/${pre}`); assert.equal(loja.url, `${A}/${pre}`);
+    assert.equal(loja.hasMerchantReturnPolicy.merchantReturnLink, `${A}/${pre}trocas-e-devolucoes/`);
+    assert.equal(loja.vatID, 'PT123456789');
+  }
+  // as listas: o título e a descrição escritos à mão, na língua
+  assert.equal(meta(pagina('en/bebe/index.html')).t, 'Baby clothes, blankets and first outfit · Franja Kids');
+  assert.equal(meta(pagina('en/bebe/index.html')).d, SEO.SECCOES.bebe.en.descricao);
+  assert.equal(meta(pagina('fr/personalizados/babygrows/index.html')).t, 'Babygrows personnalisés avec prénom · Franja Kids');
+  const lista = lds(pagina('fr/personalizados/babygrows/index.html')).find((j) => j['@type'] === 'BreadcrumbList');
+  assert.deepEqual(lista.itemListElement.map((i) => i.item), [`${A}/fr/`, `${A}/fr/personalizados/`, `${A}/fr/personalizados/babygrows/`]);
+  assert.equal(lista.itemListElement[0].name, 'Accueil');
+  // as páginas que não entram no Google levam noindex nas três línguas
+  for (const c of ['carrinho/', 'finalizar/', 'termos/', 'presentes/papas/']) for (const p of ['', 'en/', 'fr/']) assert.match(pagina(`${p}${c}index.html`), /<meta name="robots" content="noindex, follow">/, p + c);
+});
 teste('SEO: os títulos e as descrições escritos à mão cabem, e são de secções e categorias que existem', () => {
-  for (const [id, v] of Object.entries(SEO.SECCOES)) {
+  for (const [id, seccao] of Object.entries(SEO.SECCOES)) {
     assert.ok(cat.seccoes.some((x) => x.id === id), `a secção ${id} não existe`);
-    assert.ok(`${v.titulo} · Franja Kids`.length <= 65, `${id}: o título passa de 65`);
-    if (v.descricao) assert.ok(v.descricao.length >= 50 && v.descricao.length <= 160, `${id}: a descrição tem ${v.descricao.length}`);
+    for (const [l, v] of [['pt', seccao], ['en', seccao.en], ['fr', seccao.fr]]) {
+      assert.ok(v?.titulo, `${id}: sem título em ${l}`);
+      assert.ok(`${v.titulo} · Franja Kids`.length <= 65, `${id}: o título em ${l} passa de 65`);
+      assert.equal(Boolean(v.descricao), Boolean(seccao.descricao), `${id}: a descrição em ${l}`);
+      if (v.descricao) assert.ok(v.descricao.length >= 50 && v.descricao.length <= 160, `${id}: a descrição em ${l} tem ${v.descricao.length}`);
+    }
   }
-  for (const [k, t] of Object.entries(SEO.TITULOS)) {
-    assert.ok(cat.categorias.includes(k), `a categoria ${k} não existe`);
-    assert.ok(`${t} · Franja Kids`.length <= 65, `${k}: o título passa de 65`);
+  for (const l of ['pt', 'en', 'fr']) {
+    for (const [k, t] of Object.entries(SEO.TITULOS[l])) {
+      assert.ok(cat.categorias.includes(k), `a categoria ${k} não existe`);
+      assert.ok(`${t} · Franja Kids`.length <= 65, `${l} ${k}: o título passa de 65`);
+    }
+    assert.ok(`Franja Kids · ${SEO.TITULO_INICIO[l]}`.length <= 65);
   }
-  assert.ok(`Franja Kids · ${SEO.TITULO_INICIO}`.length <= 65);
+  // o que o português tem, as outras línguas têm (menos o que ainda não está traduzido: os «Tapa-ovos»)
+  assert.deepEqual(Object.keys(SEO.TITULOS.pt).filter((k) => !SEO.TITULOS.en[k]), ['personalizados/tapa-ovos']);
+  assert.deepEqual(Object.keys(SEO.TITULOS.pt).filter((k) => !SEO.TITULOS.fr[k]), ['personalizados/tapa-ovos']);
+  // francês: o espaço inseparável antes de : ; ! ? e dentro de « »
+  const textosFr = [...Object.values(SEO.SECCOES).flatMap((v) => [v.fr?.titulo, v.fr?.descricao]), ...Object.values(SEO.TITULOS.fr), SEO.TITULO_INICIO.fr].filter(Boolean);
+  assert.deepEqual(textosFr.filter((t) => / [!?:;»]|« /.test(t)), []);
   assert.equal(SEO.resumir('a '.repeat(100), 20), 'a a a a a a a a a…');
 });
 teste('modo online: o botão é «Encomendar e pagar»; as entregas sem portes aparecem sob consulta', () => {
@@ -990,6 +1083,8 @@ teste('sitemap: a data de cada página é a do último commit que mudou o que el
   const mapa = fs.readFileSync(path.join(SAIDA, 'sitemap.xml'), 'utf8');
   const data = (c) => mapa.match(new RegExp(`<loc>https://franjakids\\.com${c}</loc><lastmod>([^<]+)</lastmod>`))?.[1] ?? '';
   assert.match(data('/produtos/manta-remalhada/'), /^2026-03-04T10:00:00/);
+  assert.match(data('/en/produtos/manta-remalhada/'), /^2026-03-04T10:00:00/, 'o lastmod em inglês é o do português');
+  assert.match(data('/fr/produtos/box-franja/'), /^2026-01-02T10:00:00/);
   assert.match(data('/bebe/'), /^2026-03-04T10:00:00/, 'a linha mostra a manta');
   assert.match(data('/produtos/box-franja/'), /^2026-01-02T10:00:00/);
   assert.match(data('/como-funciona/'), /^2026-01-02T10:00:00/);
@@ -1486,7 +1581,7 @@ teste('o carrinho de 22 nov 2026: uma linha guardada antes de a loja mudar o pro
 
 await teste('SEO de 22 nov 2026: o cartão de partilha com o logótipo, os títulos das fichas, os portes no Offer, o nome colado e a chave do IndexNow', () => {
   // os títulos das fichas, com produtos de faz-de-conta: a 1.ª forma que cabe nos 65 caracteres
-  const t = (nome, categorias, pers = true) => SEO.tituloDoProduto({ nome, _categorias: categorias, _pers: pers ? { rotulo: 'Nome' } : null });
+  const t = (nome, categorias, pers = true) => SEO.tituloDoProduto({ nome, _categorias: categorias, _pers: pers ? { rotulo: 'Nome' } : null }); // sem L: em português
   assert.equal(t('Body «Preparem o colinho»', ['personalizados/bodies']), 'Body «Preparem o colinho» · Bodies personalizados para bebé');
   assert.equal(t('Babygrow', ['bebe/bodies-e-babygrows', 'personalizados/babygrows']), 'Babygrow · Babygrows personalizados com nome', 'num artigo personalizável, a categoria dos Personalizados passa à frente');
   assert.equal(t('Body «Aceitas ser meu padrinho?»', ['personalizados/bodies']), 'Body personalizado «Aceitas ser meu padrinho?»', 'sem espaço para a categoria, o tipo de peça com «personalizado»');

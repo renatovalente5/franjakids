@@ -12,7 +12,7 @@
 import { BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
 import * as R from './lib/regras.mjs';
 import { esc, euro, euroRedondo, foto, icone, FOTOS } from './util.mjs';
-import { SECCOES, TITULOS, resumir, descricaoDoProduto, tituloDoProduto, ldSite, ldLoja, ldMigalhas, ldProduto } from './seo.mjs';
+import { seccaoSeo, TITULOS, resumir, descricaoDoProduto, tituloDoProduto, ldSite, ldLoja, ldMigalhas, ldProduto } from './seo.mjs';
 
 const zonaMao = (loja) => loja.entrega.zonas.find((z) => z.id === 'mao' && !R.zonaSobConsulta(z));
 const online = (loja) => loja.pagamentos?.modo === 'online';
@@ -82,9 +82,9 @@ const navMigalhas = (L, itens) => `<nav aria-label="${esc(L.t('Estás aqui'))}">
 
 /* Uma descrição para o Google tem de dizer alguma coisa (50 a 160 caracteres): uma frase curta, ou nenhuma, leva o
    resto. */
-const descricaoDeLista = (frase, nome) => {
+const descricaoDeLista = (L, frase, nome) => {
   const f = String(frase || '').trim();
-  return resumir(f.length >= 50 ? f : `${f ? `${f.replace(/[.!?…]*$/, '.')} ` : ''}${nome} na Franja Kids: peças feitas por encomenda, com envio para todo o país.`);
+  return resumir(f.length >= 50 ? f : `${f ? `${f.replace(/[.!?…]*$/, '.')} ` : ''}${L.t('{nome} na Franja Kids: peças feitas por encomenda, com envio para todo o país.', { nome })}`);
 };
 
 // ── Produtos ────────────────────────────────────────────────────────────────
@@ -161,8 +161,8 @@ export function inicio({ loja, catalogo, produtos, seccoes, L }) {
   return {
     caminho: '/',
     titulo: L.t('Início'),
-    descricao: resumir(loja.descricao),
-    jsonld: [ldSite(loja), ldLoja(loja)],
+    descricao: resumir(L.c(loja, 'descricao', loja.descricao)),
+    jsonld: [ldSite(loja, L), ldLoja(loja, L)],
     fontes: [R.PASTAS.artigos, R.PASTAS.fotos, R.FICHEIROS.fotos],
     corpo: `<section class="contentor heroi" aria-labelledby="t-heroi">
   <div class="heroi__texto">
@@ -248,32 +248,30 @@ ${destaques.length ? `
 // ── As listas: a página de cada secção e a de cada categoria ────────────────────────────────
 
 /* As pastilhas são ligações entre páginas (o Google não lê filtros com «?»): «Tudo» e as categorias da secção, com
-   a da página onde se está marcada. Os nomes e a frase à vista vêm na língua da página; o <title>, a descrição e as
-   migalhas do JSON-LD (seo.mjs), em português. */
+   a da página onde se está marcada. Os nomes, a frase, o <title>, a descrição e as migalhas do JSON-LD (seo.mjs) vêm
+   na língua da página. */
 function listagem(ctx, s, i = null) {
   const { L, catalogo } = ctx;
   const pastilha = (href, texto, ativa) => `<a class="pastilha" href="${L.url(href)}"${ativa ? ' aria-current="page"' : ''}>${esc(texto)}</a>`;
   const meus = i ? i.produtos : s.produtos;
-  const titulo = i ? i.nome : s.nome;
-  const frase = i ? i.frase || s.frase : s.frase;
-  const seo = SECCOES[s.id] || {};
-  const comSeccao = i ? `${i.nome} · ${s.nome}` : '';
-  const tituloSeo = i ? TITULOS[i.chave] || (comSeccao.length <= 50 ? comSeccao : i.nome) : seo.titulo || s.nome;
-  const migalhas = [['Início', '/'], [s.nome, s.href], ...(i ? [[i.nome, i.href]] : [])];
-  const propria = i ? i.foto : s.foto;
   // na língua da página
   const nomeDaSeccao = doCatalogo(L, catalogo, s.id, 'nome', s.nome);
   const nomeDe = (x) => doCatalogo(L, catalogo, x.chave, 'nome', x.nome);
   const tituloAVista = i ? nomeDe(i) : nomeDaSeccao;
   const fraseAVista = i?.frase ? doCatalogo(L, catalogo, i.chave, 'frase', i.frase) : s.frase ? doCatalogo(L, catalogo, s.id, 'frase', s.frase) : '';
+  const seo = seccaoSeo(s.id, L.lingua);
+  const comSeccao = i ? `${tituloAVista} · ${nomeDaSeccao}` : '';
+  const tituloSeo = i ? TITULOS[L.lingua][i.chave] || (comSeccao.length <= 50 ? comSeccao : tituloAVista) : seo.titulo || nomeDaSeccao;
+  const migalhas = [[L.t('Início'), '/'], [nomeDaSeccao, s.href], ...(i ? [[tituloAVista, i.href]] : [])];
+  const propria = i ? i.foto : s.foto;
   return {
     caminho: i ? i.href : s.href,
     titulo: tituloAVista,
     tituloSeo,
-    descricao: descricaoDeLista(i ? frase : seo.descricao || frase, titulo),
+    descricao: descricaoDeLista(L, i ? fraseAVista : seo.descricao || fraseAVista, tituloAVista),
     indexar: meus.length >= MINIMO_INDEXAR,
     imagem: meus[0]?.fotos[0] || (propria && FOTOS[propria] ? propria : undefined),
-    jsonld: [ldMigalhas(migalhas)],
+    jsonld: [ldMigalhas(migalhas, L)],
     fontes: fontesDe(meus),
     corpo: `<section class="contentor pagina" aria-labelledby="t-linha">
   ${i ? navMigalhas(L, [[L.t('Início'), '/'], [nomeDaSeccao, s.href], [tituloAVista, i.href]]) : ''}
@@ -440,16 +438,15 @@ export function produto(ctx, p) {
   // «Também podes gostar»: primeiro os da mesma categoria, depois os que partilham outra
   const outrosQue = (f) => produtos.filter((o) => o.slug !== p.slug && f(o));
   const outros = [...new Set([...outrosQue((o) => o._categorias.includes(principal)), ...outrosQue((o) => o._categorias.some((k) => p._categorias.includes(k)))])].slice(0, 4);
-  // as migalhas: as do JSON-LD em português (seo.mjs), as que se vêem na língua da página
-  const migalhas = [['Início', '/'], [s.nome, s.href], [categoria.nome, categoria.href]];
+  // as migalhas, na língua da página (as do JSON-LD são as mesmas)
   const migalhasAVista = [[L.t('Início'), '/'], [doCatalogo(L, catalogo, s.id, 'nome', s.nome), s.href], [nomeDaCategoria, categoria.href]];
-  const jsonld = [ldMigalhas([...migalhas, [p.nome, `/produtos/${p.slug}/`]])];
-  if (p.preco != null) jsonld.push(ldProduto({ loja, catalogo }, p));
+  const jsonld = [ldMigalhas([...migalhasAVista, [L.c(p, 'nome', p.nome), `/produtos/${p.slug}/`]], L)];
+  if (p.preco != null) jsonld.push(ldProduto({ loja, catalogo }, p, L));
   return {
     caminho: `/produtos/${p.slug}/`,
     titulo: L.c(p, 'nome', p.nome),
-    tituloSeo: tituloDoProduto(p),
-    descricao: descricaoDoProduto(p),
+    tituloSeo: tituloDoProduto(p, L),
+    descricao: descricaoDoProduto(p, L),
     imagem: fotos[0],
     jsonld,
     fontes: [...fontesDe([p], true), ...fontesDe(outros)],

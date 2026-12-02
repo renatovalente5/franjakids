@@ -239,4 +239,10 @@ export default {
   'Página não encontrada': 'Page not found',
   'Esta página não existe': 'This page doesn’t exist',
   'Pode ter mudado de sítio. Experimenta a loja ou procura o que querias.': 'It may have moved. Try the shop or search for what you were looking for.',
+
+  // para o Google (seo.mjs): o fim das descrições das peças e das listas
+  'A Franja Kids faz por encomenda, com o nome ou a frase que escolheres.': 'Franja Kids makes it to order, with the name or phrase you choose.',
+  'Da Franja Kids, com envio para todo o país.': 'From Franja Kids, shipped throughout Portugal.',
+  'A Franja Kids faz por encomenda e envia para todo o país.': 'Franja Kids makes it to order and ships throughout Portugal.',
+  '{nome} na Franja Kids: peças feitas por encomenda, com envio para todo o país.': '{nome} at Franja Kids: pieces made to order, shipped throughout Portugal.',
 };

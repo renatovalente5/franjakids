@@ -14,7 +14,7 @@ import { pagina, SOBRE_NOS } from './layout.mjs';
 import { VERIFICACOES, INDEXNOW } from './seo.mjs';
 import { inicio, listas, seccoesComProdutos, produto, carrinho, finalizar, obrigado, procurar, sobre, naoEncontrada, feitaPorEncomenda, doCatalogo } from './paginas.mjs';
 import { paginasDeTexto } from './textos.mjs';
-import { LINGUAS, PREFIXO } from './i18n/frases.mjs';
+import { LINGUAS, PREFIXO, HTML_LANG } from './i18n/frases.mjs';
 import { criarContextoDeLingua } from './i18n/contexto.mjs';
 
 const SAIDA = RAIZ + '_site/';
@@ -197,8 +197,13 @@ const dataDe = (fontes) => {
   try { return execFileSync('git', ['log', '-1', '--format=%cI', '--', ...COMUNS, ...fontes], { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null; } catch { return null; }
 };
 if (!comGit) console.warn('aviso: sem a história do git, o sitemap vai sem <lastmod>');
+/* Cada página aparece uma vez por língua, com as três ligações recíprocas (hreflang) e o x-default (o português); o
+   <lastmod> é o da página em português (o mesmo conteúdo, o mesmo código). Quem tem noindex em português tem-no nas
+   três: as páginas são as mesmas. */
 const noSitemap = porLingua.pt.filter((p) => p.indexar !== false && !p.caminho.endsWith('.html'));
-writeFileSync(SAIDA + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${noSitemap.map((p) => { const d = dataDe(p.fontes || []); return `<url><loc>${absoluto(p.caminho)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`; }).join('\n')}\n</urlset>\n`);
+const alternativas = (p) => [...LINGUAS.map((l) => `<xhtml:link rel="alternate" hreflang="${HTML_LANG[l]}" href="${absoluto(PREFIXO[l] + p.caminho)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${absoluto(p.caminho)}"/>`].join('');
+const entradas = noSitemap.flatMap((p) => { const d = dataDe(p.fontes || []); return LINGUAS.map((l) => `<url><loc>${absoluto(PREFIXO[l] + p.caminho)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}${alternativas(p)}</url>`); });
+writeFileSync(SAIDA + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entradas.join('\n')}\n</urlset>\n`);
 /* O favicon.ico na raiz: os browsers e os leitores de feeds pedem-no mesmo com o <link rel="icon">, e era um 404.
    (O .nojekyll do GitHub Pages já não se escreve: o site é servido pela Cloudflare, onde ele aparecia como ficheiro.) */
 copyFileSync(RAIZ + 'assets/marca/favicon.ico', SAIDA + 'favicon.ico');

@@ -239,4 +239,10 @@ export default {
   'Página não encontrada': 'Page introuvable',
   'Esta página não existe': 'Cette page n’existe pas',
   'Pode ter mudado de sítio. Experimenta a loja ou procura o que querias.': 'Elle a peut-être changé d’adresse. Faites un tour dans la boutique ou cherchez ce que vous vouliez.',
+
+  // para o Google (seo.mjs): o fim das descrições das peças e das listas
+  'A Franja Kids faz por encomenda, com o nome ou a frase que escolheres.': 'Franja Kids réalise votre pièce sur commande, avec le prénom ou la phrase de votre choix.',
+  'Da Franja Kids, com envio para todo o país.': 'Chez Franja Kids, avec envoi dans tout le Portugal.',
+  'A Franja Kids faz por encomenda e envia para todo o país.': 'Franja Kids réalise la pièce sur commande et l’expédie dans tout le Portugal.',
+  '{nome} na Franja Kids: peças feitas por encomenda, com envio para todo o país.': '{nome} chez Franja Kids\u00a0: pièces faites sur commande, expédiées dans tout le Portugal.',
 };
