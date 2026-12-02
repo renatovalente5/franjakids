@@ -129,6 +129,36 @@ const DE_OUTROS_MODULOS = [
   'O cupão {codigo} é de portes grátis e não se aplica a esta entrega.', 'O cupão {codigo} não dá desconto nestes artigos.',
 ];
 
+/* A lista DE_OUTROS_MODULOS é à mão; este teste lê as mensagens dos próprios módulos (as frases de R.conferirEscolha, de
+   contas.js e de porQueNaoVale em cupoes.js) e falha quando um deles ganha uma que a lista não tem (e, por isso, que
+   ninguém conferiu nos dicionários). Os {marcadores} comparam-se sem o nome (`${x}` e `{nome}` são «{}»). */
+const REGRAS = path.join(AQUI, '../../../src/lib/regras.mjs');
+const fatia = (texto, de, ate) => { const i = texto.indexOf(de); assert.ok(i >= 0, `não encontrei «${de}»`); const f = texto.indexOf(ate, i + de.length); return texto.slice(i, f < 0 ? undefined : f); };
+const frasesDosModulos = () => {
+  const modulos = [
+    fatia(fs.readFileSync(REGRAS, 'utf8'), 'export function conferirEscolha', '\nexport function portesDe'),
+    fs.readFileSync(path.join(AQUI, '../contas.js'), 'utf8'),
+    fatia(fs.readFileSync(path.join(AQUI, '../cupoes.js'), 'utf8'), 'export function porQueNaoVale', '\n}\n'),
+  ];
+  const frases = new Set();
+  for (const fonte of modulos) {
+    for (const m of fonte.matchAll(/'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) {
+      const texto = (m[1] ?? m[2]).replace(/\\(.)/g, '$1').replace(/\$\{[^}]*\}/g, '{}');
+      // uma frase: maiúscula (ou «) no princípio, espaços lá dentro, ponto final
+      if (/^[A-ZÀ-Ú«][^]* [^]*[.!?»]$/.test(texto) && !/^[A-Z]{2,}/.test(texto)) frases.add(texto);
+    }
+  }
+  return frases;
+};
+const semNomes = (f) => f.replace(/\{\w*\}/g, '{}');
+
+test('mensagens dos outros módulos: nenhuma que o dicionário não confira (a lista DE_OUTROS_MODULOS acompanha R.conferirEscolha, contas.js e cupoes.js)', () => {
+  const lista = new Set(DE_OUTROS_MODULOS.map(semNomes));
+  const doModulo = frasesDosModulos();
+  assert.ok(doModulo.size >= 30, `só ${doModulo.size} mensagens nos módulos (o teste deixou de as achar?)`);
+  assert.deepEqual([...doModulo].filter((f) => !lista.has(f)), [], 'uma mensagem nova num módulo: acrescenta-a (com a tradução) a DE_OUTROS_MODULOS e aos dicionários');
+});
+
 test('dicionários: cada frase do Worker (t(…) e as mensagens dos outros módulos) tem tradução em inglês e em francês, com os marcadores e a tipografia', () => {
   const frases = frasesDoWorker();
   assert.ok(frases.size > 60, `só ${frases.size} frases no Worker`);

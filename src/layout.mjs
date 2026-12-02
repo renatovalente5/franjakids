@@ -160,7 +160,7 @@ export function rodape(loja, menu = [], L) {
   <div class="contentor rodape__grelha">
     <div class="rodape__marca">
       <a href="${L.url('/')}" aria-label="${esc(t('Franja Kids, início'))}">${logotipo(140, 'logotipo logotipo--rodape')}</a>
-      <p>${esc(L.c(loja, 'slogan', loja.slogan))}</p>
+      <p>${L.ch(loja, 'slogan', loja.slogan)}</p>
       <div class="rodape__redes">
         <a class="redondo" href="https://www.instagram.com/${loja.instagram}/" aria-label="${esc(t('Instagram da Franja Kids'))}">${icone('instagram')}</a>
         <a class="redondo" href="https://ig.me/m/${loja.instagram}" aria-label="${esc(t('Enviar uma mensagem'))}">${icone('mensagem')}</a>

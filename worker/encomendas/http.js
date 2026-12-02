@@ -1,5 +1,5 @@
 /* Os utilitários HTTP comuns às rotas: a resposta JSON (sempre sem cache) e a leitura de um
-   corpo JSON com tecto de tamanho. */
+   corpo JSON com tecto de tamanho (nos bytes lidos, não só no Content-Length). */
 
 /* 64 KiB e não os 16 da LF Mobile: aqui cada linha do carrinho pode levar um texto de
    personalização (até 200 caracteres, e uma letra acentuada são 2 bytes), e um carrinho de 50
@@ -13,12 +13,31 @@ export function json(dados, status = 200, extra = {}) {
   });
 }
 
+/* O corpo como texto, ou null se passar de `max` bytes. Lê aos blocos e pára (cancela) ao passar do limite: um corpo
+   sem Content-Length (ou com um que mente) não se lê até ao fim para só depois se recusar. */
+export async function lerTextoComLimite(request, max = MAX_CORPO_BYTES) {
+  if (parseInt(request.headers.get('Content-Length') || '0', 10) > max) return null;
+  if (!request.body) return '';
+  const leitor = request.body.getReader();
+  const partes = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await leitor.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) { leitor.cancel().catch(() => {}); return null; }   // sem await: numa cópia (clone) o cancel só acaba quando a outra metade também for cancelada
+    partes.push(value);
+  }
+  const todo = new Uint8Array(total);
+  let em = 0;
+  for (const p of partes) { todo.set(p, em); em += p.byteLength; }
+  return new TextDecoder().decode(todo);
+}
+
 /* O corpo como JSON, ou um erro já em forma de resposta ({ corpo } | { resposta }). */
 export async function lerCorpoJson(request, cors = {}) {
-  const tamanho = parseInt(request.headers.get('Content-Length') || '0', 10);
-  if (tamanho > MAX_CORPO_BYTES) return { resposta: json({ erro: 'Pedido demasiado grande.' }, 413, cors) };
-  const bruto = await request.text();
-  if (bruto.length > MAX_CORPO_BYTES) return { resposta: json({ erro: 'Pedido demasiado grande.' }, 413, cors) };
+  const bruto = await lerTextoComLimite(request);
+  if (bruto === null) return { resposta: json({ erro: 'Pedido demasiado grande.' }, 413, cors) };
   try {
     const corpo = JSON.parse(bruto);
     if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) return { resposta: json({ erro: 'Pedido inválido.' }, 400, cors) };

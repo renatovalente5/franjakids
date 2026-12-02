@@ -34,14 +34,15 @@
   /* As traduções (assets/catalogo.<língua>.json: as frases deste script e os nomes dos produtos, das escolhas e das
      zonas). Em português não há nada a pedir. Sem o ficheiro (sem rede, um erro do servidor) a página fica em português:
      é melhor do que ficar calada. */
-  let textosProntos = LINGUA === 'pt';
+  let textosProntos = LINGUA === 'pt';   // o pedido terminou (bem ou mal): ninguém fica à espera
+  let textosCarregados = LINGUA === 'pt'; // o ficheiro chegou: só então as frases daqui valem sobre as que o layout escreveu
   let pedidoDeTextos = null;
   const carregarTextos = (fresco = false) => {
     if (LINGUA === 'pt') return Promise.resolve();
     if (pedidoDeTextos && !fresco) return pedidoDeTextos;
     return (pedidoDeTextos = fetch(`${BASE}/assets/catalogo.${LINGUA}.json`, fresco ? { cache: 'no-store' } : {})
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((j) => { if (j && typeof j === 'object' && j.frases && typeof j.produtos === 'object') textos = { frases: j.frases, produtos: j.produtos || {}, zonas: j.zonas || {} }; })
+      .then((j) => { if (j && typeof j === 'object' && j.frases && typeof j.produtos === 'object') { textos = { frases: j.frases, produtos: j.produtos || {}, zonas: j.zonas || {} }; textosCarregados = true; } })
       .catch(() => { /* fica o português */ })
       .then(() => { textosProntos = true; }));
   };
@@ -83,6 +84,8 @@
     /* A frase do número precisa das traduções (só se pedem com peças no carrinho); até chegarem, fica a que o layout
        escreveu, na língua da página. */
     if (n && !textosProntos) { quandoTextos(contar); return; }
+    // sem as traduções (o ficheiro falhou) fica a etiqueta do layout: T() só sabe o português
+    if (!textosCarregados) return;
     $$('[data-carrinho-ligacao]').forEach((el) => { if (n) el.setAttribute('aria-label', n === 1 ? T('Carrinho, {n} artigo', { n }) : T('Carrinho, {n} artigos', { n })); else if (textosProntos) el.setAttribute('aria-label', T('Carrinho')); });
   }
   contar();
@@ -148,17 +151,19 @@
   const ligacaoDe = (i, p) => em(doProduto(i.slug), 'url', p.url);
   const escolhasDe = (i, p, mais = []) => {
     const tp = doProduto(i.slug);
-    return [i.tamanho && `${T('Tamanho')}: ${em(tp.tamanhos, i.tamanho, i.tamanho)}`, i.cor && `${T('Cor')}: ${em(tp.cores, i.cor, i.cor)}`,
+    // em francês os dois pontos levam o espaço inseparável antes (como nos emails do Worker: «Taille : 1 mois»)
+    const dp = LINGUA === 'fr' ? '\u00a0: ' : ': ';
+    return [i.tamanho && `${T('Tamanho')}${dp}${em(tp.tamanhos, i.tamanho, i.tamanho)}`, i.cor && `${T('Cor')}${dp}${em(tp.cores, i.cor, i.cor)}`,
       ...(p.opcoes || []).map((g) => {
         const v = opcaoDe(i, g);
         // em português a «Língua da frase» não se diz (é a de sempre); em inglês e francês diz-se sempre
         if (!v || (g.nome === GRUPO_LINGUA && LINGUA === 'pt' && v === LINGUA_DE_OMISSAO)) return null;
         const og = tp.opcoes && Object.hasOwn(tp.opcoes, g.nome) ? tp.opcoes[g.nome] : null;
-        return `${em(og, 'nome', g.nome)}: ${g.nome === GRUPO_LINGUA ? v : em(og?.valores, v, v)}`;
+        return `${em(og, 'nome', g.nome)}${dp}${g.nome === GRUPO_LINGUA ? v : em(og?.valores, v, v)}`;
       }),
       p.personalizacao?.opcional && i.personalizar && em(tp.personalizacao, 'opcional', p.personalizacao.opcional), ...mais].filter(Boolean).map(esc).join(' · ');
   };
-  const textoDe = (i, p) => (i.texto ? `<p class="item__texto">${esc(em(doProduto(i.slug).personalizacao, 'rotulo', p.personalizacao?.rotulo || T('Personalização')))}: «${esc(i.texto)}»</p>` : '');
+  const textoDe = (i, p) => (i.texto ? `<p class="item__texto">${esc(em(doProduto(i.slug).personalizacao, 'rotulo', p.personalizacao?.rotulo || T('Personalização')))}${LINGUA === 'fr' ? '\u00a0: «\u00a0' : ': «'}${esc(i.texto)}${LINGUA === 'fr' ? '\u00a0»' : '»'}</p>` : '');
   /* O aviso dos personalizados no finalizar: uma peça com texto, ou com a frase noutra língua (o Worker também a trata
      como personalizada), não tem o direito de livre resolução. */
   const semDesistencia = (itens) => itens.some((i) => {
@@ -288,11 +293,11 @@
     const campo = $('input', procura);
     const itens = $$('[data-grelha] li');
     const normal = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    const textos = itens.map((li) => normal(li.dataset.texto));
+    const textosDosCartoes = itens.map((li) => normal(li.dataset.texto));
     const filtrar = () => {
       const termos = normal(campo.value.trim()).split(/\s+/).filter(Boolean);
       let n = 0;
-      itens.forEach((li, k) => { const ok = termos.every((t) => textos[k].includes(t)); li.hidden = !ok; n += ok; });
+      itens.forEach((li, k) => { const ok = termos.every((t) => textosDosCartoes[k].includes(t)); li.hidden = !ok; n += ok; });
       $('[data-contagem]').textContent = termos.length ? (n ? (n === 1 ? T('{n} resultado', { n }) : T('{n} resultados', { n })) : T('Nada encontrado. Experimenta outra palavra ou manda-nos mensagem.')) : '';
     };
     campo.value = new URLSearchParams(location.search).get('q') || '';
@@ -548,7 +553,8 @@
     raizCarrinho.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.matches('[data-recarregar]')) { desenharCarrinho(); return; }
+      // o pedido das traduções que falhou não se repete sozinho: o «Tentar outra vez» pede-o de novo
+      if (b.matches('[data-recarregar]')) { if (!textosCarregados) pedidoDeTextos = null; desenharCarrinho().then(contar); return; }
       const k = Number(b.dataset.menos ?? b.dataset.mais ?? b.dataset.remover);
       if (Number.isNaN(k)) return;
       mexer((itens) => {

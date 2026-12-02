@@ -431,3 +431,31 @@ test('língua: o travão e o catálogo em baixo também falam a língua do pedid
   assert.equal(t.status, 429);
   assert.equal(t.json.erro, FR['Demasiadas tentativas. Espera um minuto e tenta outra vez.']);
 });
+
+/* Um corpo em blocos de 16 KiB (sem Content-Length), a contar os que o Worker foi buscar. */
+const corpoEmBlocos = (n) => {
+  const bloco = new TextEncoder().encode('x'.repeat(16 * 1024));
+  const estado = { lidos: 0 };
+  const corpo = new ReadableStream({ pull(c) { if (estado.lidos >= n) { c.close(); return; } estado.lidos++; c.enqueue(bloco); } });
+  return { corpo, estado };
+};
+const enviarEmBlocos = async (env, caminho, n) => {
+  const { corpo, estado } = corpoEmBlocos(n);
+  const r = await worker.fetch(new Request(`https://franjakids-encomendas.test${caminho}`, { method: 'POST', body: corpo, duplex: 'half', headers: { 'content-type': 'application/json', 'CF-Connecting-IP': '7.7.7.7' } }), env);
+  return { status: r.status, json: await r.json(), estado };
+};
+
+test('o 429 só espreita a língua num corpo pequeno: acima do limite do pedido não o lê (fica em português)', async () => {
+  const travao = envFalso({ TRAVAO_CHECKOUT: { limit: async () => ({ success: false }) } });
+  const r = await enviarEmBlocos(travao, '/checkout', 400);   // 6,4 MB, e nunca acabava de ler
+  assert.equal(r.status, 429);
+  assert.equal(r.json.erro, 'Demasiadas tentativas. Espera um minuto e tenta outra vez.');
+  assert.ok(r.estado.lidos <= 12, `leu ${r.estado.lidos} de 400 blocos de 16 KiB: tinha de parar logo depois dos 64 KiB`);
+});
+
+test('um corpo sem Content-Length e acima de 64 KiB: 413, e pára de ler (não enche a memória do Worker)', async () => {
+  rede = redeFalsa({ catalogo: catalogoDeEnsaio() });
+  const r = await enviarEmBlocos(envFalso(), '/checkout', 400);
+  assert.equal(r.status, 413);
+  assert.ok(r.estado.lidos <= 12, `leu ${r.estado.lidos} de 400 blocos de 16 KiB`);
+});

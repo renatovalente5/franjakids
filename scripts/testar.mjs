@@ -285,7 +285,7 @@ const construir = (args = []) => spawnSync(process.execPath, ['src/build.mjs', .
 const SAIDA = path.join(COPIA, '_site');
 const pagina = (rel) => fs.readFileSync(path.join(SAIDA, rel), 'utf8');
 /* Os cartões de «Para quem é?», pela ordem: [nome, cor]. */
-const coresDosCartoes = (h) => [...h.matchAll(/<a class="ocasioes__cartao ocasioes__cartao--([a-z]+) ocasioes__cartao--largo-([a-z]+)" href="[^"]+"><span class="ocasioes__nome">([^<]+)<\/span>/g)].map((m) => [m[3], m[1], m[2]]);
+const coresDosCartoes = (h) => [...h.matchAll(/<a class="ocasioes__cartao ocasioes__cartao--([a-z]+) ocasioes__cartao--largo-([a-z]+)" href="[^"]+"><span class="ocasioes__nome(?: ocasioes__nome--(?:muito-)?longo)?">([^<]+)<\/span>/g)].map((m) => [m[3], m[1], m[2]]);
 const paginas = () => fs.readdirSync(SAIDA, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => [f, pagina(f)]);
 const legal = (o) => { o.empresa = { nome: 'Franja Kids, Lda.', nif: '123456789', morada: 'Rua de Ensaio, 1, 4440-000 Valongo', email: 'ola@franjakids.com', telefone: null }; o.entrega.zonas[0].portes = 3.5; };
 
@@ -402,6 +402,35 @@ await teste('línguas: cada frase das páginas (paginas.mjs, layout.mjs, textos.
     // vão para o HTML tal como estão: sem etiquetas, «&» nem aspas (as ligações entram pelos {marcadores})
     assert.deepEqual([...frases].filter((f) => /[<>&"]/.test(d[f] || '')), [], `${l}: com HTML`);
   }
+});
+
+await teste('línguas: a meta description e a og:description das páginas noindex (carrinho, finalizar, obrigado, procurar, 404) vão na língua da página', async () => {
+  repor();
+  const r = construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']);
+  assert.equal(r.status, 0, r.stderr);
+  const descricoes = (h) => [h.match(/<meta name="description" content="([^"]*)"/)[1], h.match(/<meta property="og:description" content="([^"]*)"/)[1]];
+  for (const rel of ['carrinho/index.html', 'finalizar/index.html', 'obrigado/index.html', 'procurar/index.html', '404.html']) {
+    const [dpt, opt] = descricoes(pagina(rel));
+    assert.equal(dpt, opt, rel);
+    for (const l of ['en', 'fr']) {
+      const [d, o] = descricoes(pagina(`${l}/${rel}`));
+      assert.notEqual(d, dpt, `${l}/${rel}: a meta description ficou em português`);
+      assert.equal(o, d, `${l}/${rel}: a og:description`);
+    }
+  }
+  assert.deepEqual(descricoes(pagina('en/carrinho/index.html')), ['Your cart at Franja Kids.', 'Your cart at Franja Kids.']);
+  assert.equal(descricoes(pagina('fr/404.html'))[0], 'Cette page n’existe pas.');
+  repor();
+});
+await teste('línguas: acertos do inglês e do francês nos dicionários (Delivery para os portes, frases claras, «alerte» no stock)', async () => {
+  const EN = (await import('../src/i18n/en.mjs')).default, FR = (await import('../src/i18n/fr.mjs')).default;
+  assert.equal(EN['Escreve o texto para personalizarmos.'], 'Type the text you’d like us to use.');
+  assert.equal(EN['Usa no máximo {max} caracteres.'], 'Use no more than {max} characters.');
+  assert.equal(EN['Escreve o teu nome.'], 'Please enter your name.');
+  assert.equal(EN['Portes de envio'], 'Delivery');
+  assert.deepEqual(Object.entries(EN).filter(([, t]) => /\bpostage\b/i.test(t)), [], 'os portes dizem-se «Delivery» em todo o lado');
+  assert.deepEqual(Object.entries(FR).filter(([, t]) => /avertissement/i.test(t)), [], 'o aviso de stock é «alerte», não «avertissement»');
+  assert.match(FR['Este aviso só se manda uma vez: o teu pedido já foi apagado.'], /^Cette alerte n’est envoyée/);
 });
 
 console.log('construções');
@@ -579,7 +608,7 @@ teste('línguas: o menu e o rodapé de en/index.html têm os nomes em inglês e 
 teste('pré-visualização: a página inicial — «Para quem é?», a montra das secções, o «Como funciona» e «A nossa história»', () => {
   const h = pagina('index.html');
   // «Para quem é?»: as categorias dos Presentes com fotografia e produtos, com o nome curto
-  assert.deepEqual([...h.matchAll(/<span class="ocasioes__nome">([^<]+)<\/span>/g)].map((m) => m[1]), ['Anunciar uma gravidez', 'Papás']);
+  assert.deepEqual([...h.matchAll(/<span class="ocasioes__nome(?: ocasioes__nome--(?:muito-)?longo)?">([^<]+)<\/span>/g)].map((m) => m[1]), ['Anunciar uma gravidez', 'Papás']);
   assert.match(h, /<a class="ocasioes__cartao ocasioes__cartao--verde ocasioes__cartao--largo-verde" href="\/franjakids\/presentes\/papas\/"><span class="ocasioes__nome">Papás/);
   // a cor de cada cartão, sem nenhuma escolhida no painel: a automática, o xadrez das 2 colunas do telemóvel (rosa, verde, verde, rosa…)
   assert.deepEqual(coresDosCartoes(h), [['Anunciar uma gravidez', 'rosa', 'rosa'], ['Papás', 'verde', 'verde']]);
@@ -626,7 +655,33 @@ await teste('línguas: a página de um produto em inglês, com o conteúdo tradu
   assert.doesNotMatch(en, /Old summary/, 'resumo traduzido de um português antigo: fica o português');
   assert.match(en, />Phrase language</); assert.match(en, />Français</); assert.match(en, />English</);
   assert.match(pagina('produtos/manta-remalhada/index.html'), /<h1[^>]*>Manta remalhada<\/h1>/, 'o português não muda');
-  assert.match(pagina('fr/produtos/manta-remalhada/index.html'), /<h1[^>]*>Manta remalhada<\/h1>/, 'sem francês: o português');
+  assert.match(pagina('fr/produtos/manta-remalhada/index.html'), /<h1><span lang="pt-PT">Manta remalhada<\/span><\/h1>/, 'sem francês: o português, marcado como português');
+});
+await teste('línguas: lang="pt-PT" nas páginas em inglês e francês: a frase impressa no nome do produto (h1 e cartões) e o conteúdo que ficou em português por falta de tradução; o português não muda', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  repor();
+  mexer('produtos/manta-remalhada.json', (o) => {
+    o.nome = 'Manta «O meu primeiro Natal»';
+    o.frase = 'O meu primeiro Natal';
+    o.i18n = { en: {
+      nome: { t: 'Blanket “O meu primeiro Natal”', h: hashDoTexto(o.nome), auto: true },
+      resumo: { t: 'A soft blanket.', h: hashDoTexto(o.resumo), auto: true } } };
+  });
+  assert.equal(construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']).status, 0);
+  const frase = '<span lang="pt-PT">O meu primeiro Natal</span>';
+  const en = pagina('en/produtos/manta-remalhada/index.html');
+  assert.match(en, new RegExp(`<h1>Blanket “${frase}”</h1>`), 'a frase impressa, marcada no h1');
+  assert.match(en, /<p class="ficha__resumo">A soft blanket\.<\/p>/, 'o que está traduzido não leva a marca');
+  assert.match(pagina('en/bebe/mantas-e-cobertores/index.html'), new RegExp(`<h3>Blanket “${frase}”</h3>`), 'e nos cartões das listas');
+  // o francês sem tradução: o nome inteiro e o resumo são português, e dizem-no
+  const fr = pagina('fr/produtos/manta-remalhada/index.html');
+  assert.match(fr, /<h1><span lang="pt-PT">Manta «O meu primeiro Natal»<\/span><\/h1>/);
+  assert.match(fr, /<p class="ficha__resumo"><span lang="pt-PT">[^<]+<\/span><\/p>/);
+  // o título e as metas ficam texto simples (sem marcas)
+  assert.doesNotMatch(fr.slice(0, fr.indexOf('</head>')), /<span lang/);
+  // o HTML português não leva nenhuma marca no conteúdo
+  assert.doesNotMatch(pagina('produtos/manta-remalhada/index.html'), /<span lang="pt-PT"/);
+  assert.doesNotMatch(pagina('index.html'), /<span lang="pt-PT"/);
 });
 teste('línguas: a «Língua da frase» leva a nota nas três línguas; em inglês e francês, a frase debaixo do título e a nota no campo do texto', () => {
   repor();
@@ -721,10 +776,10 @@ await teste('línguas: os nomes do catálogo nas listas, nas migalhas, no menu e
   assert.match(ini, /href="\/franjakids\/en\/presentes\/papas\/"><span class="ocasioes__nome">Dads<\/span>/);
   assert.match(ini, /<span class="montra__nome">Gifts</);
   // uma tradução de um português antigo não vale (a frase do Bebé); o francês, sem traduções, fica em português
-  assert.match(pagina('en/bebe/index.html'), /<h1 id="t-linha">Baby<\/h1>\s*<p>Babygrows, conjuntos de malha/);
-  assert.match(pagina('fr/presentes/papas/index.html'), /<h1 id="t-linha">Presentes para papás<\/h1>/);
-  assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome">Papás<\/span>/);
-  // nomes compridos: classe só nas outras línguas (o português fica igual), em dois níveis; os curtos não a têm
+  assert.match(pagina('en/bebe/index.html'), /<h1 id="t-linha">Baby<\/h1>\s*<p><span lang="pt-PT">Babygrows, conjuntos de malha/);
+  assert.match(pagina('fr/presentes/papas/index.html'), /<h1 id="t-linha"><span lang="pt-PT">Presentes para papás<\/span><\/h1>/);
+  assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome"><span lang="pt-PT">Papás<\/span><\/span>/);
+  // nomes compridos: a classe vale nas três línguas (decisão de 2 dez 2026), em dois níveis; os curtos não a têm
   const P = await import('../src/paginas.mjs');
   const en = { lingua: 'en' }, pt = { lingua: 'pt' };
   const x = (n) => 'x'.repeat(n);
@@ -732,14 +787,16 @@ await teste('línguas: os nomes do catálogo nas listas, nas migalhas, no menu e
   assert.equal(P.classeDoNome(en, 'Pregnancy announcement'), ' ocasioes__nome--longo');
   assert.equal(P.classeDoNome(en, 'Dads'), '');
   for (const [n, c] of [[12, ''], [13, ' ocasioes__nome--longo'], [30, ' ocasioes__nome--longo'], [31, ' ocasioes__nome--muito-longo']]) assert.equal(P.classeDoNome(en, x(n)), c, `${n} letras`);
-  assert.equal(P.classeDoNome(pt, 'Anunciar uma gravidez'), '', 'o português nunca leva a classe');
-  assert.equal(P.classeDoNome(pt, x(40)), '', 'nem um nome português com mais de 30 letras');
-  // nas páginas construídas: o nome comprido leva a classe em inglês e em francês (aqui com o nome em português), o curto não, e o português não leva nenhuma
+  assert.equal(P.classeDoNome(pt, 'Anunciar uma gravidez'), ' ocasioes__nome--longo', 'o português também leva a classe');
+  assert.equal(P.classeDoNome(pt, 'Avós e bisavós'), ' ocasioes__nome--longo');
+  assert.equal(P.classeDoNome(pt, 'Papás'), '');
+  assert.equal(P.classeDoNome(pt, x(40)), ' ocasioes__nome--muito-longo', 'e um nome português com mais de 30 letras também');
+  // nas páginas construídas: o nome comprido leva a classe nas três línguas (em francês, aqui, com o nome em português), o curto não
   assert.match(pagina('en/index.html'), /<span class="ocasioes__nome ocasioes__nome--longo">Pregnancy announcement<\/span>/);
   assert.match(pagina('en/index.html'), /<span class="ocasioes__nome">Dads<\/span>/);
-  assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome ocasioes__nome--longo">Anunciar uma gravidez<\/span>/);
-  assert.ok(!/ocasioes__nome--/.test(pagina('index.html')), 'a página inicial em português sem classe de nome comprido');
-  assert.match(pagina('index.html'), /<span class="ocasioes__nome">Anunciar uma gravidez<\/span>/);
+  assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome ocasioes__nome--longo"><span lang="pt-PT">Anunciar uma gravidez<\/span><\/span>/);
+  assert.match(pagina('index.html'), /<span class="ocasioes__nome ocasioes__nome--longo">Anunciar uma gravidez<\/span>/, 'a página inicial em português: o nome comprido leva a classe');
+  assert.match(pagina('index.html'), /<span class="ocasioes__nome">Papás<\/span>/, 'e o curto não');
   assert.match(pagina('presentes/papas/index.html'), /<h1 id="t-linha">Presentes para papás<\/h1>/);
 });
 teste('línguas: na ficha em inglês, as escolhas, a personalização, os prazos e a fotografia vêm traduzidos, e o que se guarda fica em português', () => {
@@ -765,7 +822,7 @@ teste('línguas: na ficha em inglês, as escolhas, a personalização, os prazos
   assert.match(dad, /<fieldset class="opcao" data-opcao="Peças"[^>]*>\s*<legend><span class="opcao__nome">Pieces<\/span> /);
   assert.match(dad, /name="Peças" value="Body e t-shirt Dad" data-suplemento="15"><span>Body and Dad T-shirt <small>\+15,00 €<\/small><\/span>/);
   assert.match(dad, /<legend><span class="opcao__nome">Manga<\/span> /, 'sem tradução: o português');
-  assert.match(dad, /<label for="texto">Ano e tamanho da t-shirt do pai <span class="campo__pista">\(optional\)<\/span><\/label>/);
+  assert.match(dad, /<label for="texto"><span lang="pt-PT">Ano e tamanho da t-shirt do pai<\/span> <span class="campo__pista">\(optional\)<\/span><\/label>/);
   assert.match(dad, /id="texto-pista">For example: est\. 2026, T-shirt L\. It will be made exactly as you write it\.<\/p>/);
   assert.match(pagina('en/produtos/box-franja/index.html'), /<ul class="ficha__detalhes"><li>Booties, blanket and hairbrush<\/li><\/ul>/);
   // o finalizar: a zona traduzida (as outras em português), o prazo, e o que se envia é o id
@@ -1705,6 +1762,62 @@ await teste('línguas: o catálogo de cada língua (catalogo.en.json, catalogo.f
   assert.equal(fs.existsSync(path.join(SAIDA, 'assets/catalogo.pt.json')), false);
   repor();
 });
+/* O site.js inteiro num contexto do vm, com um DOM de brincar: só o que os testes pedem (elementos por selector). Dá os
+   pedidos feitos (fetch) e os elementos, e `esperar()` deixa correr as promessas. */
+const correrSite = async ({ lingua, guardado = null, elementos = {}, listas = {}, responder }) => {
+  const vm = await import('node:vm');
+  const pedidos = [];
+  const novo = (o = {}) => ({ dataset: {}, attrs: {}, hidden: false, textContent: '', innerHTML: '', ouvintes: {}, style: {}, offsetWidth: 0,
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k] ?? null; }, removeAttribute() {}, addEventListener(t, f) { (this.ouvintes[t] ||= []).push(f); },
+    querySelector: () => null, querySelectorAll: () => [], closest: () => null, matches: () => false, ...o });
+  const ctx = {
+    document: { body: { dataset: { lingua, base: '' } }, documentElement: novo(), querySelector: (q) => elementos[q] ?? null, querySelectorAll: (q) => listas[q] ?? [], addEventListener() {}, createElement: () => novo() },
+    localStorage: { getItem: () => guardado, setItem() {}, removeItem() {} }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    navigator: { languages: ['pt-PT'], language: 'pt-PT' }, location: { pathname: '/', search: '', hash: '' }, history: { replaceState() {} },
+    fetch: (url) => { pedidos.push(url); const r = responder(url, pedidos); return r instanceof Error ? Promise.reject(r) : Promise.resolve(r); },
+    addEventListener() {}, scrollY: 0, innerWidth: 1200, matchMedia: () => novo(), setTimeout, clearTimeout, URLSearchParams, console,
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(SITE_JS2(), ctx);
+  const esperar = () => new Promise((ok) => setTimeout(ok, 30));
+  await esperar();
+  return { pedidos, esperar, novo };
+};
+const resposta = (corpo, ok = true) => ({ ok, status: ok ? 200 : 500, json: async () => corpo });
+await teste('site.js: se o catalogo.<l>.json falhar, o aria-label do carrinho fica o do layout (não volta ao português) e o «Tentar outra vez» pede o ficheiro outra vez', async () => {
+  const guardado = '[{"slug":"a","qtd":2}]';
+  const ligacao = (r) => ({ attrs: { 'aria-label': 'Cart, 2 items' }, setAttribute(k, v) { this.attrs[k] = v; }, ...r });
+  // 1: o ficheiro das traduções falha: a etiqueta do layout fica como está
+  const lig = ligacao();
+  const a = await correrSite({ lingua: 'en', guardado, listas: { '[data-carrinho-ligacao]': [lig] }, responder: () => new Error('sem rede') });
+  assert.equal(lig.attrs['aria-label'], 'Cart, 2 items');
+  assert.ok(a.pedidos.some((u) => u.endsWith('/assets/catalogo.en.json')));
+  // 2: o carrinho que não carregou: o botão volta a pedir o catálogo E as traduções, e a etiqueta já vem traduzida
+  const lig2 = ligacao();
+  const tentativa = { n: 0 };
+  let b;
+  const lista = { innerHTML: '' }, resumo = { hidden: false };
+  const raiz = { dataset: {}, addEventListener(t, f) { (this.ouvintes[t] ||= []).push(f); }, ouvintes: {}, querySelector: (q) => (q === '[data-itens]' ? lista : q === '[data-resumo]' ? resumo : null) };
+  b = await correrSite({
+    lingua: 'en', guardado, elementos: { '[data-carrinho]': raiz }, listas: { '[data-carrinho-ligacao]': [lig2] },
+    responder: (url) => {
+      if (tentativa.n === 0) return new Error('sem rede');
+      return url.endsWith('catalogo.en.json') ? resposta({ frases: { 'Carrinho, {n} artigos': 'Cart, {n} items (traduzido)' }, produtos: {}, zonas: {} }) : resposta({ produtos: {}, zonas: [] });
+    },
+  });
+  assert.match(lista.innerHTML, /data-recarregar/);
+  assert.equal(lig2.attrs['aria-label'], 'Cart, 2 items');
+  const antes = b.pedidos.filter((u) => u.endsWith('catalogo.en.json')).length;
+  tentativa.n = 1;
+  raiz.ouvintes.click[0]({ target: { closest: () => ({ matches: (q) => q === '[data-recarregar]', dataset: {} }) } });
+  await b.esperar();
+  assert.equal(b.pedidos.filter((u) => u.endsWith('catalogo.en.json')).length, antes + 1, 'o «Tentar outra vez» volta a pedir o ficheiro das traduções');
+  assert.equal(lig2.attrs['aria-label'], 'Cart, 2 items (traduzido)', 'e a etiqueta passa a vir das traduções');
+});
+teste('site.js: a procura não tapa o `textos` das traduções com o dos textos dos cartões', () => {
+  assert.equal([...SITE_JS2().matchAll(/\b(?:let|const|var) textos\b/g)].length, 1);
+});
 teste('línguas: o T do site.js usa o algoritmo de frase(); a língua da página e o carrinho em português e em inglês', async () => {
   const EN = (await import('../src/i18n/en.mjs')).default;
   const { frase } = await import('../src/i18n/frases.mjs');
@@ -1732,6 +1845,14 @@ teste('línguas: o T do site.js usa o algoritmo de frase(); a língua da página
   assert.equal(escolhas('en', { produtos: tp })(linha, p), 'Size: 1 month · Colour: Pink · Pieces: Bodysuit · Phrase language: Português · Embroider a name', 'em inglês mostra-a sempre (mesmo a de omissão)');
   assert.equal(escolhas('en', { produtos: tp })({ ...linha, opcoes: { Peças: 'Body', 'Língua da frase': 'English' } }, p), 'Size: 1 month · Colour: Pink · Pieces: Bodysuit · Phrase language: English · Embroider a name');
   assert.equal(escolhas('en', { produtos: {} })({ slug: 'x', opcoes: {} }, { opcoes: [] }), '', 'sem traduções (o ficheiro não veio): o português');
+  // em francês os dois pontos levam o espaço inseparável antes (como nos emails do Worker); em português e inglês fica «: »
+  assert.equal(escolhas('fr', { produtos: {} })(linha, p), 'Tamanho\u00a0: 1 mês · Cor\u00a0: Rosa · Peças\u00a0: Body · Língua da frase\u00a0: Português · Bordar um nome');
+  // o texto da personalização no carrinho: em francês, U+00A0 antes de «:» e por dentro das « »
+  const textoDe = (lingua) => new Function('esc', 'T', 'LINGUA', 'doProduto', 'em', `return ${pedaco(/const textoDe = (\(i, p\) => [^\n]+);/, SITE_JS2())}`)((x) => x, (x) => x, lingua, () => ({}), (o, k, pt) => pt);
+  const pers = { personalizacao: { rotulo: 'Nome a bordar' } };
+  assert.equal(textoDe('fr')({ slug: 'x', texto: 'Clara' }, pers), '<p class="item__texto">Nome a bordar\u00a0: «\u00a0Clara\u00a0»</p>');
+  assert.equal(textoDe('en')({ slug: 'x', texto: 'Clara' }, pers), '<p class="item__texto">Nome a bordar: «Clara»</p>');
+  assert.equal(textoDe('pt')({ slug: 'x', texto: 'Clara' }, pers), '<p class="item__texto">Nome a bordar: «Clara»</p>');
 });
 teste('línguas: semDesistencia (o aviso dos personalizados) e o preço de uma linha guardada sem «Língua da frase»', async () => {
   const sem = new Function('GRUPO_LINGUA', 'LINGUA_DE_OMISSAO', `return ${pedaco(/const semDesistencia = (\(itens\) => [\s\S]*?\n {2}\}\));/, SITE_JS2())}`)('Língua da frase', 'Português');
@@ -2017,6 +2138,23 @@ await teste('traduções: «conferir» lista as quatro coisas, e sai com 1 só p
   assert.match(r.stdout, /^3\. .*: 1\n.*fr produtos\/body-preparem-o-colinho\.json · perdeu a frase «Preparem o colinho»/m);
   assert.match(r.stdout, /^4\. .*: 2\n.*en produtos\/body-dad-mini\.json · opcoes\.Peças\.Body e t-shirt Dad: perdeu «Body»/m);
   assert.match(r.stdout, /perdeu «Dad»/);
+  repor();
+});
+await teste('traduções: «conferir» aceita o português de propósito só nos valores de uma escolha (opcoes.<g>.<v>), não no rótulo do grupo (opcoes.<g>)', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  repor();
+  mexer('loja.json', legal);
+  const tr = (pt, t) => ({ t, h: hashDoTexto(pt), auto: true });
+  const grupo = 'Peças do conjunto';
+  mexer('produtos/body-dad-mini.json', (o) => { o.opcoes[0].nome = grupo; o.i18n = { en: { [`opcoes.${grupo}.Body e t-shirt Dad`]: tr('Body e t-shirt Dad', 'Body e t-shirt Dad (Body and Dad tee)') } }; });
+  let r = i18n('conferir');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /^2\. .*: 0$/m);
+  // o rótulo do grupo copiado à letra é português por traduzir
+  mexer('produtos/body-dad-mini.json', (o) => { o.i18n.en[`opcoes.${grupo}`] = tr(grupo, `${grupo} (pieces)`); });
+  r = i18n('conferir');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, new RegExp(`^2\\. .*: 1\\n   en produtos/body-dad-mini\\.json · opcoes\\.${grupo}: ${grupo}$`, 'm'));
   repor();
 });
 

@@ -239,6 +239,11 @@ export default {
   // a página 404
   'Página não encontrada': 'Page introuvable',
   'Esta página não existe': 'Cette page n’existe pas',
+  'Esta página não existe.': 'Cette page n’existe pas.',
+  'O teu carrinho na Franja Kids.': 'Votre panier chez Franja Kids.',
+  'Os teus dados, a entrega e o pagamento.': 'Vos coordonnées, la livraison et le paiement.',
+  'A tua encomenda na Franja Kids.': 'Votre commande chez Franja Kids.',
+  'Procura bodies, t-shirts, sweatshirts e presentes na Franja Kids.': 'Recherchez des bodies, des T-shirts, des sweat-shirts et des cadeaux chez Franja Kids.',
   'Pode ter mudado de sítio. Experimenta a loja ou procura o que querias.': 'Elle a peut-être changé d’adresse. Faites un tour dans la boutique ou cherchez ce que vous vouliez.',
 
   // para o Google (seo.mjs): o fim das descrições das peças e das listas
@@ -394,7 +399,7 @@ export default {
   'cor': 'couleur',
   '({grupo} {valor})': '({grupo} {valor})',
   '({grupo}: {valor})': '({grupo}\u00a0: {valor})',
-  'Este aviso só se manda uma vez: o teu pedido já foi apagado.': 'Cet avertissement n’est envoyé qu’une seule fois\u00a0: votre demande a été supprimée.',
+  'Este aviso só se manda uma vez: o teu pedido já foi apagado.': 'Cette alerte n’est envoyée qu’une seule fois\u00a0: votre demande a été supprimée.',
   'Ver no site: {ligacao}': 'Voir sur le site\u00a0: {ligacao}',
   'Ver no site': 'Voir sur le site',
   'Voltou!': 'De retour\u00a0!',
@@ -449,7 +454,7 @@ export default {
   'Este artigo já não está à venda no site.': 'Cet article n’est plus en vente sur le site.',
   'Essa escolha já não existe neste artigo. Recarrega a página.': 'Ce choix n’existe plus pour cet article. Rechargez la page.',
   'Já há outra vez! Recarrega a página para encomendar.': 'Il est de nouveau disponible\u00a0! Rechargez la page pour commander.',
-  'Este email já tem muitos avisos à espera. Fala connosco no Instagram.': 'Cet email a déjà beaucoup d’avertissements en attente. Écrivez-nous sur Instagram.',
-  'Não conseguimos guardar mais avisos agora. Fala connosco no Instagram.': 'Nous ne pouvons plus enregistrer d’avertissements pour le moment. Écrivez-nous sur Instagram.',
-  'Não conseguimos guardar o aviso agora. Tenta daqui a um minuto.': 'Nous ne pouvons pas enregistrer l’avertissement pour le moment. Réessayez dans une minute.',
+  'Este email já tem muitos avisos à espera. Fala connosco no Instagram.': 'Cet email a déjà beaucoup d’alertes en attente. Écrivez-nous sur Instagram.',
+  'Não conseguimos guardar mais avisos agora. Fala connosco no Instagram.': 'Nous ne pouvons plus enregistrer d’alertes pour le moment. Écrivez-nous sur Instagram.',
+  'Não conseguimos guardar o aviso agora. Tenta daqui a um minuto.': 'Nous ne pouvons pas enregistrer l’alerte pour le moment. Réessayez dans une minute.',
 };
