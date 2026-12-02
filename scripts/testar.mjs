@@ -404,6 +404,35 @@ await teste('línguas: cada frase das páginas (paginas.mjs, layout.mjs, textos.
   }
 });
 
+await teste('línguas: a meta description e a og:description das páginas noindex (carrinho, finalizar, obrigado, procurar, 404) vão na língua da página', async () => {
+  repor();
+  const r = construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']);
+  assert.equal(r.status, 0, r.stderr);
+  const descricoes = (h) => [h.match(/<meta name="description" content="([^"]*)"/)[1], h.match(/<meta property="og:description" content="([^"]*)"/)[1]];
+  for (const rel of ['carrinho/index.html', 'finalizar/index.html', 'obrigado/index.html', 'procurar/index.html', '404.html']) {
+    const [dpt, opt] = descricoes(pagina(rel));
+    assert.equal(dpt, opt, rel);
+    for (const l of ['en', 'fr']) {
+      const [d, o] = descricoes(pagina(`${l}/${rel}`));
+      assert.notEqual(d, dpt, `${l}/${rel}: a meta description ficou em português`);
+      assert.equal(o, d, `${l}/${rel}: a og:description`);
+    }
+  }
+  assert.deepEqual(descricoes(pagina('en/carrinho/index.html')), ['Your cart at Franja Kids.', 'Your cart at Franja Kids.']);
+  assert.equal(descricoes(pagina('fr/404.html'))[0], 'Cette page n’existe pas.');
+  repor();
+});
+await teste('línguas: acertos do inglês e do francês nos dicionários (Delivery para os portes, frases claras, «alerte» no stock)', async () => {
+  const EN = (await import('../src/i18n/en.mjs')).default, FR = (await import('../src/i18n/fr.mjs')).default;
+  assert.equal(EN['Escreve o texto para personalizarmos.'], 'Type the text you’d like us to use.');
+  assert.equal(EN['Usa no máximo {max} caracteres.'], 'Use no more than {max} characters.');
+  assert.equal(EN['Escreve o teu nome.'], 'Please enter your name.');
+  assert.equal(EN['Portes de envio'], 'Delivery');
+  assert.deepEqual(Object.entries(EN).filter(([, t]) => /\bpostage\b/i.test(t)), [], 'os portes dizem-se «Delivery» em todo o lado');
+  assert.deepEqual(Object.entries(FR).filter(([, t]) => /avertissement/i.test(t)), [], 'o aviso de stock é «alerte», não «avertissement»');
+  assert.match(FR['Este aviso só se manda uma vez: o teu pedido já foi apagado.'], /^Cette alerte n’est envoyée/);
+});
+
 console.log('construções');
 teste('pré-visualização: constrói, noindex em todas as páginas (o robots.txt deixa lê-lo), sem lixo nas páginas', () => {
   repor();

@@ -496,7 +496,7 @@ export function carrinho({ loja, seccoes, L }) {
     caminho: '/carrinho/',
     titulo: L.t('Carrinho'),
     indexar: false,
-    descricao: 'O teu carrinho na Franja Kids.',
+    descricao: L.t('O teu carrinho na Franja Kids.'),
     corpo: `<section class="contentor pagina" aria-labelledby="t-carrinho"><h1 id="t-carrinho">${L.t('Carrinho')}</h1></section>
 <div class="contentor carrinho" data-carrinho data-portes-gratis="${gratisDe(loja)}" data-loja="${L.url(destino.href)}" data-loja-texto="${esc(destino.ver)}">
   <div class="painel" data-itens><p class="vazio">${L.t('A carregar o carrinho…')}</p></div>
@@ -534,7 +534,7 @@ export function finalizar({ loja, termosUrl, api, L }) {
     caminho: '/finalizar/',
     titulo,
     indexar: false,
-    descricao: 'Os teus dados, a entrega e o pagamento.',
+    descricao: L.t('Os teus dados, a entrega e o pagamento.'),
     corpo: `<section class="contentor pagina" aria-labelledby="t-finalizar"><h1 id="t-finalizar">${titulo}</h1></section>
 <form class="contentor finalizar" data-finalizar data-portes-gratis="${gratisDe(loja)}" data-modo="${pagaAgora ? 'online' : 'encomenda'}" novalidate>
   <div>
@@ -609,7 +609,7 @@ export function obrigado({ loja, L }) {
     caminho: '/obrigado/',
     titulo: L.t('Obrigado'),
     indexar: false,
-    descricao: 'A tua encomenda na Franja Kids.',
+    descricao: L.t('A tua encomenda na Franja Kids.'),
     corpo: `<section class="contentor pagina obrigado" aria-labelledby="t-obrigado" data-obrigado>
   <h1 id="t-obrigado" tabindex="-1">${L.t('Obrigado!')}</h1>
   <div data-obrigado-corpo><p>${L.t('A carregar a tua encomenda…')}</p></div>
@@ -629,7 +629,7 @@ export function procurar({ produtos, cat, catalogo, L }) {
     caminho: '/procurar/',
     titulo: L.t('Procurar'),
     indexar: false,
-    descricao: 'Procura bodies, t-shirts, sweatshirts e presentes na Franja Kids.',
+    descricao: L.t('Procura bodies, t-shirts, sweatshirts e presentes na Franja Kids.'),
     corpo: `<section class="contentor pagina" aria-labelledby="t-procurar">
   <h1 id="t-procurar">${L.t('Procurar')}</h1>
   <form class="procura" role="search" data-procura action="${L.url('/procurar/')}">${icone('procurar')}<label class="so-leitor" for="q">${L.t('Procurar na loja')}</label><input id="q" name="q" type="search" placeholder="${esc(L.t('Padrinhos, avós, babygrow…'))}" autocomplete="off"></form>
@@ -685,7 +685,7 @@ export function naoEncontrada({ seccoes, L }) {
     caminho: '/404.html',
     titulo: L.t('Página não encontrada'),
     indexar: false,
-    descricao: 'Esta página não existe.',
+    descricao: L.t('Esta página não existe.'),
     corpo: `<section class="contentor pagina" aria-labelledby="t-404"><h1 id="t-404">${L.t('Esta página não existe')}</h1><p>${L.t('Pode ter mudado de sítio. Experimenta a loja ou procura o que querias.')}</p>
 <div class="heroi__botoes"><a class="botao botao--cheio" href="${L.url(destino.href)}">${destino.ver}</a><a class="ligacao" href="${L.url('/procurar/')}">${L.t('Procurar')} ${icone('seta', 'icone icone--pequeno')}</a></div></section>`,
   };
