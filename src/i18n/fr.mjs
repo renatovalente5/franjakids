@@ -11,8 +11,8 @@ export default {
   'Carrinho': 'Panier',
   'Menu': 'Menu',
   'Principal': 'Principal',
-  'Categorias de {nome}': 'Catégories de {nome}',
-  'Páginas de {nome}': 'Pages de {nome}',
+  'Categorias de {nome}': 'Catégories : {nome}',
+  'Páginas de {nome}': 'Pages : {nome}',
   'Tudo em {nome}': 'Tout dans {nome}',
   'Contactos': 'Contact',
   'Juntámos ao carrinho': 'Ajouté à votre panier',
@@ -73,6 +73,7 @@ export default {
   'A Franja Kids é muito mais do que uma marca. É um projeto construído com amor, dedicação e muitos sonhos por realizar.': 'Franja Kids est bien plus qu’une marque. C’est un projet construit avec amour, engagement et beaucoup de rêves encore à réaliser.',
   'Bem-vindos à nossa família. Bem-vindos à Franja Kids!': 'Bienvenue dans notre famille. Bienvenue chez Franja Kids !',
   'Sobre nós': 'À propos de nous',
+  'A Franja Kids nasceu a 10 de setembro de 2025: roupa e presentes personalizados para bebés, crianças e família, feitos com amor.': 'Franja Kids est née le 10 septembre 2025 : vêtements et cadeaux personnalisés pour bébés, enfants et toute la famille, faits avec amour.',
   'Do nosso Instagram': 'Sur notre Instagram',
 
   // as listas

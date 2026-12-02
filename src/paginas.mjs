@@ -656,7 +656,7 @@ export function sobre({ loja, seccoes, L }) {
   return {
     caminho: '/sobre/',
     titulo: L.t('Sobre nós'),
-    descricao: 'A Franja Kids nasceu a 10 de setembro de 2025: roupa e presentes personalizados para bebés, crianças e família, feitos com amor.',
+    descricao: L.t('A Franja Kids nasceu a 10 de setembro de 2025: roupa e presentes personalizados para bebés, crianças e família, feitos com amor.'),
     fontes: [R.FICHEIROS.fotos, R.ficheiroDaFoto('donas')],
     corpo: `<section class="contentor historia" aria-labelledby="t-sobre">
   ${foto('donas', { sizes: '(min-width: 1024px) 460px, calc(100vw - 40px)', classe: 'historia__foto', prioridade: true, L })}

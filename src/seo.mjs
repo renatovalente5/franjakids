@@ -258,7 +258,7 @@ export function ldLoja(loja, L = PT) {
   // «…, 4100-083 Porto»: o código postal e a localidade vêm no fim da morada (a da empresa; o levantamento é noutro sítio)
   const cp = so(e.morada)?.match(/^(.+?),?\s+(\d{4}-\d{3})\s+(.+)$/);
   return {
-    '@context': 'https://schema.org', '@type': 'OnlineStore', '@id': id('loja'), name: loja.nome, url: endereco(L, '/'), inLanguage: HTML_LANG[L.lingua],
+    '@context': 'https://schema.org', '@type': 'OnlineStore', '@id': id('loja'), name: loja.nome, url: endereco(L, '/'),
     logo: absoluto('/assets/marca/logotipo-640.png'), description: L.c(loja, 'descricao', loja.descricao),
     sameAs: [`https://www.instagram.com/${loja.instagram}/`],
     address: { '@type': 'PostalAddress', ...(cp ? { streetAddress: cp[1], postalCode: cp[2], addressLocality: cp[3] } : { ...(so(e.morada) ? { streetAddress: so(e.morada) } : {}), addressLocality: loja.entrega.concelho }), addressCountry: 'PT' },
@@ -272,7 +272,7 @@ export function ldLoja(loja, L = PT) {
 
 /** As migalhas: [[nome, caminho], …], da raiz à página; os nomes na língua da página e os caminhos sem o prefixo. */
 export const ldMigalhas = (itens, L = PT) => ({
-  '@context': 'https://schema.org', '@type': 'BreadcrumbList', inLanguage: HTML_LANG[L.lingua],
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: itens.map(([name, caminho], i) => ({ '@type': 'ListItem', position: i + 1, name, item: endereco(L, caminho) })),
 });
 
@@ -290,7 +290,7 @@ export function ldProduto({ loja, catalogo = {} }, p, L = PT) {
   const gratis = loja.entrega?.gratisAPartirDe;
   const portes = typeof continente?.portes === 'number' ? (typeof gratis === 'number' && preco >= gratis ? 0 : continente.portes) : null;
   return {
-    '@context': 'https://schema.org', '@type': 'Product', '@id': pagina + '#produto', name: L.c(p, 'nome', p.nome), inLanguage: HTML_LANG[L.lingua],
+    '@context': 'https://schema.org', '@type': 'Product', '@id': pagina + '#produto', name: L.c(p, 'nome', p.nome),
     description: descricaoDoProduto(p, L), sku: p.slug, ...(categoria ? { category: categoria } : {}),
     image: p.fotos.slice(0, 6).map(fotoJpg).filter(Boolean), brand: { '@type': 'Brand', name: loja.nome },
     offers: {

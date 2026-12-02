@@ -10,8 +10,8 @@ export default {
   'Carrinho': 'Cart',
   'Menu': 'Menu',
   'Principal': 'Main',
-  'Categorias de {nome}': 'Categories in {nome}',
-  'Páginas de {nome}': 'Pages in {nome}',
+  'Categorias de {nome}': 'Categories: {nome}',
+  'Páginas de {nome}': 'Pages: {nome}',
   'Tudo em {nome}': 'Everything in {nome}',
   'Contactos': 'Contact',
   'Juntámos ao carrinho': 'Added to your cart',
@@ -72,6 +72,7 @@ export default {
   'A Franja Kids é muito mais do que uma marca. É um projeto construído com amor, dedicação e muitos sonhos por realizar.': 'Franja Kids is much more than a brand. It is a project built with love, dedication and many dreams still to come true.',
   'Bem-vindos à nossa família. Bem-vindos à Franja Kids!': 'Welcome to our family. Welcome to Franja Kids!',
   'Sobre nós': 'About us',
+  'A Franja Kids nasceu a 10 de setembro de 2025: roupa e presentes personalizados para bebés, crianças e família, feitos com amor.': 'Franja Kids began on 10 September 2025: personalised clothes and gifts for babies, children and the family, made with love.',
   'Do nosso Instagram': 'From our Instagram',
 
   // as listas
