@@ -378,18 +378,17 @@ await teste('línguas: a tradução do conteúdo só vale se o hash for o do por
 const trad = (pt, t, auto = true) => ({ t, h: R.hashDoTexto(pt), auto });
 const MAE = { nome: 'Body «Mamã, amo-te»', resumo: 'Para dizer à mamã o que ela é.', frase: 'Mamã, amo-te', detalhes: ['100% algodão', 'Estampado à mão'],
   opcoes: [{ nome: 'X', valores: [{ nome: 'a' }] }, { nome: 'Para quem é?', estampado: true, valores: [{ nome: 'Mamã' }, { nome: 'Papá' }] }] };
-await teste('traduções: o hash puro é o do node:crypto, no conteúdo todo e nos casos difíceis', () => {
+await teste('traduções: o hash puro é o do node:crypto, no conteúdo de ensaio e nos casos difíceis', () => {
   const doNode = (s) => createHash('sha256').update(s).digest('hex');
-  // o content/ de verdade (só o hash: nenhuma mudança da dona o faz falhar; um ficheiro que não se lê fica de fora)
-  const lerReal = (rel) => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'content', rel), 'utf8')); } catch { return null; } };
-  const produtos = fs.readdirSync(path.join(RAIZ, 'content/produtos')).filter((f) => f.endsWith('.json')).sort().map((f) => lerReal(`produtos/${f}`)).filter(Boolean);
+  // os textos do conteúdo de ensaio (nunca o content/, que a dona muda no painel: um teste que o lesse podia parar a publicação)
+  const produtos = fs.readdirSync(path.join(ENSAIO, 'produtos')).filter((f) => f.endsWith('.json')).sort().map((f) => lerEnsaio(`produtos/${f}`));
   const unidades = [
     ...produtos.flatMap((p) => R.textosDoConteudo('produto', p)),
-    ...R.textosDoConteudo('catalogo', lerReal('catalogo.json'), R.coresDosProdutos(produtos)),
-    ...R.textosDoConteudo('loja', lerReal('loja.json')),
-    ...Object.values(lerReal('fotos.json') ?? {}).flatMap((f) => R.textosDoConteudo('foto', f)),
+    ...R.textosDoConteudo('catalogo', lerEnsaio('catalogo.json'), R.coresDosProdutos(produtos)),
+    ...R.textosDoConteudo('loja', lerEnsaio('loja.json')),
+    ...Object.values(lerEnsaio('fotos.json')).flatMap((f) => R.textosDoConteudo('foto', f)),
   ];
-  assert.ok(unidades.length > 50, `só ${unidades.length} textos no content/`);
+  assert.ok(unidades.length > 150, `só ${unidades.length} textos no conteúdo de ensaio`);
   for (const { chave, pt } of unidades) assert.equal(R.hashDoTexto(pt), doNode(pt.trim()).slice(0, 12), `${chave}: ${pt}`);
   // o vazio, o acento à parte (e + U+0301), os emojis com o selector e o tom de pele (U+2764 U+FE0F, U+1F476 U+1F3FD), o
   // espaço inseparável e as fronteiras dos blocos de 64 bytes (55 cabe num bloco, 56 já não)
@@ -400,6 +399,7 @@ await teste('traduções: o hash puro é o do node:crypto, no conteúdo todo e n
   }
   assert.equal(R.sha256hex('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
+// A fotografia das unidades leva a lista «manter» com que foi tirada: um nome novo no glossário não parte este teste.
 await teste('traduções: as unidades são as de antes, com campo, modo e caminho', async () => {
   const us = R.textosDoConteudo('produto', MAE);
   assert.deepEqual(us.map((u) => u.chave), ['nome', 'resumo', 'frase', 'detalhes.0', 'detalhes.1', 'opcoes.Para quem é?', 'opcoes.Para quem é?.Mamã', 'opcoes.Para quem é?.Papá'],
@@ -432,9 +432,9 @@ await teste('traduções: as unidades são as de antes, com campo, modo e caminh
   assert.throws(() => R.eTraduzivel('Macio.'), /manter/);
   assert.throws(() => R.textosTraduziveis('produto', { resumo: 'Macio.' }), /manter/);
   // as de antes: o que o textosTraduziveis de antes destas regras dava no conteúdo de ensaio (a fotografia, tirada antes de
-  // mudar o código, está em scripts/testes/unidades-de-antes.json), pelo conteudo.mjs e pelas regras
-  const antes = JSON.parse(fs.readFileSync(path.join(RAIZ, 'scripts/testes/unidades-de-antes.json'), 'utf8'));
-  assert.ok(antes.length > 100, `só ${antes.length} unidades na fotografia`);
+  // mudar o código, está em scripts/testes/unidades-de-antes.json, com a lista «manter» de então), pelo conteudo.mjs e pelas regras
+  const { manter, unidades: antes } = JSON.parse(fs.readFileSync(path.join(RAIZ, 'scripts/testes/unidades-de-antes.json'), 'utf8'));
+  assert.ok(antes.length > 100 && manter.length > 0, `só ${antes.length} unidades e ${manter.length} nomes na fotografia`);
   const produtos = fs.readdirSync(path.join(ENSAIO, 'produtos')).filter((f) => f.endsWith('.json')).sort().map((f) => [`produtos/${f}`, lerEnsaio(`produtos/${f}`)]);
   const cores = R.coresDosProdutos(produtos.map(([, o]) => o));
   const agora = (tt) => [
@@ -444,8 +444,8 @@ await teste('traduções: as unidades são as de antes, com campo, modo e caminh
     ...Object.entries(lerEnsaio('fotos.json')).flatMap(([id, f]) => tt('foto', f).map(({ chave, pt }) => ({ ficheiro: 'fotos.json', chave: `${id}.${chave}`, pt }))),
   ];
   const { textosTraduziveis } = await import('../src/i18n/conteudo.mjs');
-  assert.deepEqual(agora((tipo, o, cs = []) => textosTraduziveis(tipo, o, undefined, cs)), antes, 'conteudo.mjs (com o glossário por omissão)');
-  assert.deepEqual(agora((tipo, o, cs = []) => R.textosTraduziveis(tipo, o, GLOSSARIO.manter, cs)), antes, 'regras.mjs');
+  assert.deepEqual(agora((tipo, o, cs = []) => textosTraduziveis(tipo, o, manter, cs)), antes, 'conteudo.mjs');
+  assert.deepEqual(agora((tipo, o, cs = []) => R.textosTraduziveis(tipo, o, manter, cs)), antes, 'regras.mjs');
 });
 await teste('traduções: o limite de cada tradução é 2× o do português + 20', () => {
   assert.equal(R.limiteDaTraducao('pista'), 220);
