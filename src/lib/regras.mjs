@@ -373,13 +373,18 @@ export function opcoesDe(a) {
   return grupos;
 }
 
+/* Um grupo que se lê (com nome e a lista dos valores) e um valor com nome: as regras do opcoesDe, que os textos das
+   traduções também seguem (textosDoConteudo, com os índices do ficheiro). */
+const grupoComNome = (g) => eObjecto(g) && temTexto(g.nome) && Array.isArray(g.valores);
+const valorComNome = (v) => eObjecto(v) && temTexto(v.nome);
+
 function limparOpcoes(a) {
   if (!Array.isArray(a.opcoes)) return [];
   return a.opcoes
-    .filter((g) => eObjecto(g) && temTexto(g.nome) && Array.isArray(g.valores))
+    .filter((g) => grupoComNome(g))
     .map((g) => ({
       nome: g.nome.trim(),
-      valores: g.valores.filter((v) => eObjecto(v) && temTexto(v.nome)).map((v) => ({
+      valores: g.valores.filter((v) => valorComNome(v)).map((v) => ({
         nome: v.nome.trim(),
         suplemento: typeof v.suplemento === 'number' && Number.isFinite(v.suplemento) && v.suplemento > 0 ? v.suplemento : 0,
         ...(v.esgotado === true ? { esgotado: true } : {}),
@@ -392,7 +397,7 @@ function limparOpcoes(a) {
 /* A FRASE ESTAMPADA: o texto que vem impresso no produto (em português, tal como está no desenho).
    A cliente escolhe em que língua o quer: «Língua da frase», um grupo de escolhas que o produto não
    escreve (junta-o opcoesDe). Os valores são o nome de cada língua na própria língua. */
-/* A chave das traduções (en, fr) nos ficheiros de conteúdo: o painel preserva-a, não a mostra nem a muda, e não é um campo desconhecido. */
+/* A chave das traduções (en, fr) nos ficheiros de conteúdo (a secção «As traduções do conteúdo»): não é um campo desconhecido, e o painel pode mudá-la ao gravar. */
 export const CHAVE_DAS_TRADUCOES = 'i18n';
 export const GRUPO_LINGUA_DA_FRASE = 'Língua da frase';
 export const LINGUAS_DA_FRASE = Object.freeze(['Português', 'Français', 'English']);
@@ -614,6 +619,326 @@ export function portesDe(zona, artigosCents, gratisAPartirDe) {
   if (typeof zona.portes !== 'number') return null;
   return centimos(zona.portes);
 }
+
+/* ------------------------------------------------------------------ */
+/* As traduções do conteúdo                                            */
+/* ------------------------------------------------------------------ */
+
+/* O CONTEÚDO EM INGLÊS E EM FRANCÊS (o desenho das línguas, §2): cada objecto de conteúdo (um produto, o catálogo, a loja,
+   uma entrada de content/fotos.json) leva as suas traduções em `i18n` (CHAVE_DAS_TRADUCOES):
+     i18n = { en: { <chave>: { t, h, auto } }, fr: { … } }
+       t     a tradução;
+       h     o hash do português de que saiu (hashDoTexto): se o português mudar, a tradução deixa de valer e o site mostra o
+             português;
+       auto  false numa tradução que a dona escreveu ou corrigiu no painel (nunca vai à IA, e as ferramentas não lhe tocam).
+   As mesmas regras no gerador (src/i18n/conteudo.mjs, que junta o glossário), no painel e nos Workers. */
+export const LINGUAS_DAS_TRADUCOES = Object.freeze(['en', 'fr']);
+
+/* O SHA-256 em JavaScript puro e síncrono (o da Picnic Club, estatico/js/traduziveis.js): o mesmo no browser, num Worker e
+   no Node, sem node:crypto e sem as esperas do crypto.subtle (num Worker do plano gratuito, centenas de campos em 10 ms de
+   CPU). Os testes comparam-no com o node:crypto, que fez os `h` gravados. As letras (a…h, H, K, W) são as da norma. */
+const K_SHA256 = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+]);
+const CODIFICADOR = new TextEncoder();
+/** O SHA-256 de um texto (em UTF-8), em 64 hexadecimais. */
+export function sha256hex(texto) {
+  const dados = CODIFICADOR.encode(texto);
+  const n = dados.length;
+  // os dados, o bit 1 (0x80) e o tamanho em bits (8 bytes no fim), em blocos de 64 bytes
+  const total = Math.ceil((n + 9) / 64) * 64;
+  const m = new Uint8Array(total);
+  m.set(dados); m[n] = 0x80;
+  const bits = n * 8;
+  const dv = new DataView(m.buffer);
+  dv.setUint32(total - 8, Math.floor(bits / 0x100000000));
+  dv.setUint32(total - 4, bits >>> 0);
+  const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+  const W = new Uint32Array(64);
+  const rotr = (x, k) => (x >>> k) | (x << (32 - k));
+  for (let o = 0; o < total; o += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+      const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+      W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K_SHA256[i] + W[i]) >>> 0;
+      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  }
+  let fora = '';
+  for (const x of H) fora += x.toString(16).padStart(8, '0');
+  return fora;
+}
+
+/* O hash do português (sem espaços nas pontas), como vai no `h`: os 12 primeiros hexadecimais do SHA-256. */
+export const hashDoTexto = (pt) => sha256hex(String(pt).trim()).slice(0, 12);
+
+/* obj.i18n[lingua][chave] = { t, h, auto }. Devolve a tradução só se existir, não for vazia e o h for o do português de hoje. */
+export const traducaoDe = (obj, chave, pt, lingua) => {
+  const e = obj?.i18n?.[lingua]?.[chave];
+  if (!e || typeof e.t !== 'string' || e.t.trim() === '' || typeof pt !== 'string') return null;
+  return e.h === hashDoTexto(pt) ? e.t : null;
+};
+
+/* O nome do glossário, inteiro (não colado a outras letras ou números). */
+export const nomeNoTexto = (texto, nome) => new RegExp(`(?<![\\p{L}\\p{N}])${nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(texto);
+
+/* Um texto que se traduz: tem letras, e não é só nomes do glossário (`manter`: «Body», «Baby 2027»). A lista é obrigatória:
+   sem ela, «Body» ou «Dad» passavam por texto a traduzir. */
+export const eTraduzivel = (pt, manter) => {
+  if (!Array.isArray(manter)) throw new TypeError('eTraduzivel: falta a lista «manter» do glossário');
+  if (typeof pt !== 'string') return false;
+  let resto = pt;
+  for (const nome of [...manter].sort((a, b) => b.length - a.length)) resto = resto.split(nome).join(' ');
+  return /\p{L}/u.test(resto);
+};
+
+/* Os nomes de cor que os produtos usam (cada produto escreve o seu: «Rosa bebé» num, «Rosa Bebé» na paleta do catálogo).
+   A página procura `cores.<nome do produto>`, à letra, por isso estes nomes entram nas cores do catálogo. */
+export const coresDosProdutos = (produtos) => [...new Set(produtos.flatMap((p) => coresDe(p).map((c) => c.nome)))];
+
+/* OS TEXTOS DO CONTEÚDO de um objecto: [{ chave, pt, campo, modo, caminho }], sem repetir uma chave.
+     chave    a das traduções, a que as páginas leem por L.c (paginas.mjs, build.mjs, seo.mjs, util.mjs, legal/dados.mjs;
+              um teste confere que não falta nenhuma):
+       'produto'  um ficheiro de content/produtos/: nome, resumo, frase, detalhes.<n> (n conta só as linhas com texto),
+                  personalizacao.rotulo|pista|opcional, opcoes.<grupo> e opcoes.<grupo>.<valor> (os grupos que a ficha
+                  mostra; a «Língua da frase» é do código, e não entra);
+       'catalogo' content/catalogo.json: seccoes.<secção>.nome|frase, seccoes.<secção>.<categoria>.nome|frase,
+                  tamanhos.<conjunto>.<valor>, cores.<nome> (as da paleta e, em `coresExtra`, as que os produtos usam:
+                  coresDosProdutos());
+       'loja'     content/loja.json: slogan, descricao, producao, preparacao, entrega.prazoContinente, entrega.<zona>.nome;
+       'foto'     uma entrada de content/fotos.json: alt.
+     pt       o português, sem espaços nas pontas (os textos vazios ficam de fora);
+     campo    a chave de TAMANHOS do campo português (dá o limite da tradução: limiteDaTraducao);
+     modo     'frase' (a frase estampada: traduz-se o significado), 'estampado' (um valor de um grupo com `estampado: true`:
+              «Mamã (Mum)») ou 'texto';
+     caminho  onde está o português no ficheiro, com os índices do ficheiro (os de antes da limpeza do opcoesDe):
+              'detalhes.2', 'personalizacao.pista', 'opcoes.1.valores.0.nome', 'seccoes.3.itens.2.frase',
+              'tamanhos.body.valores.4', 'entrega.zonas.1.nome', 'alt'; numa cor, 'cores' se for da paleta, e null se só um
+              produto a escreve assim. */
+export function textosDoConteudo(tipo, obj, coresExtra = []) {
+  const fora = [];
+  const vistas = new Set();
+  const mete = (chave, pt, campo, caminho, modo = 'texto') => {
+    if (!temTexto(pt) || vistas.has(chave)) return;
+    vistas.add(chave);
+    fora.push({ chave, pt: pt.trim(), campo, modo, caminho });
+  };
+  if (!eObjecto(obj)) return fora;
+  if (tipo === 'produto') {
+    mete('nome', obj.nome, 'nome', 'nome');
+    mete('resumo', obj.resumo, 'resumo', 'resumo');
+    mete('frase', obj.frase, 'fraseEstampada', 'frase', 'frase');
+    let n = 0;
+    (Array.isArray(obj.detalhes) ? obj.detalhes : []).forEach((d, i) => { if (temTexto(d)) mete(`detalhes.${n++}`, d, 'detalhe', `detalhes.${i}`); });
+    const ps = personalizacaoDe(obj);
+    if (ps) for (const k of ['rotulo', 'pista', 'opcional']) mete(`personalizacao.${k}`, ps[k], k, `personalizacao.${k}`);
+    // os grupos do opcoesDe (com nome e dois valores ou mais), pelas mesmas regras, com os índices do ficheiro
+    (Array.isArray(obj.opcoes) ? obj.opcoes : []).forEach((g, i) => {
+      if (!grupoComNome(g)) return;
+      const grupo = g.nome.trim();
+      const js = g.valores.flatMap((v, j) => (valorComNome(v) ? [j] : []));
+      if (js.length < 2 || grupo === GRUPO_LINGUA_DA_FRASE) return;
+      mete(`opcoes.${grupo}`, grupo, 'opcaoNome', `opcoes.${i}.nome`);
+      for (const j of js) {
+        const valor = g.valores[j].nome.trim();
+        mete(`opcoes.${grupo}.${valor}`, valor, 'valorNome', `opcoes.${i}.valores.${j}.nome`, g.estampado === true ? 'estampado' : 'texto');
+      }
+    });
+  } else if (tipo === 'catalogo') {
+    (Array.isArray(obj.seccoes) ? obj.seccoes : []).forEach((s, i) => {
+      if (!eObjecto(s)) return;
+      mete(`seccoes.${s.id}.nome`, s.nome, 'seccaoNome', `seccoes.${i}.nome`);
+      mete(`seccoes.${s.id}.frase`, s.frase, 'frase', `seccoes.${i}.frase`);
+      (Array.isArray(s.itens) ? s.itens : []).forEach((it, j) => {
+        if (!eObjecto(it)) return;
+        mete(`seccoes.${s.id}.${it.id}.nome`, it.nome, 'itemNome', `seccoes.${i}.itens.${j}.nome`);
+        mete(`seccoes.${s.id}.${it.id}.frase`, it.frase, 'frase', `seccoes.${i}.itens.${j}.frase`);
+      });
+    });
+    for (const [id, g] of Object.entries(eObjecto(obj.tamanhos) ? obj.tamanhos : {})) {
+      (Array.isArray(g?.valores) ? g.valores : []).forEach((v, j) => mete(`tamanhos.${id}.${v}`, v, 'tamanhoValor', `tamanhos.${id}.valores.${j}`));
+    }
+    for (const nome of Object.keys(eObjecto(obj.cores) ? obj.cores : {})) mete(`cores.${nome}`, nome, 'corNome', 'cores');
+    for (const nome of Array.isArray(coresExtra) ? coresExtra : []) mete(`cores.${nome}`, nome, 'corNome', null);
+  } else if (tipo === 'loja') {
+    for (const k of ['slogan', 'descricao', 'producao', 'preparacao']) mete(k, obj[k], k, k);
+    const e = eObjecto(obj.entrega) ? obj.entrega : {};
+    mete('entrega.prazoContinente', e.prazoContinente, 'prazo', 'entrega.prazoContinente');
+    (Array.isArray(e.zonas) ? e.zonas : []).forEach((z, i) => { if (eObjecto(z) && temTexto(z.id)) mete(`entrega.${z.id}.nome`, z.nome, 'zonaNome', `entrega.zonas.${i}.nome`); });
+  } else if (tipo === 'foto') {
+    mete('alt', obj.alt, 'alt', 'alt');
+  }
+  return fora;
+}
+
+/* Os textos que se traduzem: os textosDoConteudo que não são só nomes do glossário (`manter`, obrigatório). */
+export const textosTraduziveis = (tipo, obj, manter, coresExtra = []) => textosDoConteudo(tipo, obj, coresExtra).filter((u) => eTraduzivel(u.pt, manter));
+
+/* O tamanho máximo de uma tradução: o dobro do campo português, mais 20 (o inglês e o francês são mais compridos, e um valor
+   estampado leva o português e o significado: «Mamã (Mum)»). */
+export const limiteDaTraducao = (campo) => 2 * TAMANHOS[campo] + 20;
+
+/* As entradas de uma língua (um objecto, ou nenhumas) e uma entrada que se lê (um objecto com o `t` em texto; a forma do resto
+   é dos problemas). */
+const entradasDe = (obj, lingua) => {
+  const i18n = eObjecto(obj) ? obj[CHAVE_DAS_TRADUCOES] : null;
+  return eObjecto(i18n) && eObjecto(i18n[lingua]) ? i18n[lingua] : {};
+};
+const entradaDe = (entradas, chave) => {
+  const e = tem(entradas, chave) ? entradas[chave] : null;
+  return eObjecto(e) && typeof e.t === 'string' ? e : null;
+};
+/* Os caminhos de um nome que é também a chave (o de uma escolha, de um valor, de um tamanho): mudar o nome muda a chave. */
+const RE_NOME_NA_CHAVE = /^(?:opcoes\.\d+\.nome|opcoes\.\d+\.valores\.\d+\.nome|tamanhos\..+\.valores\.\d+)$/;
+
+/* O PLANO DAS TRADUÇÕES, ao gravar no painel: o que fica, o que vai à IA e o que ficou desatualizado. `antes` é o objecto
+   gravado (o do HEAD), `depois` o que se vai gravar, com o `i18n` que o painel tem. Para cada texto que se traduz e cada
+   língua (h = o hash do português de agora; e = a entrada de `depois` na chave dele), vale a primeira regra que servir:
+     1. e com o t vazio (a dona apagou a tradução no painel): vai à IA;
+     2. e com o h de agora: fica («editada» com auto: false; «automática» se não);
+     3. outra entrada com o mesmo h e com t, numa chave do mesmo modo (as de `depois` primeiro, depois as de `antes`; o modo
+        de uma chave é o dos textos de `depois` ou, se já não for texto, o dos de `antes`): passa para esta chave, com o auto
+        dela. Reordenar, tirar ou repetir uma linha nunca vai à IA;
+     4. sem e, e em `antes` o mesmo caminho tinha outra chave, que já não existe, com uma tradução da dona (auto: false): ela
+        passa para esta chave, desatualizada. Só nos nomes que são a chave (RE_NOME_NA_CHAVE): a dona corrigiu o nome de
+        uma escolha, de um valor ou de um tamanho, e a tradução dela não se perde;
+     5. e da dona (auto: false), de outro português: fica, desatualizada (nunca vai à IA);
+     6. memoria(lingua, modo, h) dá um texto (a tradução do mesmo português noutro ficheiro): fica, automática;
+     7. senão, vai à IA, e não fica entrada.
+   As entradas das chaves que já não são textos que se traduzem saem; as que ficam não mudam de lugar, e as novas entram no
+   fim. Uma entrada sem o t em texto conta como não haver entrada.
+   → { i18n: { en: { <chave>: { t, h, auto } }, fr: { … } }   o que se grava antes da IA;
+       pedidos: [{ lingua, chave, pt, modo, max }]            o que vai à IA (max = limiteDaTraducao do campo);
+       desatualizadas: [{ lingua, chave, pt, t }];
+       unidades: as de textosTraduziveis, com en e fr = { estado, t }: estado 'automatica', 'editada', 'desatualizada' ou
+                 'por-traduzir' (t vazio) } */
+export function planoDasTraducoes(tipo, antes, depois, { manter, coresExtra = [], memoria = null } = {}) {
+  const unidades = textosTraduziveis(tipo, depois, manter, coresExtra);
+  const textosDepois = textosDoConteudo(tipo, depois, coresExtra);
+  const textosAntes = textosDoConteudo(tipo, antes, coresExtra);
+  const modoDe = new Map(textosAntes.map((u) => [u.chave, u.modo]));
+  for (const u of textosDepois) modoDe.set(u.chave, u.modo);
+  const existe = new Set(textosDepois.map((u) => u.chave));
+  const antesNoCaminho = new Map(textosAntes.filter((u) => RE_NOME_NA_CHAVE.test(u.caminho ?? '')).map((u) => [u.caminho, u]));
+  const i18n = {};
+  const pedidos = [];
+  const desatualizadas = [];
+  const estados = unidades.map(() => ({}));
+  for (const lingua of LINGUAS_DAS_TRADUCOES) {
+    const deDepois = entradasDe(depois, lingua);
+    const deAntes = entradasDe(antes, lingua);
+    // 3: a tradução do mesmo português, noutra chave do mesmo modo
+    const doMesmoTexto = (h, modo) => {
+      for (const entradas of [deDepois, deAntes]) {
+        for (const k of Object.keys(entradas)) {
+          const o = entradaDe(entradas, k);
+          if (o && temTexto(o.t) && o.h === h && modoDe.get(k) === modo) return o;
+        }
+      }
+      return null;
+    };
+    // 4: a da dona, no nome que ela mudou
+    const doNomeAntigo = (u) => {
+      const velha = antesNoCaminho.get(u.caminho);
+      if (!velha || velha.chave === u.chave || existe.has(velha.chave)) return null;
+      const o = entradaDe(deDepois, velha.chave) ?? entradaDe(deAntes, velha.chave);
+      return o && o.auto === false && temTexto(o.t) ? o : null;
+    };
+    // → { fica: a entrada que se grava, estado }, ou null: vai à IA
+    const decidir = (u) => {
+      const h = hashDoTexto(u.pt);
+      const e = entradaDe(deDepois, u.chave);
+      if (e && e.t.trim() === '') return null;                                                          // 1
+      if (e && e.h === h) return { fica: { ...e }, estado: e.auto === false ? 'editada' : 'automatica' };   // 2
+      const igual = doMesmoTexto(h, u.modo);                                                            // 3
+      if (igual) return { fica: { t: igual.t, h, auto: igual.auto !== false }, estado: igual.auto === false ? 'editada' : 'automatica' };
+      const velha = e ? null : doNomeAntigo(u);                                                         // 4
+      if (velha) return { fica: { t: velha.t, h: velha.h, auto: false }, estado: 'desatualizada' };
+      if (e && e.auto === false) return { fica: { ...e }, estado: 'desatualizada' };                    // 5
+      const t = memoria ? memoria(lingua, u.modo, h) : null;                                            // 6
+      return temTexto(t) ? { fica: { t, h, auto: true }, estado: 'automatica' } : null;                // 7
+    };
+    const ficam = new Map();
+    unidades.forEach((u, n) => {
+      const d = decidir(u);
+      if (!d) pedidos.push({ lingua, chave: u.chave, pt: u.pt, modo: u.modo, max: limiteDaTraducao(u.campo) });
+      else {
+        ficam.set(u.chave, d.fica);
+        if (d.estado === 'desatualizada') desatualizadas.push({ lingua, chave: u.chave, pt: u.pt, t: d.fica.t });
+      }
+      estados[n][lingua] = d ? { estado: d.estado, t: d.fica.t } : { estado: 'por-traduzir', t: '' };
+    });
+    const fora = {};
+    for (const k of Object.keys(deDepois)) if (ficam.has(k)) fora[k] = ficam.get(k);
+    for (const [k, v] of ficam) if (!tem(fora, k)) fora[k] = v;
+    i18n[lingua] = fora;
+  }
+  return { i18n, pedidos, desatualizadas, unidades: unidades.map((u, n) => ({ ...u, ...estados[n] })) };
+}
+
+const NOME_DA_LINGUA = Object.freeze({ en: 'inglês', fr: 'francês' });
+const TRADUCOES_DE = Object.freeze({ produto: 'deste produto', catalogo: 'desta categoria', loja: 'dos dados da loja', foto: 'desta fotografia' });
+const RE_HASH_DO_TEXTO = /^[0-9a-f]{12}$/;
+/* O português dentro de uma mensagem: numa linha, e cortado aos 40 (sem partir um emoji ao meio). */
+const citar = (pt) => {
+  const letras = [...pt.replace(/\s+/g, ' ')];
+  return letras.length > 40 ? `${letras.slice(0, 39).join('')}…` : letras.join('');
+};
+
+/* OS PROBLEMAS DAS TRADUÇÕES de um objecto (um produto, o catálogo, a loja, uma entrada de content/fotos.json). Só avisam,
+   nunca bloqueiam nem escondem: uma tradução nunca pára a publicação, e sem uma que valha o site mostra o português.
+     forma          o i18n ou uma língua não é um objecto, ou uma entrada sem o t em texto, sem o h de 12 hexadecimais ou sem
+                    o auto sim ou não (só o Renato a pode corrigir);
+     tamanho        mais caracteres do que limiteDaTraducao;
+     controlo       caracteres invisíveis, com as regras de linha do campo português (o resumo pode mudar de linha);
+     desatualizada  (lembrete) uma tradução da dona feita para outro português.
+   Só se conferem as entradas dos textos de agora (as outras, o painel tira-as ao gravar), e null é o mesmo que não haver.
+   → [{ regra, lingua, chave, caminho, mensagem, lembrete? }]: num problema do i18n inteiro, lingua, chave e caminho são null;
+     no de uma língua, chave e caminho. O caminho é o do campo português: o painel leva lá o foco. */
+export function problemasDasTraducoes(tipo, obj, { coresExtra = [] } = {}) {
+  const out = [];
+  const i18n = eObjecto(obj) ? obj[CHAVE_DAS_TRADUCOES] : null;
+  if (ausente(i18n)) return out;
+  const forma = (lingua, u) => out.push({ regra: 'forma', lingua, chave: u ? u.chave : null, caminho: u ? u.caminho : null,
+    mensagem: `As traduções ${TRADUCOES_DE[tipo] || 'deste ficheiro'} não estão gravadas como deve ser. Só o Renato as pode corrigir.` });
+  if (!eObjecto(i18n)) { forma(null, null); return out; }
+  const textos = textosDoConteudo(tipo, obj, coresExtra);
+  for (const lingua of LINGUAS_DAS_TRADUCOES) {
+    const entradas = i18n[lingua];
+    if (ausente(entradas)) continue;
+    if (!eObjecto(entradas)) { forma(lingua, null); continue; }
+    for (const u of textos) {
+      const e = tem(entradas, u.chave) ? entradas[u.chave] : null;
+      if (ausente(e)) continue;
+      if (!eObjecto(e) || typeof e.t !== 'string' || typeof e.h !== 'string' || !RE_HASH_DO_TEXTO.test(e.h) || typeof e.auto !== 'boolean') { forma(lingua, u); continue; }
+      const base = { lingua, chave: u.chave, caminho: u.caminho };
+      const de = `A tradução em ${NOME_DA_LINGUA[lingua]} de «${citar(u.pt)}»`;
+      const max = limiteDaTraducao(u.campo);
+      if (e.t.length > max) out.push({ regra: 'tamanho', ...base, mensagem: `${de} tem mais de ${max} caracteres.` });
+      const linha = u.campo !== 'resumo';
+      if ((linha ? RE_CONTROLO_LINHA : RE_CONTROLO_TEXTO).test(e.t)) out.push({ regra: 'controlo', ...base, mensagem: `${de} tem caracteres invisíveis${linha ? ' (ex.: uma mudança de linha)' : ''}. Escreva-a outra vez.` });
+      if (e.auto === false && temTexto(e.t) && e.h !== hashDoTexto(u.pt)) out.push({ regra: 'desatualizada', ...base, mensagem: `${de} foi escrita para outro português: veja se ainda está certa. Até lá, o site mostra o português.`, lembrete: true });
+    }
+  }
+  return out;
+}
+/* O fim da chave de um problema das traduções, 'i18n[:<língua>][:<chave até 80>]:<regra>' (o princípio, 'artigo:<slug>:',
+   'loja:'…, é de quem o junta). */
+const regraDaTraducao = (p) => ['i18n', p.lingua, p.chave === null ? null : p.chave.slice(0, 80), p.regra].filter((x) => x !== null).join(':');
 
 /* ------------------------------------------------------------------ */
 /* Os problemas de um produto                                          */
@@ -844,6 +1169,9 @@ export function problemasDoArtigo(a, ctx = {}) {
   texto('nome', TAMANHOS.nome);
   texto('resumo', TAMANHOS.resumo, { linha: false });
   texto('frase', TAMANHOS.fraseEstampada);
+
+  // --- as traduções (en, fr): avisam, e nunca escondem o produto ----------------------
+  for (const p of problemasDasTraducoes('produto', a)) (p.lembrete ? lembra : avisa)(regraDaTraducao(p), p.caminho ?? undefined, p.mensagem);
   return out;
 }
 
@@ -934,6 +1262,12 @@ export function problemasDaLoja(d, { producao = false } = {}) {
     else if (!emailValido(em.email)) avisa('empresa.email:invalido', 'empresa', 'empresa.email', 'O email não parece estar certo (ex.: ola@franjakids.com).');
     if (!vazio(em.telefone) && !numeroPortugues(em.telefone)) avisa('empresa.telefone', 'empresa', 'empresa.telefone', 'O telefone tem de ser um número português de 9 algarismos.');
   }
+
+  // --- as traduções (en, fr) ------------------------------------------------------------------
+  for (const p of problemasDasTraducoes('loja', d)) {
+    const s = p.chave === null || ['slogan', 'descricao'].includes(p.chave) ? 'marca' : 'entrega';
+    avisa(regraDaTraducao(p), s, p.caminho ?? undefined, p.mensagem, p.lembrete ? { lembrete: true } : {});
+  }
   for (const k of Object.keys(d)) if (k !== CHAVE_DAS_TRADUCOES && !CAMPOS_LOJA.includes(k)) avisa(`chave:${k.slice(0, 40)}`, 'marca', undefined, `Os dados da loja têm um campo que o site não conhece («${k.slice(0, 40)}»). Só o Renato o pode tirar.`);
   return out;
 }
@@ -948,7 +1282,8 @@ export const SECCOES_CATALOGO = Object.freeze({ seccoes: 'Menu', tamanhos: 'Tama
    telemóvel, pela posição (src/paginas.mjs). */
 export const CORES_DOS_CARTOES = Object.freeze(['rosa', 'verde']);
 
-export function problemasDoCatalogo(c, { fotos = null } = {}) {
+/* `coresExtra`: as cores que os produtos usam (coresDosProdutos), cujas traduções também estão no catálogo. */
+export function problemasDoCatalogo(c, { fotos = null, coresExtra = [] } = {}) {
   const ficheiro = FICHEIROS.catalogo;
   const out = [];
   const ecraDe = (s) => `Categorias › ${SECCOES_CATALOGO[s] || s}`;
@@ -1040,6 +1375,11 @@ export function problemasDoCatalogo(c, { fotos = null } = {}) {
       }
     }
   }
+
+  // --- as traduções (en, fr): o ecrã é o da parte do catálogo (seccoes, tamanhos, cores) --------------
+  for (const p of problemasDasTraducoes('catalogo', c, { coresExtra })) {
+    avisa(regraDaTraducao(p), p.chave === null ? 'seccoes' : p.chave.split('.')[0], p.caminho ?? undefined, p.mensagem, p.lembrete ? { lembrete: true } : {});
+  }
   return out;
 }
 
@@ -1061,6 +1401,8 @@ export function problemasDasFotos(valor, ficheirosFotos = null) {
     if (!temTexto(d.alt)) avisa(`${n.slice(0, 60)}:sem-alt`, n, 'alt', 'Falta a descrição desta fotografia (o que se vê nela, para quem não a vê).');
     else if (d.alt.length > TAMANHOS.alt || RE_CONTROLO_LINHA.test(d.alt)) avisa(`${n.slice(0, 60)}:alt`, n, 'alt', `A descrição tem de ser um texto numa linha, até ${TAMANHOS.alt} caracteres.`);
     if (!ausente(d.foco) && d.foco !== '' && !focoValido(d.foco)) avisa(`${n.slice(0, 60)}:foco`, n, 'foco', 'O ponto de foco não está certo: escolha-o outra vez na fotografia.');
+    // as traduções da descrição (en, fr)
+    for (const p of problemasDasTraducoes('foto', d)) avisa(`${n.slice(0, 60)}:${regraDaTraducao(p)}`, n, p.caminho ?? 'alt', p.mensagem, p.lembrete ? { lembrete: true } : {});
   }
   if (Array.isArray(ficheirosFotos)) {
     for (const n of ficheirosFotos) {
@@ -1095,7 +1437,9 @@ export function problemas(dados = {}, opcoes = {}) {
   };
   umFicheiro('loja', 'Dados da loja', (o) => problemasDaLoja(o, { producao: Boolean(opcoes.producao) }));
   umFicheiro('fotos', 'Fotografias', (o) => problemasDasFotos(o, Array.isArray(d.ficheirosFotos) ? d.ficheirosFotos : null));
-  umFicheiro('catalogo', 'Categorias', (o) => problemasDoCatalogo(o, { fotos }));
+  // as cores que os produtos usam: as traduções delas estão no catálogo
+  const produtos = eObjecto(d.artigos) ? Object.keys(d.artigos).sort().map((n) => lerJson(d.artigos[n]).obj).filter(eObjecto) : [];
+  umFicheiro('catalogo', 'Categorias', (o) => problemasDoCatalogo(o, { fotos, coresExtra: coresDosProdutos(produtos) }));
 
   const mapa = d.artigos;
   if (eObjecto(mapa)) {
@@ -1169,17 +1513,17 @@ export const descreverEfeitos = (e) => e.efeitos.map((x) => DESCRICAO_EFEITOS[x]
 const valorEmCaminho = (o, caminho) => caminho.split('.').reduce((x, k) => (eObjecto(x) ? x[k] : undefined), o);
 
 /* mudancasBloqueadas(antes, depois, qual) → [{ caminho, motivo }] ([] = pode gravar)
- *   'artigo':   as chaves que não são CAMPOS_ARTIGO não mudam;
+ *   'artigo':   as chaves que não são CAMPOS_ARTIGO não mudam (menos as traduções, CHAVE_DAS_TRADUCOES);
  *   'loja':     BLOQUEADOS_LOJA não mudam, as zonas são as mesmas pela mesma ordem (o id), e não
- *               aparecem campos novos;
- *   'catalogo': só não entram campos novos (as secções, as categorias, os tamanhos e as cores são
- *               da dona). */
+ *               aparecem campos novos (as traduções podem entrar);
+ *   'catalogo': só não entram campos novos (as secções, as categorias, os tamanhos, as cores e as
+ *               traduções são da dona). */
 export function mudancasBloqueadas(antes, depois, qual = 'loja') {
   const out = [];
   const a = eObjecto(antes) ? antes : {}; const d = eObjecto(depois) ? depois : {};
   if (qual === 'artigo') {
     for (const k of new Set([...Object.keys(a), ...Object.keys(d)])) {
-      if (CAMPOS_ARTIGO.includes(k) || mesmoValor(a[k], d[k])) continue;
+      if (CAMPOS_ARTIGO.includes(k) || k === CHAVE_DAS_TRADUCOES || mesmoValor(a[k], d[k])) continue;
       out.push({ caminho: k, motivo: tem(a, k) ? 'mudou' : 'chave_nova' });
     }
     return out;
@@ -1188,14 +1532,14 @@ export function mudancasBloqueadas(antes, depois, qual = 'loja') {
     /* As secções e as categorias são da dona (juntar, mudar o nome, ordenar, tirar): o que não muda é o
        endereço das que ficam. Como são listas, um endereço «mudado» é uma que saiu e outra que entrou —
        e isso pode. Só os campos que o site não conhece não entram. */
-    for (const k of Object.keys(d)) if (!tem(a, k) && !Object.keys(SECCOES_CATALOGO).includes(k)) out.push({ caminho: k, motivo: 'chave_nova' });
+    for (const k of Object.keys(d)) if (!tem(a, k) && k !== CHAVE_DAS_TRADUCOES && !Object.keys(SECCOES_CATALOGO).includes(k)) out.push({ caminho: k, motivo: 'chave_nova' });
     return out;
   }
   for (const caminho of BLOQUEADOS_LOJA) if (!mesmoValor(valorEmCaminho(a, caminho), valorEmCaminho(d, caminho))) out.push({ caminho, motivo: 'mudou' });
   const za = Array.isArray(a.entrega?.zonas) ? a.entrega.zonas.map((z) => (eObjecto(z) ? z.id : null)) : null;
   const zd = Array.isArray(d.entrega?.zonas) ? d.entrega.zonas.map((z) => (eObjecto(z) ? z.id : null)) : null;
   if (!mesmoValor(za, zd)) out.push({ caminho: 'entrega.zonas', motivo: 'mudou' });
-  for (const k of Object.keys(d)) if (!tem(a, k) && !CAMPOS_LOJA.includes(k)) out.push({ caminho: k, motivo: 'chave_nova' });
+  for (const k of Object.keys(d)) if (!tem(a, k) && k !== CHAVE_DAS_TRADUCOES && !CAMPOS_LOJA.includes(k)) out.push({ caminho: k, motivo: 'chave_nova' });
   return out;
 }
 

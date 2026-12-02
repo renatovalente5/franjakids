@@ -1,0 +1,917 @@
+[
+  {
+    "ficheiro": "produtos/babygrow-com-nome.json",
+    "chave": "resumo",
+    "pt": "Algodão macio, com a etiqueta Franja Kids. Bordamos o nome por mais 3 €."
+  },
+  {
+    "ficheiro": "produtos/babygrow-com-nome.json",
+    "chave": "personalizacao.rotulo",
+    "pt": "Nome a bordar"
+  },
+  {
+    "ficheiro": "produtos/babygrow-com-nome.json",
+    "chave": "personalizacao.pista",
+    "pt": "Até 15 letras"
+  },
+  {
+    "ficheiro": "produtos/babygrow-com-nome.json",
+    "chave": "personalizacao.opcional",
+    "pt": "Bordar um nome"
+  },
+  {
+    "ficheiro": "produtos/body-dad-mini.json",
+    "chave": "nome",
+    "pt": "Body «Mini» e t-shirt «Dad»"
+  },
+  {
+    "ficheiro": "produtos/body-dad-mini.json",
+    "chave": "resumo",
+    "pt": "Tal pai, tal mini. O ano muda para o do nascimento do bebé."
+  },
+  {
+    "ficheiro": "produtos/body-dad-mini.json",
+    "chave": "personalizacao.rotulo",
+    "pt": "Ano e tamanho da t-shirt do pai"
+  },
+  {
+    "ficheiro": "produtos/body-dad-mini.json",
+    "chave": "personalizacao.pista",
+    "pt": "Por exemplo: est. 2026, t-shirt L"
+  },
+  {
+    "ficheiro": "produtos/body-dad-mini.json",
+    "chave": "opcoes.Manga",
+    "pt": "Manga"
+  },
+  {
+    "ficheiro": "produtos/body-dad-mini.json",
+    "chave": "opcoes.Manga.Manga curta",
+    "pt": "Manga curta"
+  },
+  {
+    "ficheiro": "produtos/body-dad-mini.json",
+    "chave": "opcoes.Manga.Manga comprida",
+    "pt": "Manga comprida"
+  },
+  {
+    "ficheiro": "produtos/body-dad-mini.json",
+    "chave": "opcoes.Peças",
+    "pt": "Peças"
+  },
+  {
+    "ficheiro": "produtos/body-dad-mini.json",
+    "chave": "opcoes.Peças.Só o body",
+    "pt": "Só o body"
+  },
+  {
+    "ficheiro": "produtos/body-dad-mini.json",
+    "chave": "opcoes.Peças.Body e t-shirt Dad",
+    "pt": "Body e t-shirt Dad"
+  },
+  {
+    "ficheiro": "produtos/body-preparem-o-colinho.json",
+    "chave": "nome",
+    "pt": "Body «Preparem o colinho»"
+  },
+  {
+    "ficheiro": "produtos/body-preparem-o-colinho.json",
+    "chave": "resumo",
+    "pt": "A forma mais doce de dizer que vem aí um bebé. Juntamos a data ou um nome, se quiseres."
+  },
+  {
+    "ficheiro": "produtos/body-preparem-o-colinho.json",
+    "chave": "personalizacao.rotulo",
+    "pt": "Data ou nome"
+  },
+  {
+    "ficheiro": "produtos/body-preparem-o-colinho.json",
+    "chave": "personalizacao.pista",
+    "pt": "Opcional. Por exemplo: chego em julho 2027"
+  },
+  {
+    "ficheiro": "produtos/body-preparem-o-colinho.json",
+    "chave": "opcoes.Manga",
+    "pt": "Manga"
+  },
+  {
+    "ficheiro": "produtos/body-preparem-o-colinho.json",
+    "chave": "opcoes.Manga.Manga curta",
+    "pt": "Manga curta"
+  },
+  {
+    "ficheiro": "produtos/body-preparem-o-colinho.json",
+    "chave": "opcoes.Manga.Manga comprida",
+    "pt": "Manga comprida"
+  },
+  {
+    "ficheiro": "produtos/box-franja.json",
+    "chave": "resumo",
+    "pt": "Tudo para os primeiros dias, numa caixa. Com o nome do bebé gravado por mais 8 €."
+  },
+  {
+    "ficheiro": "produtos/box-franja.json",
+    "chave": "detalhes.0",
+    "pt": "Carapins, manta, doudou, prendedor de chupeta, placa «Olá mundo» e escova de cabelo"
+  },
+  {
+    "ficheiro": "produtos/box-franja.json",
+    "chave": "personalizacao.rotulo",
+    "pt": "Nome do bebé"
+  },
+  {
+    "ficheiro": "produtos/box-franja.json",
+    "chave": "personalizacao.pista",
+    "pt": "Gravado na escova e na placa"
+  },
+  {
+    "ficheiro": "produtos/box-franja.json",
+    "chave": "personalizacao.opcional",
+    "pt": "Personalizar com o nome"
+  },
+  {
+    "ficheiro": "produtos/manta-remalhada.json",
+    "chave": "nome",
+    "pt": "Manta remalhada"
+  },
+  {
+    "ficheiro": "produtos/manta-remalhada.json",
+    "chave": "resumo",
+    "pt": "90 × 90 cm, de malha macia, para o berço, o carrinho e o colo."
+  },
+  {
+    "ficheiro": "produtos/manta-remalhada.json",
+    "chave": "detalhes.0",
+    "pt": "90 × 90 cm"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.bebe.nome",
+    "pt": "Bebé"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.bebe.frase",
+    "pt": "Babygrows, conjuntos de malha e de algodão, mantas e o que faz falta nos primeiros dias."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.bebe.bodies-e-babygrows.nome",
+    "pt": "Bodies e babygrows"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.bebe.primeira-roupinha.nome",
+    "pt": "Primeira roupinha"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.bebe.primeira-roupinha.frase",
+    "pt": "Para levar a primeira roupinha do bebé para a maternidade, e guardar depois."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.bebe.conjuntos-de-malha.nome",
+    "pt": "Conjuntos de malha"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.bebe.conjuntos-de-malha.frase",
+    "pt": "Conjuntos de malha e de algodão para bebé, para os dias frios e para o verão."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.bebe.mantas-e-cobertores.nome",
+    "pt": "Mantas e cobertores"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.bebe.lencois-de-cama.nome",
+    "pt": "Lençóis de cama"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.bebe.toalhas-de-banho-e-fraldinhas.nome",
+    "pt": "Toalhas de banho e fraldinhas"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.bebe.outros.nome",
+    "pt": "Outros"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.personalizados.nome",
+    "pt": "Personalizados"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.personalizados.frase",
+    "pt": "Bodies, t-shirts e camisolas com o nome, a data ou a frase que escolheres."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.personalizados.bodies.nome",
+    "pt": "Bodies"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.personalizados.bodies.frase",
+    "pt": "Bodies com o nome, a data ou a frase que escolheres: para anunciar a gravidez, pedir aos padrinhos ou dar a notícia aos avós."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.personalizados.babygrows.nome",
+    "pt": "Babygrows"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.personalizados.babygrows.frase",
+    "pt": "Babygrows com o nome do bebé, para os primeiros meses."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.personalizados.fraldinhas.nome",
+    "pt": "Fraldinhas"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.personalizados.babetes.nome",
+    "pt": "Babetes"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.personalizados.babetes.frase",
+    "pt": "Babetes com frases para os avós, os tios e os padrinhos, e o nome que escolheres."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.personalizados.gorros.nome",
+    "pt": "Gorros"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.personalizados.toalhas-de-banho.nome",
+    "pt": "Toalhas de banho"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.personalizados.tapa-ovos.nome",
+    "pt": "Tapa-ovos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.crianca-e-familia.nome",
+    "pt": "Criança e Família Personalizados"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.crianca-e-familia.frase",
+    "pt": "T-shirts, sweatshirts e conjuntos a combinar, com o nome ou a frase que escolheres, para crianças e adultos."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.crianca-e-familia.t-shirts-de-crianca.nome",
+    "pt": "T-shirts de criança personalizadas"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.crianca-e-familia.t-shirts-de-crianca.frase",
+    "pt": "T-shirts com o nome ou a frase que escolheres, para crianças e adultos, e para a família andar a condizer."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.crianca-e-familia.t-shirts-de-adulto.nome",
+    "pt": "T-shirts de adulto personalizadas"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.crianca-e-familia.t-shirts-de-adulto.frase",
+    "pt": "T-shirts com o nome ou a frase que escolheres, para crianças e adultos, e para a família andar a condizer."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.crianca-e-familia.sweatshirts-de-crianca.nome",
+    "pt": "Sweatshirts de criança personalizadas"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.crianca-e-familia.sweatshirts-de-crianca.frase",
+    "pt": "Sweatshirts com o nome ou a frase que escolheres, para crianças e adultos."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.crianca-e-familia.sweatshirts-de-adulto.nome",
+    "pt": "Sweatshirts de adulto personalizadas"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.crianca-e-familia.sweatshirts-de-adulto.frase",
+    "pt": "Sweatshirts com o nome ou a frase que escolheres, para crianças e adultos."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.crianca-e-familia.conjuntos-a-combinar.nome",
+    "pt": "Conjuntos a combinar personalizados"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.nome",
+    "pt": "Presentes"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.frase",
+    "pt": "Presentes personalizados para anunciar a gravidez, convidar os padrinhos e surpreender a família."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.anunciar-gravidez.nome",
+    "pt": "Anunciar uma gravidez"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.anunciar-gravidez.frase",
+    "pt": "Bodies, t-shirts e caixas surpresa para contar a novidade à família."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.padrinhos.nome",
+    "pt": "Convites para padrinhos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.padrinhos.frase",
+    "pt": "Para pedir aos padrinhos de uma forma que não esquecem: bodies, babetes e caixas surpresa."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.avos-e-bisavos.nome",
+    "pt": "Presentes para avós e bisavós"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.avos-e-bisavos.frase",
+    "pt": "Para contar aos avós que vem aí um neto: bodies, babetes e caixas surpresa com a frase que escolheres."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.papas.nome",
+    "pt": "Presentes para papás"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.papas.frase",
+    "pt": "Para o Dia do Pai ou para qualquer dia: bodies, t-shirts, sweatshirts e placas para o pai e o bebé."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.irmaos.nome",
+    "pt": "Presentes para irmãos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.irmaos.frase",
+    "pt": "Para o irmão mais velho receber a notícia, ou para os irmãos andarem a condizer."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.caixas-presente.nome",
+    "pt": "Caixas presente"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.caixas-presente.frase",
+    "pt": "Caixas com a tua frase na tampa, para dar a notícia aos avós, aos padrinhos ou à família."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.presentes.nascimento.nome",
+    "pt": "Presentes de nascimento"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.colecoes.nome",
+    "pt": "Coleções"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.colecoes.frase",
+    "pt": "As nossas coleções: do Natal ao Dia da Mãe e ao Dia do Pai, e as edições especiais."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.colecoes.entre-paises.nome",
+    "pt": "Entre Países"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.colecoes.entre-paises.frase",
+    "pt": "Para os bebés de duas terras: as duas bandeiras, os dois mapas ou a frase que escolheres."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.colecoes.desporto-e-clubes.nome",
+    "pt": "Desporto e Clubes"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.colecoes.natal.nome",
+    "pt": "Natal"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.colecoes.natal.frase",
+    "pt": "Para o primeiro Natal do bebé e para as fotografias de Natal da família."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.colecoes.dia-da-mae.nome",
+    "pt": "Dia da Mãe"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.colecoes.dia-da-mae.frase",
+    "pt": "Para o Dia da Mãe ou para qualquer dia: bodies, t-shirts e placas com o nome que escolheres."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.colecoes.dia-do-pai.nome",
+    "pt": "Dia do Pai"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.colecoes.edicoes-especiais.nome",
+    "pt": "Edições especiais"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.promocoes.nome",
+    "pt": "Promoções"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.promocoes.frase",
+    "pt": "Últimas unidades e campanhas especiais da Franja Kids."
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.promocoes.ultimas-unidades.nome",
+    "pt": "Últimas unidades"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "seccoes.promocoes.campanhas-especiais.nome",
+    "pt": "Campanhas especiais"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.body.0-3 meses",
+    "pt": "0-3 meses"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.body.3-6 meses",
+    "pt": "3-6 meses"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.body.6-9 meses",
+    "pt": "6-9 meses"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.body.9-12 meses",
+    "pt": "9-12 meses"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.body.12-18 meses",
+    "pt": "12-18 meses"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.body.18-24 meses",
+    "pt": "18-24 meses"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.crianca.2 anos",
+    "pt": "2 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.crianca.4 anos",
+    "pt": "4 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.crianca.6 anos",
+    "pt": "6 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.crianca.8 anos",
+    "pt": "8 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.crianca.10 anos",
+    "pt": "10 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.crianca.12 anos",
+    "pt": "12 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.crianca.14 anos",
+    "pt": "14 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.adulto.S",
+    "pt": "S"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.adulto.M",
+    "pt": "M"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.adulto.L",
+    "pt": "L"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.adulto.XL",
+    "pt": "XL"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.camisola.2 anos",
+    "pt": "2 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.camisola.4 anos",
+    "pt": "4 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.camisola.6 anos",
+    "pt": "6 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.camisola.8 anos",
+    "pt": "8 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.camisola.10 anos",
+    "pt": "10 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.camisola.12 anos",
+    "pt": "12 anos"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.camisola.S",
+    "pt": "S"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.camisola.M",
+    "pt": "M"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.camisola.L",
+    "pt": "L"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.camisola.XL",
+    "pt": "XL"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.babygrow.0 meses",
+    "pt": "0 meses"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.babygrow.1 mês",
+    "pt": "1 mês"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.babygrow.3 meses",
+    "pt": "3 meses"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.natal.6 meses",
+    "pt": "6 meses"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.natal.12 meses",
+    "pt": "12 meses"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "tamanhos.natal.18 meses",
+    "pt": "18 meses"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Rosa",
+    "pt": "Rosa"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Rosa bebé",
+    "pt": "Rosa bebé"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Rosa velho",
+    "pt": "Rosa velho"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Rosa seco",
+    "pt": "Rosa seco"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Rosa maquilhagem",
+    "pt": "Rosa maquilhagem"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Fúcsia",
+    "pt": "Fúcsia"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Azul",
+    "pt": "Azul"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Azul bebé",
+    "pt": "Azul bebé"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Azul cobalto",
+    "pt": "Azul cobalto"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Azul-escuro",
+    "pt": "Azul-escuro"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Cinzento",
+    "pt": "Cinzento"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Cru",
+    "pt": "Cru"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Bege",
+    "pt": "Bege"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Areia",
+    "pt": "Areia"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Pérola",
+    "pt": "Pérola"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Branco",
+    "pt": "Branco"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Preto",
+    "pt": "Preto"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Vermelho",
+    "pt": "Vermelho"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Lilás",
+    "pt": "Lilás"
+  },
+  {
+    "ficheiro": "catalogo.json",
+    "chave": "cores.Verde",
+    "pt": "Verde"
+  },
+  {
+    "ficheiro": "loja.json",
+    "chave": "slogan",
+    "pt": "Personalizamos momentos especiais."
+  },
+  {
+    "ficheiro": "loja.json",
+    "chave": "descricao",
+    "pt": "Roupa e presentes personalizados para bebés, crianças e família: bodies, t-shirts, camisolas, babygrows e a Box Franja, com o nome ou a frase que escolheres."
+  },
+  {
+    "ficheiro": "loja.json",
+    "chave": "producao",
+    "pt": "1 a 2 semanas"
+  },
+  {
+    "ficheiro": "loja.json",
+    "chave": "preparacao",
+    "pt": "2 a 3 dias úteis"
+  },
+  {
+    "ficheiro": "loja.json",
+    "chave": "entrega.prazoContinente",
+    "pt": "2 dias úteis"
+  },
+  {
+    "ficheiro": "loja.json",
+    "chave": "entrega.continente.nome",
+    "pt": "Portugal continental"
+  },
+  {
+    "ficheiro": "loja.json",
+    "chave": "entrega.ilhas.nome",
+    "pt": "Açores e Madeira"
+  },
+  {
+    "ficheiro": "loja.json",
+    "chave": "entrega.ue.nome",
+    "pt": "União Europeia"
+  },
+  {
+    "ficheiro": "loja.json",
+    "chave": "entrega.estrangeiro.nome",
+    "pt": "Restantes países"
+  },
+  {
+    "ficheiro": "loja.json",
+    "chave": "entrega.mao.nome",
+    "pt": "Levantamento em mão — Valongo"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "babygrow-com-nome-1.alt",
+    "pt": "Babygrow branco com gola cor-de-rosa e o nome «Clara»"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "babygrow-com-nome-2.alt",
+    "pt": "Babygrow branco com gola azul, um elefante bordado e o nome «Asher»"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "body-dad-mini-1.alt",
+    "pt": "Body branco «Mini» e t-shirt azul-escura «Dad», os dois com «est. 2026»"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "body-preparem-o-colinho-1.alt",
+    "pt": "Body branco com «Preparem o colinho» e um coração vermelho"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "box-franja-1.alt",
+    "pt": "Box Franja cor-de-rosa, com manta, carapins, escova, placa de madeira e roca de croché"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "box-franja-2.alt",
+    "pt": "Box Franja azul"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "cat-bodies.alt",
+    "pt": "Body de manga comprida com o nome «Raul» em letra manuscrita azul"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "cat-box.alt",
+    "pt": "Box Franja com escova e placa de madeira gravadas com o nome «Salvador», roca de croché e mantinha"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "cat-conjuntos.alt",
+    "pt": "Conjunto de malha azul de três peças: casaco, gorro com pompom e luvas"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "donas.alt",
+    "pt": "As duas amigas que fazem a Franja Kids, lado a lado e a sorrir"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ig-coracao.alt",
+    "pt": "Body com um coração metade bandeira de Portugal e metade bandeira do Brasil"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ig-forro-fado.alt",
+    "pt": "Body «Entre o forró e o fado eu nasci» com as bandeiras do Brasil e de Portugal"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ig-maior-sonho.alt",
+    "pt": "Body com «O nosso maior sonho chega em 2027» e um desenho de dois pais"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ig-mapa.alt",
+    "pt": "Body com os mapas de Portugal e do Brasil ligados por um caminho de coração"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ig-sonho.alt",
+    "pt": "Body com «O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho»"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "manta-remalhada-1.alt",
+    "pt": "Mantas de malha empilhadas em rosa, coral, azul e areia"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "manta-remalhada-2.alt",
+    "pt": "Manta areia dobrada num cesto, com um conjunto de malha creme"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "mercadinho.alt",
+    "pt": "A banca da Franja Kids no Mercadinho de Natal, com roupa de bebé e as donas atrás"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ocasiao-avos.alt",
+    "pt": "Body com «Queridos avós, preparem o colinho porque estou a caminho» e um bebé desenhado"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ocasiao-entre-paises.alt",
+    "pt": "Body com «Entre o samba e o fado eu nasci» e as bandeiras do Brasil e de Portugal"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ocasiao-gravidez.alt",
+    "pt": "Body com «Baby 2027» em letras douradas"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ocasiao-irmaos.alt",
+    "pt": "Body com «Promovida a irmã mais fixe» e a data de nascimento"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ocasiao-mama.alt",
+    "pt": "Body com «A melhor mãe do mundo é a minha»"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ocasiao-natal.alt",
+    "pt": "Dois conjuntos de Natal aos quadrados vermelhos, um de menino e um vestido de menina, pendurados numa escada de bambu"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ocasiao-padrinhos.alt",
+    "pt": "Body com «Prima Lili, aceitas ser minha madrinha?» e a data"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "ocasiao-papa.alt",
+    "pt": "Body com «Papá, dentro da mamã agora batem dois corações apaixonados por ti»"
+  },
+  {
+    "ficheiro": "fotos.json",
+    "chave": "vais-ser-avo.alt",
+    "pt": "Caixa de cartão com «Vais ser avó» escrito na tampa e, lá dentro, um body personalizado"
+  }
+]

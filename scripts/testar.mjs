@@ -14,6 +14,7 @@
 // pode parar a publicação neste passo (memória testes-do-site-com-conteudo-de-ensaio). Um problema no
 // conteúdo verdadeiro pára no passo seguinte, o do gerador, que escreve as razões para o painel (::error).
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -370,6 +371,288 @@ await teste('línguas: a tradução do conteúdo só vale se o hash for o do por
   assert.equal(traducaoDe(p, 'nome', p.nome, 'en'), 'Knitted Blanket');
   assert.equal(emLingua(p, 'nome', 'Manta de Malha 90 cm', 'en'), 'Manta de Malha 90 cm', 'o português mudou: mostra o português');
   assert.equal(emLingua(p, 'nome', p.nome, 'fr'), 'Manta de Malha', 'sem francês: o português');
+});
+
+/* AS TRADUÇÕES NAS REGRAS PARTILHADAS (a parte 2 das línguas): o hash em JavaScript puro, as unidades (com o campo, o modo
+   e o caminho), o limite de cada tradução, o plano do que vai à IA ao gravar no painel e os problemas. */
+const trad = (pt, t, auto = true) => ({ t, h: R.hashDoTexto(pt), auto });
+const MAE = { nome: 'Body «Mamã, amo-te»', resumo: 'Para dizer à mamã o que ela é.', frase: 'Mamã, amo-te', detalhes: ['100% algodão', 'Estampado à mão'],
+  opcoes: [{ nome: 'X', valores: [{ nome: 'a' }] }, { nome: 'Para quem é?', estampado: true, valores: [{ nome: 'Mamã' }, { nome: 'Papá' }] }] };
+await teste('traduções: o hash puro é o do node:crypto, no conteúdo todo e nos casos difíceis', () => {
+  const doNode = (s) => createHash('sha256').update(s).digest('hex');
+  // o content/ de verdade (só o hash: nenhuma mudança da dona o faz falhar; um ficheiro que não se lê fica de fora)
+  const lerReal = (rel) => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'content', rel), 'utf8')); } catch { return null; } };
+  const produtos = fs.readdirSync(path.join(RAIZ, 'content/produtos')).filter((f) => f.endsWith('.json')).sort().map((f) => lerReal(`produtos/${f}`)).filter(Boolean);
+  const unidades = [
+    ...produtos.flatMap((p) => R.textosDoConteudo('produto', p)),
+    ...R.textosDoConteudo('catalogo', lerReal('catalogo.json'), R.coresDosProdutos(produtos)),
+    ...R.textosDoConteudo('loja', lerReal('loja.json')),
+    ...Object.values(lerReal('fotos.json') ?? {}).flatMap((f) => R.textosDoConteudo('foto', f)),
+  ];
+  assert.ok(unidades.length > 50, `só ${unidades.length} textos no content/`);
+  for (const { chave, pt } of unidades) assert.equal(R.hashDoTexto(pt), doNode(pt.trim()).slice(0, 12), `${chave}: ${pt}`);
+  // o vazio, o acento à parte (e + U+0301), os emojis com o selector e o tom de pele (U+2764 U+FE0F, U+1F476 U+1F3FD), o
+  // espaço inseparável e as fronteiras dos blocos de 64 bytes (55 cabe num bloco, 56 já não)
+  const dificeis = ['', ' ', 'é', 'e\u0301', '\u2764\uFE0F\u{1F476}\u{1F3FD}', '\u00a0x\u00a0', 'x'.repeat(55), 'x'.repeat(56), 'x'.repeat(64), 'a'.repeat(10000)];
+  for (const s of dificeis) {
+    assert.equal(R.hashDoTexto(s), doNode(s.trim()).slice(0, 12), JSON.stringify(s.slice(0, 12)));
+    assert.equal(R.sha256hex(s), doNode(s), `sha256hex ${JSON.stringify(s.slice(0, 12))}`);
+  }
+  assert.equal(R.sha256hex('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+});
+await teste('traduções: as unidades são as de antes, com campo, modo e caminho', async () => {
+  const us = R.textosDoConteudo('produto', MAE);
+  assert.deepEqual(us.map((u) => u.chave), ['nome', 'resumo', 'frase', 'detalhes.0', 'detalhes.1', 'opcoes.Para quem é?', 'opcoes.Para quem é?.Mamã', 'opcoes.Para quem é?.Papá'],
+    'a «Língua da frase» fica de fora, e a escolha X (com um valor só) não aparece no site');
+  const lingua = { nome: R.GRUPO_LINGUA_DA_FRASE, valores: R.LINGUAS_DA_FRASE.map((nome) => ({ nome })) };
+  assert.deepEqual(R.textosDoConteudo('produto', { ...MAE, opcoes: [...MAE.opcoes, lingua] }), us, 'nem a «Língua da frase» que a dona escreva no produto');
+  const u = Object.fromEntries(us.map((x) => [x.chave, x]));
+  assert.deepEqual(u['opcoes.Para quem é?.Mamã'], { chave: 'opcoes.Para quem é?.Mamã', pt: 'Mamã', campo: 'valorNome', modo: 'estampado', caminho: 'opcoes.1.valores.0.nome' });
+  assert.deepEqual(u.frase, { chave: 'frase', pt: 'Mamã, amo-te', campo: 'fraseEstampada', modo: 'frase', caminho: 'frase' });
+  assert.deepEqual(u['opcoes.Para quem é?'], { chave: 'opcoes.Para quem é?', pt: 'Para quem é?', campo: 'opcaoNome', modo: 'texto', caminho: 'opcoes.1.nome' });
+  assert.deepEqual([u.nome.campo, u.resumo.campo, u['detalhes.1'].campo, u['detalhes.1'].modo], ['nome', 'resumo', 'detalhe', 'texto']);
+  // o caminho leva os índices do ficheiro: uma linha vazia não conta na chave, mas conta no caminho
+  assert.deepEqual(R.textosDoConteudo('produto', { detalhes: ['Um', '  ', ' Dois '] }).map((x) => [x.chave, x.pt, x.caminho]), [['detalhes.0', 'Um', 'detalhes.0'], ['detalhes.1', 'Dois', 'detalhes.2']]);
+  assert.deepEqual(R.textosDoConteudo('produto', produto('babygrow-com-nome')).filter((x) => x.chave.startsWith('personalizacao.')).map((x) => [x.chave, x.campo, x.caminho]),
+    [['personalizacao.rotulo', 'rotulo', 'personalizacao.rotulo'], ['personalizacao.pista', 'pista', 'personalizacao.pista'], ['personalizacao.opcional', 'opcional', 'personalizacao.opcional']]);
+  // o catálogo (uma cor que só um produto escreve assim não tem campo no catálogo: caminho null), a loja e uma fotografia
+  const c = Object.fromEntries(R.textosDoConteudo('catalogo', lerEnsaio('catalogo.json'), ['Rosa Bebé']).map((x) => [x.chave, x]));
+  for (const [chave, campo, caminho] of [
+    ['seccoes.bebe.nome', 'seccaoNome', 'seccoes.0.nome'], ['seccoes.bebe.frase', 'frase', 'seccoes.0.frase'],
+    ['seccoes.presentes.avos-e-bisavos.nome', 'itemNome', 'seccoes.3.itens.2.nome'], ['seccoes.presentes.avos-e-bisavos.frase', 'frase', 'seccoes.3.itens.2.frase'],
+    ['tamanhos.body.12-18 meses', 'tamanhoValor', 'tamanhos.body.valores.4'], ['cores.Rosa bebé', 'corNome', 'cores'], ['cores.Rosa Bebé', 'corNome', null],
+  ]) assert.deepEqual([c[chave]?.campo, c[chave]?.modo, c[chave]?.caminho], [campo, 'texto', caminho], chave);
+  const l = Object.fromEntries(R.textosDoConteudo('loja', lerEnsaio('loja.json')).map((x) => [x.chave, x]));
+  for (const [chave, campo, caminho] of [['slogan', 'slogan', 'slogan'], ['producao', 'producao', 'producao'], ['entrega.prazoContinente', 'prazo', 'entrega.prazoContinente'], ['entrega.ilhas.nome', 'zonaNome', 'entrega.zonas.1.nome']]) {
+    assert.deepEqual([l[chave]?.campo, l[chave]?.modo, l[chave]?.caminho], [campo, 'texto', caminho], chave);
+  }
+  assert.deepEqual(R.textosDoConteudo('foto', { alt: ' Um babygrow ', foco: '50% 45%' }), [{ chave: 'alt', pt: 'Um babygrow', campo: 'alt', modo: 'texto', caminho: 'alt' }]);
+  // textosTraduziveis: as mesmas unidades, sem as que são só nomes do glossário; sem a lista «manter», pára
+  assert.deepEqual(R.textosTraduziveis('produto', { nome: 'Body', resumo: 'Macio.' }, GLOSSARIO.manter), [{ chave: 'resumo', pt: 'Macio.', campo: 'resumo', modo: 'texto', caminho: 'resumo' }]);
+  assert.throws(() => R.eTraduzivel('Macio.'), /manter/);
+  assert.throws(() => R.textosTraduziveis('produto', { resumo: 'Macio.' }), /manter/);
+  // as de antes: o que o textosTraduziveis de antes destas regras dava no conteúdo de ensaio (a fotografia, tirada antes de
+  // mudar o código, está em scripts/testes/unidades-de-antes.json), pelo conteudo.mjs e pelas regras
+  const antes = JSON.parse(fs.readFileSync(path.join(RAIZ, 'scripts/testes/unidades-de-antes.json'), 'utf8'));
+  assert.ok(antes.length > 100, `só ${antes.length} unidades na fotografia`);
+  const produtos = fs.readdirSync(path.join(ENSAIO, 'produtos')).filter((f) => f.endsWith('.json')).sort().map((f) => [`produtos/${f}`, lerEnsaio(`produtos/${f}`)]);
+  const cores = R.coresDosProdutos(produtos.map(([, o]) => o));
+  const agora = (tt) => [
+    ...produtos.flatMap(([ficheiro, o]) => tt('produto', o).map(({ chave, pt }) => ({ ficheiro, chave, pt }))),
+    ...tt('catalogo', lerEnsaio('catalogo.json'), cores).map(({ chave, pt }) => ({ ficheiro: 'catalogo.json', chave, pt })),
+    ...tt('loja', lerEnsaio('loja.json')).map(({ chave, pt }) => ({ ficheiro: 'loja.json', chave, pt })),
+    ...Object.entries(lerEnsaio('fotos.json')).flatMap(([id, f]) => tt('foto', f).map(({ chave, pt }) => ({ ficheiro: 'fotos.json', chave: `${id}.${chave}`, pt }))),
+  ];
+  const { textosTraduziveis } = await import('../src/i18n/conteudo.mjs');
+  assert.deepEqual(agora((tipo, o, cs = []) => textosTraduziveis(tipo, o, undefined, cs)), antes, 'conteudo.mjs (com o glossário por omissão)');
+  assert.deepEqual(agora((tipo, o, cs = []) => R.textosTraduziveis(tipo, o, GLOSSARIO.manter, cs)), antes, 'regras.mjs');
+});
+await teste('traduções: o limite de cada tradução é 2× o do português + 20', () => {
+  assert.equal(R.limiteDaTraducao('pista'), 220);
+  assert.equal(R.limiteDaTraducao('valorNome'), 140);
+  assert.equal(R.limiteDaTraducao('itemNome'), 120);
+  // cada campo das unidades tem o seu tamanho em TAMANHOS
+  const todas = [MAE, ...['babygrow-com-nome', 'body-dad-mini', 'box-franja'].map(produto)].flatMap((p) => R.textosDoConteudo('produto', p))
+    .concat(R.textosDoConteudo('catalogo', lerEnsaio('catalogo.json'), ['Rosa Bebé']), R.textosDoConteudo('loja', lerEnsaio('loja.json')), R.textosDoConteudo('foto', { alt: 'Uma manta' }));
+  assert.deepEqual([...new Set(todas.map((x) => x.campo))].filter((campo) => !Number.isInteger(R.limiteDaTraducao(campo))), []);
+});
+await teste('traduções: o plano — vazia e automática de um português antigo vão à IA; válida e editada não', () => {
+  const kMamae = 'opcoes.Para quem é?.Mamã';
+  const validas = (l) => Object.fromEntries(R.textosDoConteudo('produto', MAE).map((x) => [x.chave, trad(x.pt, `${x.pt} (${l})`)]));
+  const en = {
+    ...validas('en'),                                                   // as válidas: ficam
+    frase: { t: '', h: R.hashDoTexto(MAE.frase), auto: true },         // vazia: vai à IA
+    [kMamae]: trad('Mamãe', 'Mamãe (Mum)'),                              // automática de um português antigo: vai à IA
+    resumo: trad('Um resumo de antes.', 'My own words', false),          // editada, de outro português: não vai, fica desatualizada
+    'opcoes.Para quem é?.Papá': trad('Papá', 'Papá (Dad)', false),       // editada e válida: fica
+  };
+  const fr = validas('fr');
+  const obj = { ...MAE, i18n: { en, fr } };
+  const plano = R.planoDasTraducoes('produto', obj, structuredClone(obj), { manter: GLOSSARIO.manter });
+  assert.deepEqual(plano.pedidos, [
+    { lingua: 'en', chave: 'frase', pt: 'Mamã, amo-te', modo: 'frase', max: 340 },
+    { lingua: 'en', chave: kMamae, pt: 'Mamã', modo: 'estampado', max: 140 },
+  ]);
+  const ficam = Object.fromEntries(Object.entries(en).filter(([k]) => k !== 'frase' && k !== kMamae));
+  assert.deepEqual(plano.i18n.en, ficam, 'o que vai à IA não fica gravado (nem a vazia, nem a do português antigo)');
+  assert.deepEqual(Object.keys(plano.i18n.en), Object.keys(ficam));
+  assert.deepEqual(plano.i18n.fr, fr);
+  assert.deepEqual(plano.desatualizadas, [{ lingua: 'en', chave: 'resumo', pt: MAE.resumo, t: 'My own words' }]);
+  assert.deepEqual(plano.unidades.map((x) => [x.chave, x.en.estado, x.fr.estado]), [
+    ['nome', 'automatica', 'automatica'], ['resumo', 'desatualizada', 'automatica'], ['frase', 'por-traduzir', 'automatica'], ['detalhes.0', 'automatica', 'automatica'],
+    ['detalhes.1', 'automatica', 'automatica'], ['opcoes.Para quem é?', 'automatica', 'automatica'], [kMamae, 'por-traduzir', 'automatica'], ['opcoes.Para quem é?.Papá', 'editada', 'automatica'],
+  ]);
+  assert.deepEqual(plano.unidades[6], { ...R.textosDoConteudo('produto', MAE)[6], en: { estado: 'por-traduzir', t: '' }, fr: { estado: 'automatica', t: 'Mamã (fr)' } });
+  assert.deepEqual(plano.unidades[1].en, { estado: 'desatualizada', t: 'My own words' });
+});
+await teste('traduções: o plano — a dona apagou a tradução (t vazio): vai à IA, mesmo com outra entrada do mesmo hash', () => {
+  const a = { nome: 'Manta de malha', detalhes: ['Algodão', 'Algodão'] };
+  const antes = { ...a, i18n: { en: { nome: trad(a.nome, 'Knitted blanket'), 'detalhes.0': trad('Algodão', 'Cotton'), 'detalhes.1': trad('Algodão', 'Cotton') } } };
+  const depois = structuredClone(antes);
+  depois.i18n.en['detalhes.0'] = { t: '', h: R.hashDoTexto('Algodão'), auto: true };   // o que o painel grava quando a dona apaga a tradução
+  const plano = R.planoDasTraducoes('produto', antes, depois, { manter: GLOSSARIO.manter, memoria: (l) => (l === 'en' ? 'Cotton' : null) });
+  assert.deepEqual(plano.pedidos.filter((p) => p.lingua === 'en'), [{ lingua: 'en', chave: 'detalhes.0', pt: 'Algodão', modo: 'texto', max: 260 }],
+    'nem a linha igual, nem a de antes, nem a memória a trazem de volta');
+  assert.deepEqual(Object.keys(plano.i18n.en), ['nome', 'detalhes.1']);
+  assert.equal(plano.unidades.find((x) => x.chave === 'detalhes.0').en.estado, 'por-traduzir');
+});
+await teste('traduções: o plano — tirar a 1.ª linha dos detalhes leva as traduções pelas linhas, sem IA', () => {
+  const linhas = ['100% algodão', 'Lavar a 30 °C', 'Feito em Portugal'];
+  const i18n = {
+    en: { 'detalhes.0': trad(linhas[0], '100% cotton'), 'detalhes.1': trad(linhas[1], 'Wash at 30 °C'), 'detalhes.2': trad(linhas[2], 'Made in Portugal', false) },
+    fr: { 'detalhes.0': trad(linhas[0], '100 % coton'), 'detalhes.1': trad(linhas[1], 'Lavage à 30 °C'), 'detalhes.2': trad(linhas[2], 'Fabriqué au Portugal') },
+  };
+  const antes = { nome: 'Body', detalhes: linhas, i18n };
+  const plano = R.planoDasTraducoes('produto', antes, { ...structuredClone(antes), detalhes: linhas.slice(1) }, { manter: GLOSSARIO.manter });
+  assert.deepEqual(plano.pedidos, []);
+  assert.equal(plano.i18n.en['detalhes.0'].t, 'Wash at 30 °C', 'a antiga tradução da linha 1');
+  assert.deepEqual(plano.i18n.en, { 'detalhes.0': i18n.en['detalhes.1'], 'detalhes.1': i18n.en['detalhes.2'] }, 'a editada vai com a linha, editada; a da linha que saiu sai');
+  assert.deepEqual(plano.i18n.fr, { 'detalhes.0': i18n.fr['detalhes.1'], 'detalhes.1': i18n.fr['detalhes.2'] });
+  assert.deepEqual(plano.unidades.map((x) => [x.chave, x.pt, x.en.estado]), [['detalhes.0', linhas[1], 'automatica'], ['detalhes.1', linhas[2], 'editada']]);
+  // repetir uma linha, ou trocar duas, também não vai à IA
+  const repetida = R.planoDasTraducoes('produto', antes, { ...structuredClone(antes), detalhes: [...linhas, linhas[0]] }, { manter: GLOSSARIO.manter });
+  assert.deepEqual([repetida.pedidos, repetida.i18n.fr['detalhes.3']], [[], i18n.fr['detalhes.0']]);
+  const trocadas = R.planoDasTraducoes('produto', antes, { ...structuredClone(antes), detalhes: [linhas[1], linhas[0], linhas[2]] }, { manter: GLOSSARIO.manter });
+  assert.deepEqual([trocadas.pedidos, trocadas.i18n.en['detalhes.0'].t, trocadas.i18n.en['detalhes.1'].t], [[], 'Wash at 30 °C', '100% cotton']);
+  // só passa entre chaves do mesmo modo: a tradução da frase estampada «Mamã» (o significado) não serve ao valor estampado «Mamã»
+  const mamae = { nome: 'Body', frase: 'Mamã', opcoes: [{ nome: 'Para quem é?', estampado: true, valores: [{ nome: 'Mamã' }, { nome: 'Papá' }] }], i18n: { en: { frase: trad('Mamã', 'Mum') } } };
+  const outroModo = R.planoDasTraducoes('produto', mamae, mamae, { manter: GLOSSARIO.manter });
+  assert.deepEqual([outroModo.i18n.en, outroModo.pedidos.filter((p) => p.lingua === 'en').map((p) => p.chave)], [{ frase: trad('Mamã', 'Mum') }, ['opcoes.Para quem é?', 'opcoes.Para quem é?.Mamã', 'opcoes.Para quem é?.Papá']]);
+});
+await teste('traduções: o plano — mudar o nome de um valor: a editada passa a desatualizada; a automática pede outra', () => {
+  const k = (v) => `opcoes.Para quem é?.${v}`;
+  const grupo = (mae, pai) => [{ nome: 'Para quem é?', estampado: true, valores: [{ nome: mae }, { nome: pai }] }];
+  const i18n = Object.fromEntries(['en', 'fr'].map((l) => [l, { 'opcoes.Para quem é?': trad('Para quem é?', `Para quem é? (${l})`), [k('Mamã')]: trad('Mamã', `Mamã (Mum, ${l})`, false), [k('Papá')]: trad('Papá', `Papá (Dad, ${l})`) }]));
+  const antes = { nome: 'Body', opcoes: grupo('Mamã', 'Papá'), i18n };
+  const plano = R.planoDasTraducoes('produto', antes, { ...structuredClone(antes), opcoes: grupo('Mãe', 'Pai') }, { manter: GLOSSARIO.manter });
+  assert.deepEqual(plano.pedidos, ['en', 'fr'].map((lingua) => ({ lingua, chave: k('Pai'), pt: 'Pai', modo: 'estampado', max: 140 })));
+  assert.deepEqual(plano.i18n.en, { 'opcoes.Para quem é?': i18n.en['opcoes.Para quem é?'], [k('Mãe')]: i18n.en[k('Mamã')] }, 'a da dona não se perde (com o hash do nome antigo); as chaves dos nomes antigos saem');
+  assert.deepEqual(plano.desatualizadas, ['en', 'fr'].map((lingua) => ({ lingua, chave: k('Mãe'), pt: 'Mãe', t: `Mamã (Mum, ${lingua})` })));
+  assert.deepEqual(plano.unidades.map((x) => [x.chave, x.en.estado, x.fr.estado]), [['opcoes.Para quem é?', 'automatica', 'automatica'], [k('Mãe'), 'desatualizada', 'desatualizada'], [k('Pai'), 'por-traduzir', 'por-traduzir']]);
+  // o mesmo num tamanho do catálogo; numa cor da paleta não (vale só para os nomes das escolhas, dos valores e dos tamanhos)
+  const catAntes = { ...lerEnsaio('catalogo.json'), i18n: { en: { 'tamanhos.babygrow.0 meses': trad('0 meses', 'Newborn', false), 'cores.Rosa': trad('Rosa', 'Pink', false) } } };
+  const catDepois = structuredClone(catAntes);
+  catDepois.tamanhos.babygrow.valores[0] = 'Recém-nascido';
+  catDepois.cores = Object.fromEntries(Object.entries(catDepois.cores).map(([nome, hex]) => [nome === 'Rosa' ? 'Rosa claro' : nome, hex]));
+  const pc = R.planoDasTraducoes('catalogo', catAntes, catDepois, { manter: GLOSSARIO.manter });
+  assert.deepEqual(pc.i18n.en, { 'tamanhos.babygrow.Recém-nascido': trad('0 meses', 'Newborn', false) });
+  assert.ok(pc.pedidos.some((p) => p.lingua === 'en' && p.chave === 'cores.Rosa claro'));
+});
+await teste('traduções: o plano — a memória dá a tradução de outro ficheiro, automática, sem pedir', () => {
+  const chamadas = [];
+  const conhecidas = { [`texto ${R.hashDoTexto('100% algodão')}`]: '100% cotton', [`estampado ${R.hashDoTexto('Mamã')}`]: 'Mamã (Mum)', [`frase ${R.hashDoTexto('Mamã')}`]: 'Mum' };
+  const memoria = (lingua, modo, h) => { chamadas.push([lingua, modo, h]); return lingua === 'en' ? conhecidas[`${modo} ${h}`] ?? null : null; };
+  const a = { nome: 'Body', frase: 'Mamã', detalhes: ['100% algodão'], opcoes: [{ nome: 'Para quem é?', estampado: true, valores: [{ nome: 'Mamã' }, { nome: 'Papá' }] }] };
+  const plano = R.planoDasTraducoes('produto', null, a, { manter: GLOSSARIO.manter, memoria });
+  assert.deepEqual(plano.i18n.en, { frase: trad('Mamã', 'Mum'), 'detalhes.0': trad('100% algodão', '100% cotton'), 'opcoes.Para quem é?.Mamã': trad('Mamã', 'Mamã (Mum)') },
+    'a frase e o valor estampado com o mesmo português têm traduções diferentes: a memória recebe o modo');
+  assert.deepEqual(plano.pedidos.filter((p) => p.lingua === 'en').map((p) => p.chave), ['opcoes.Para quem é?', 'opcoes.Para quem é?.Papá']);
+  assert.deepEqual(plano.pedidos.filter((p) => p.lingua === 'fr').map((p) => p.chave), plano.unidades.map((x) => x.chave), 'sem memória em francês, pede tudo');
+  assert.deepEqual(plano.unidades.find((x) => x.chave === 'detalhes.0').en, { estado: 'automatica', t: '100% cotton' });
+  assert.ok(chamadas.some(([l, m, h]) => l === 'en' && m === 'estampado' && h === R.hashDoTexto('Mamã')));
+  // uma memória que dá um texto vazio é como não dar
+  assert.equal(R.planoDasTraducoes('produto', null, a, { manter: GLOSSARIO.manter, memoria: () => '  ' }).pedidos.length, 2 * plano.unidades.length);
+});
+await teste('traduções: o plano — as chaves que já não são texto saem, e as que ficam não mudam de lugar', () => {
+  const a = { nome: 'Manta de malha', resumo: 'Macia e quente.', detalhes: ['Algodão'], personalizacao: { rotulo: 'Nome a bordar' } };
+  const en = {
+    'detalhes.0': trad('Algodão antigo', 'Old cotton'),    // automática de um português antigo: a memória dá a nova, no mesmo lugar
+    'opcoes.Manga': trad('Manga', 'Sleeve'),               // a escolha saiu do produto: sai
+    resumo: trad(a.resumo, 'Soft and warm.'),
+    xpto: { t: 'x', h: R.hashDoTexto('x'), auto: true },   // nunca foi texto: sai
+    nome: trad(a.nome, 'Knitted blanket'),
+  };
+  const memoria = (l, m, h) => (l !== 'en' ? null : h === R.hashDoTexto('Algodão') ? 'Cotton' : h === R.hashDoTexto('Nome a bordar') ? 'Name to embroider' : null);
+  const plano = R.planoDasTraducoes('produto', { ...a, i18n: { en } }, { ...a, i18n: { en } }, { manter: GLOSSARIO.manter, memoria });
+  assert.deepEqual(Object.keys(plano.i18n.en), ['detalhes.0', 'resumo', 'nome', 'personalizacao.rotulo'], 'as que ficam, no lugar delas; a nova, no fim');
+  assert.deepEqual(plano.i18n.en['detalhes.0'], trad('Algodão', 'Cotton'));
+  assert.deepEqual(Object.keys(plano.i18n), ['en', 'fr']);
+  // um texto que passou a ser só um nome do glossário deixa de ser unidade: a tradução sai, e não se pede nada
+  const body = R.planoDasTraducoes('produto', null, { nome: 'Body', i18n: { en: { nome: trad('Body', 'Body') }, fr: { nome: trad('Body', 'Body') } } }, { manter: GLOSSARIO.manter });
+  assert.deepEqual([body.i18n, body.pedidos, body.unidades], [{ en: {}, fr: {} }, [], []]);
+});
+await teste('traduções: os problemas — forma, tamanho e invisíveis avisam; a desatualizada é lembrete; nenhum bloqueia nem esconde', () => {
+  const doI18n = (ps) => ps.filter((p) => p.chave.includes(':i18n:'));
+  const manta = produto('manta-remalhada');
+  const a = { ...manta, i18n: {
+    en: {
+      nome: trad(manta.nome, 'x'.repeat(221)),                   // mais de 2 × 100 + 20
+      resumo: trad(manta.resumo, 'Soft.\nWarm.'),                 // o resumo muda de linha, como o português: nada
+      'detalhes.0': trad(manta.detalhes[0], '90 ×\n90 cm'),       // uma mudança de linha numa linha
+      'opcoes.Manga': { t: 5 },                                   // uma chave que já não é texto: nada (o painel tira-a ao gravar)
+    },
+    fr: {
+      nome: trad('Manta antiga', 'Couverture', false),            // editada, de outro português: lembrete
+      resumo: trad('Um resumo antigo', 'Ancien'),                 // automática, de outro português: nada (o painel pede outra ao gravar)
+      'detalhes.0': { t: '90 × 90 cm', h: 'abc', auto: true },   // o hash não tem 12 hexadecimais
+    },
+  } };
+  const ps = doI18n(R.problemasDoArtigo(a, { nome: 'manta-remalhada.json', catalogo: cat }));
+  assert.deepEqual(ps.map((p) => [p.chave, p.classe, p.campo, p.lembrete === true]), [
+    ['artigo:manta-remalhada:i18n:en:nome:tamanho', 'avisa', 'nome', false],
+    ['artigo:manta-remalhada:i18n:en:detalhes.0:controlo', 'avisa', 'detalhes.0', false],
+    ['artigo:manta-remalhada:i18n:fr:nome:desatualizada', 'avisa', 'nome', true],
+    ['artigo:manta-remalhada:i18n:fr:detalhes.0:forma', 'avisa', 'detalhes.0', false],
+  ]);
+  assert.deepEqual(ps.map((p) => p.mensagem), [
+    'A tradução em inglês de «Manta remalhada» tem mais de 220 caracteres.',
+    'A tradução em inglês de «90 × 90 cm» tem caracteres invisíveis (ex.: uma mudança de linha). Escreva-a outra vez.',
+    'A tradução em francês de «Manta remalhada» foi escrita para outro português: veja se ainda está certa. Até lá, o site mostra o português.',
+    'As traduções deste produto não estão gravadas como deve ser. Só o Renato as pode corrigir.',
+  ]);
+  // no resumo, só os outros invisíveis (como no português)
+  const r = doI18n(R.problemasDoArtigo({ ...manta, i18n: { en: { resumo: trad(manta.resumo, 'Soft.\u0007') } } }, { nome: 'x' }));
+  assert.deepEqual(r.map((p) => p.chave), ['artigo:x:i18n:en:resumo:controlo']);
+  assert.match(r[0].mensagem, /^A tradução em inglês de «[^\n]+» tem caracteres invisíveis\. Escreva-a outra vez\.$/);
+  // a forma: o i18n, uma língua, uma entrada sem auto (null é o mesmo que não ter)
+  const chaves = (i18n) => doI18n(R.problemasDoArtigo({ ...manta, i18n }, { nome: 'x' })).map((p) => p.chave);
+  assert.deepEqual(chaves([]), ['artigo:x:i18n:forma']);
+  assert.deepEqual(chaves({ en: 'x', fr: {} }), ['artigo:x:i18n:en:forma']);
+  assert.deepEqual(chaves({ en: { nome: { t: 'Blanket', h: R.hashDoTexto(manta.nome) } } }), ['artigo:x:i18n:en:nome:forma']);
+  assert.deepEqual([chaves(null), chaves({ en: null, fr: { nome: null } })], [[], []]);
+  // a loja, o catálogo e as fotografias: as chaves, o ecrã e o campo português
+  const loja = lerEnsaio('loja.json');
+  const pl = doI18n(R.problemasDaLoja({ ...loja, i18n: { en: { slogan: trad(loja.slogan, 'x'.repeat(261)), 'entrega.ilhas.nome': trad('Ilhas', 'Islands', false) } } }));
+  assert.deepEqual(pl.map((p) => [p.chave, p.ecra, p.campo, p.lembrete === true]), [
+    ['loja:i18n:en:slogan:tamanho', 'Dados da loja › A marca', 'slogan', false],
+    ['loja:i18n:en:entrega.ilhas.nome:desatualizada', 'Dados da loja › Entregas e portes', 'entrega.zonas.1.nome', true],
+  ]);
+  const c = lerEnsaio('catalogo.json');
+  const pc = doI18n(R.problemasDoCatalogo({ ...c, i18n: { fr: { 'seccoes.bebe.nome': trad('Bebé', 'Bébé\t') } } }));
+  assert.deepEqual(pc.map((p) => [p.chave, p.ecra, p.campo]), [['catalogo:i18n:fr:seccoes.bebe.nome:controlo', 'Categorias › Menu', 'seccoes.0.nome']]);
+  const fotos = lerEnsaio('fotos.json');
+  const n1 = 'babygrow-com-nome-1';
+  const pf = doI18n(R.problemasDasFotos({ ...fotos, [n1]: { ...fotos[n1], i18n: { en: { alt: trad('Outra descrição', 'White babygrow', false) } } } }));
+  assert.deepEqual(pf.map((p) => [p.chave, p.ecra, p.campo, p.foto, p.lembrete === true]), [[`fotos:${n1}:i18n:en:alt:desatualizada`, `Fotografias › ${n1}`, 'alt', n1, true]]);
+  // o problemas() passa ao catálogo as cores que os produtos escrevem: uma que só um produto usa também se confere
+  const catComCor = { ...c, i18n: { en: { 'cores.Rosa Bebé': trad('Rosa Bebé', 'x'.repeat(81)) } } };
+  assert.deepEqual(doI18n(R.problemasDoCatalogo(catComCor)), [], 'sem as cores dos produtos, não é um texto do catálogo');
+  const dados = { loja, catalogo: catComCor, fotos, artigos: { 'manta-remalhada': { ...a, cores: [{ nome: 'Rosa Bebé' }] } } };
+  const todos = R.problemas(dados);
+  const cor = todos.find((p) => p.chave === 'catalogo:i18n:en:cores.Rosa Bebé:tamanho');
+  assert.ok(cor && cor.ecra === 'Categorias › Cores' && cor.campo === undefined, JSON.stringify(cor));
+  // nenhum bloqueia nem esconde: o produto continua no site, na pré-visualização e em produção
+  assert.ok(doI18n(todos).length >= 5);
+  assert.deepEqual(doI18n(todos).filter((p) => p.classe !== 'avisa' || p.efeito), []);
+  assert.notEqual(R.neutralizar(dados, todos).artigos['manta-remalhada'].publicado, false);
+  assert.notEqual(R.neutralizar(dados, R.problemas(dados, { producao: true })).artigos['manta-remalhada'].publicado, false);
+});
+await teste('traduções: o painel pode mudar o i18n do produto, da loja e do catálogo (mudancasBloqueadas)', () => {
+  const i18n = { en: { nome: { t: 'Blanket', h: '0123456789ab', auto: true } } };
+  const m = produto('manta-remalhada');
+  assert.deepEqual(R.mudancasBloqueadas(m, { ...m, i18n }, 'artigo'), [], 'entra');
+  assert.deepEqual(R.mudancasBloqueadas({ ...m, i18n }, { ...m, i18n: { en: {}, fr: {} } }, 'artigo'), [], 'muda');
+  assert.deepEqual(R.mudancasBloqueadas({ ...m, i18n }, m, 'artigo'), [], 'sai');
+  const loja = lerEnsaio('loja.json');
+  assert.deepEqual(R.mudancasBloqueadas(loja, { ...loja, i18n }, 'loja'), []);
+  assert.deepEqual(R.mudancasBloqueadas({ ...loja, i18n }, { ...loja, i18n: { fr: {} } }, 'loja'), []);
+  const c = lerEnsaio('catalogo.json');
+  assert.deepEqual(R.mudancasBloqueadas(c, { ...c, i18n }, 'catalogo'), []);
+  assert.deepEqual(R.mudancasBloqueadas({ ...c, i18n }, { ...c, i18n: { en: {} } }, 'catalogo'), []);
+  // o resto continua fechado
+  assert.deepEqual(R.mudancasBloqueadas(m, { ...m, i18n, segredo: 1 }, 'artigo').map((x) => x.caminho), ['segredo']);
+  assert.deepEqual(R.mudancasBloqueadas(loja, { ...loja, i18n, segredo: 1 }, 'loja').map((x) => x.caminho), ['segredo']);
+  assert.deepEqual(R.mudancasBloqueadas(c, { ...c, i18n, segredo: 1 }, 'catalogo').map((x) => x.caminho), ['segredo']);
 });
 await teste('línguas: os dicionários guardam os nomes do glossário, os marcadores e a tipografia francesa', async () => {
   // a verificação apanha cada defeito (senão não provava nada enquanto os dicionários estão vazios)...
@@ -1990,7 +2273,7 @@ await teste('traduções: textosTraduziveis dá as chaves que as páginas leem, 
   assert.deepEqual(tt('catalogo', { cores: { 'Rosa Bebé': '#f2c5d5' } }, undefined, ['Rosa bebé']).map((x) => x.chave), ['cores.Rosa Bebé', 'cores.Rosa bebé']);
   const l = chaves('loja', lerEnsaio('loja.json'));
   for (const k of ['slogan', 'descricao', 'producao', 'preparacao', 'entrega.prazoContinente', 'entrega.ue.nome', 'entrega.mao.nome']) assert.ok(l.includes(k), k);
-  assert.deepEqual(tt('foto', { alt: 'Um babygrow branco', foco: '50% 45%' }), [{ chave: 'alt', pt: 'Um babygrow branco' }]);
+  assert.deepEqual(tt('foto', { alt: 'Um babygrow branco', foco: '50% 45%' }), [{ chave: 'alt', pt: 'Um babygrow branco', campo: 'alt', modo: 'texto', caminho: 'alt' }]);
   assert.deepEqual(tt('foto', {}), []);
 });
 await teste('traduções: toda a chave que as páginas leem por L.c é uma das que textosTraduziveis lista', async () => {
