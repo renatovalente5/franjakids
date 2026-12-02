@@ -1734,6 +1734,62 @@ await teste('línguas: o catálogo de cada língua (catalogo.en.json, catalogo.f
   assert.equal(fs.existsSync(path.join(SAIDA, 'assets/catalogo.pt.json')), false);
   repor();
 });
+/* O site.js inteiro num contexto do vm, com um DOM de brincar: só o que os testes pedem (elementos por selector). Dá os
+   pedidos feitos (fetch) e os elementos, e `esperar()` deixa correr as promessas. */
+const correrSite = async ({ lingua, guardado = null, elementos = {}, listas = {}, responder }) => {
+  const vm = await import('node:vm');
+  const pedidos = [];
+  const novo = (o = {}) => ({ dataset: {}, attrs: {}, hidden: false, textContent: '', innerHTML: '', ouvintes: {}, style: {}, offsetWidth: 0,
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k] ?? null; }, removeAttribute() {}, addEventListener(t, f) { (this.ouvintes[t] ||= []).push(f); },
+    querySelector: () => null, querySelectorAll: () => [], closest: () => null, matches: () => false, ...o });
+  const ctx = {
+    document: { body: { dataset: { lingua, base: '' } }, documentElement: novo(), querySelector: (q) => elementos[q] ?? null, querySelectorAll: (q) => listas[q] ?? [], addEventListener() {}, createElement: () => novo() },
+    localStorage: { getItem: () => guardado, setItem() {}, removeItem() {} }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    navigator: { languages: ['pt-PT'], language: 'pt-PT' }, location: { pathname: '/', search: '', hash: '' }, history: { replaceState() {} },
+    fetch: (url) => { pedidos.push(url); const r = responder(url, pedidos); return r instanceof Error ? Promise.reject(r) : Promise.resolve(r); },
+    addEventListener() {}, scrollY: 0, innerWidth: 1200, matchMedia: () => novo(), setTimeout, clearTimeout, URLSearchParams, console,
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(SITE_JS2(), ctx);
+  const esperar = () => new Promise((ok) => setTimeout(ok, 30));
+  await esperar();
+  return { pedidos, esperar, novo };
+};
+const resposta = (corpo, ok = true) => ({ ok, status: ok ? 200 : 500, json: async () => corpo });
+await teste('site.js: se o catalogo.<l>.json falhar, o aria-label do carrinho fica o do layout (não volta ao português) e o «Tentar outra vez» pede o ficheiro outra vez', async () => {
+  const guardado = '[{"slug":"a","qtd":2}]';
+  const ligacao = (r) => ({ attrs: { 'aria-label': 'Cart, 2 items' }, setAttribute(k, v) { this.attrs[k] = v; }, ...r });
+  // 1: o ficheiro das traduções falha: a etiqueta do layout fica como está
+  const lig = ligacao();
+  const a = await correrSite({ lingua: 'en', guardado, listas: { '[data-carrinho-ligacao]': [lig] }, responder: () => new Error('sem rede') });
+  assert.equal(lig.attrs['aria-label'], 'Cart, 2 items');
+  assert.ok(a.pedidos.some((u) => u.endsWith('/assets/catalogo.en.json')));
+  // 2: o carrinho que não carregou: o botão volta a pedir o catálogo E as traduções, e a etiqueta já vem traduzida
+  const lig2 = ligacao();
+  const tentativa = { n: 0 };
+  let b;
+  const lista = { innerHTML: '' }, resumo = { hidden: false };
+  const raiz = { dataset: {}, addEventListener(t, f) { (this.ouvintes[t] ||= []).push(f); }, ouvintes: {}, querySelector: (q) => (q === '[data-itens]' ? lista : q === '[data-resumo]' ? resumo : null) };
+  b = await correrSite({
+    lingua: 'en', guardado, elementos: { '[data-carrinho]': raiz }, listas: { '[data-carrinho-ligacao]': [lig2] },
+    responder: (url) => {
+      if (tentativa.n === 0) return new Error('sem rede');
+      return url.endsWith('catalogo.en.json') ? resposta({ frases: { 'Carrinho, {n} artigos': 'Cart, {n} items (traduzido)' }, produtos: {}, zonas: {} }) : resposta({ produtos: {}, zonas: [] });
+    },
+  });
+  assert.match(lista.innerHTML, /data-recarregar/);
+  assert.equal(lig2.attrs['aria-label'], 'Cart, 2 items');
+  const antes = b.pedidos.filter((u) => u.endsWith('catalogo.en.json')).length;
+  tentativa.n = 1;
+  raiz.ouvintes.click[0]({ target: { closest: () => ({ matches: (q) => q === '[data-recarregar]', dataset: {} }) } });
+  await b.esperar();
+  assert.equal(b.pedidos.filter((u) => u.endsWith('catalogo.en.json')).length, antes + 1, 'o «Tentar outra vez» volta a pedir o ficheiro das traduções');
+  assert.equal(lig2.attrs['aria-label'], 'Cart, 2 items (traduzido)', 'e a etiqueta passa a vir das traduções');
+});
+teste('site.js: a procura não tapa o `textos` das traduções com o dos textos dos cartões', () => {
+  assert.equal([...SITE_JS2().matchAll(/\b(?:let|const|var) textos\b/g)].length, 1);
+});
 teste('línguas: o T do site.js usa o algoritmo de frase(); a língua da página e o carrinho em português e em inglês', async () => {
   const EN = (await import('../src/i18n/en.mjs')).default;
   const { frase } = await import('../src/i18n/frases.mjs');
@@ -1761,6 +1817,8 @@ teste('línguas: o T do site.js usa o algoritmo de frase(); a língua da página
   assert.equal(escolhas('en', { produtos: tp })(linha, p), 'Size: 1 month · Colour: Pink · Pieces: Bodysuit · Phrase language: Português · Embroider a name', 'em inglês mostra-a sempre (mesmo a de omissão)');
   assert.equal(escolhas('en', { produtos: tp })({ ...linha, opcoes: { Peças: 'Body', 'Língua da frase': 'English' } }, p), 'Size: 1 month · Colour: Pink · Pieces: Bodysuit · Phrase language: English · Embroider a name');
   assert.equal(escolhas('en', { produtos: {} })({ slug: 'x', opcoes: {} }, { opcoes: [] }), '', 'sem traduções (o ficheiro não veio): o português');
+  // em francês os dois pontos levam o espaço inseparável antes (como nos emails do Worker); em português e inglês fica «: »
+  assert.equal(escolhas('fr', { produtos: {} })(linha, p), 'Tamanho\u00a0: 1 mês · Cor\u00a0: Rosa · Peças\u00a0: Body · Língua da frase\u00a0: Português · Bordar um nome');
 });
 teste('línguas: semDesistencia (o aviso dos personalizados) e o preço de uma linha guardada sem «Língua da frase»', async () => {
   const sem = new Function('GRUPO_LINGUA', 'LINGUA_DE_OMISSAO', `return ${pedaco(/const semDesistencia = (\(itens\) => [\s\S]*?\n {2}\}\));/, SITE_JS2())}`)('Língua da frase', 'Português');
