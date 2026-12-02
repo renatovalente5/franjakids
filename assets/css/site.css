@@ -187,6 +187,8 @@ h1, h2, h3 { font-weight: 400; }
 .ocasioes__nome--longo, .ocasioes__nome--muito-longo { font-size: 1.0625rem; hyphens: auto; overflow-wrap: break-word; }
 .ocasioes__nome--muito-longo { font-size: .9375rem; }
 .ocasioes a:has(.ocasioes__nome--longo, .ocasioes__nome--muito-longo) { min-height: 156px; }
+/* os dois cartões de uma fila têm a mesma altura (o da fila mais alto manda); a fotografia e a seta ficam no fundo */
+@media (max-width: 767px) { .ocasioes li { display: flex; } .ocasioes a { flex: 1; } }
 .ocasioes li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* a partir de 768 px, 3 colunas (1 dez 2026: com auto-fit, no computador ficavam 5 + 1); um cartão sozinho na última
    fila ocupa-a toda, como no telemóvel; e as cores passam às da grelha de 3 (src/paginas.mjs, coresDoCartao) */
