@@ -61,7 +61,7 @@
         "auto": true
       },
       "resumo": {
-        "t": "Personalised baby Body, perfect for announcing a pregnancy in a special way. Available in two designs, with different lettering and hearts. You can also add the siblings’ request. ❤️",
+        "t": "Body personalised for your baby, perfect for announcing a pregnancy in a special way. Available in two designs, with different lettering and hearts. You can also add the siblings’ request. ❤️",
         "h": "876d392d1191",
         "auto": true
       },
@@ -81,7 +81,7 @@
         "auto": true
       },
       "personalizacao.pista": {
-        "t": "E.g. O pedido da mana / O pedido do mano / O pedido dos manos",
+        "t": "E.g. O pedido da mana (sister’s request) / O pedido do mano (brother’s request) / O pedido dos manos (siblings’ request)",
         "h": "830ed9cd4053",
         "auto": true
       },
@@ -123,7 +123,7 @@
         "auto": true
       },
       "resumo": {
-        "t": "Body bébé personnalisé, parfait pour annoncer une grossesse de façon spéciale. Disponible en deux modèles, avec différentes écritures et différents cœurs. Possibilité d’ajouter la demande des frères et sœurs. ❤️",
+        "t": "Body bébé personnalisé, parfait pour annoncer une grossesse de façon spéciale. Disponible en deux modèles, avec différentes polices et différents cœurs. Possibilité d’ajouter la demande des frères et sœurs. ❤️",
         "h": "876d392d1191",
         "auto": true
       },
@@ -143,7 +143,7 @@
         "auto": true
       },
       "personalizacao.pista": {
-        "t": "Ex. : O pedido da mana / O pedido do mano / O pedido dos manos",
+        "t": "Ex. : O pedido da mana (demande de la sœur) / O pedido do mano (demande du frère) / O pedido dos manos (demande des frères et sœurs)",
         "h": "830ed9cd4053",
         "auto": true
       },
@@ -168,12 +168,12 @@
         "auto": true
       },
       "opcoes.Escolha o seu modelo.Modelo 1 - Letra e coração da 1ª Imagem": {
-        "t": "Modèle 1 - Écriture et cœur de la 1re image",
+        "t": "Modèle 1 - Police et cœur de la 1re image",
         "h": "f3bc05a52c1d",
         "auto": true
       },
       "opcoes.Escolha o seu modelo.Modelo 2 - Letra e coração da 2ª Imagem": {
-        "t": "Modèle 2 - Écriture et cœur de la 2e image",
+        "t": "Modèle 2 - Police et cœur de la 2e image",
         "h": "0b73594906e1",
         "auto": true
       }

@@ -68,17 +68,17 @@
         "auto": true
       },
       "opcoes.Onde queres a personalização?.Exterior da tampa": {
-        "t": "Outside of the lid",
+        "t": "Outside the lid",
         "h": "9d3907bb7903",
         "auto": true
       },
       "opcoes.Onde queres a personalização?.Interior da tampa": {
-        "t": "Inside of the lid",
+        "t": "Inside the lid",
         "h": "a99bcabfc144",
         "auto": true
       },
       "opcoes.Onde queres a personalização?.Exterior e interior ds tampa": {
-        "t": "Outside and inside of the lid",
+        "t": "Outside and inside the lid",
         "h": "b00b342e350f",
         "auto": true
       }

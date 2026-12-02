@@ -41,7 +41,7 @@
   "i18n": {
     "en": {
       "nome": {
-        "t": "Body Preparem o Colinho | Pregnancy Announcement",
+        "t": "Body Preparem o Colinho | Pregnancy announcement",
         "h": "e993b208a3f9",
         "auto": true
       },
@@ -66,7 +66,7 @@
         "auto": true
       },
       "personalizacao.pista": {
-        "t": "Optional. For example: chego em julho de 2027",
+        "t": "Optional. For example: chego em julho de 2027 (arriving in July 2027)",
         "h": "7311e01e74cb",
         "auto": true
       },
@@ -98,7 +98,7 @@
         "auto": true
       },
       "frase": {
-        "t": "Préparez les câlins",
+        "t": "Préparez vos câlins",
         "h": "533d6a036cb3",
         "auto": true
       },
@@ -113,7 +113,7 @@
         "auto": true
       },
       "personalizacao.pista": {
-        "t": "Facultatif. Par exemple : chego em julho de 2027",
+        "t": "Facultatif. Par exemple : chego em julho de 2027 (j’arrive en juillet 2027)",
         "h": "7311e01e74cb",
         "auto": true
       },

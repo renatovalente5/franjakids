@@ -378,7 +378,7 @@
         "auto": true
       },
       "seccoes.bebe.lencois-de-cama.nome": {
-        "t": "Bed sheets",
+        "t": "Cot sheets",
         "h": "dcefe7588b0b",
         "auto": true
       },
@@ -888,7 +888,7 @@
         "auto": true
       },
       "cores.Rosa Seco": {
-        "t": "Dried rose",
+        "t": "Dusty pink",
         "h": "70ce7e1f6d03",
         "auto": true
       },
@@ -1028,7 +1028,7 @@
         "auto": true
       },
       "cores.Rosa seco": {
-        "t": "Dried rose",
+        "t": "Dusty pink",
         "h": "b95b33980777",
         "auto": true
       }
@@ -1145,7 +1145,7 @@
         "auto": true
       },
       "seccoes.personalizados.tapa-ovos.nome": {
-        "t": "Couvre-cosy",
+        "t": "Couvre-cosys",
         "h": "7033fb459aa8",
         "auto": true
       },
@@ -1300,7 +1300,7 @@
         "auto": true
       },
       "seccoes.colecoes.entre-paises.frase": {
-        "t": "Pour les bébés de deux terres, avec les drapeaux des deux pays.",
+        "t": "Pour les bébés qui ont deux pays, avec les deux drapeaux.",
         "h": "91ec88b5a328",
         "auto": true
       },
@@ -1585,7 +1585,7 @@
         "auto": true
       },
       "cores.Rosa Seco": {
-        "t": "Rose séché",
+        "t": "Rose cendré",
         "h": "70ce7e1f6d03",
         "auto": true
       },
@@ -1725,7 +1725,7 @@
         "auto": true
       },
       "cores.Rosa seco": {
-        "t": "Rose séché",
+        "t": "Rose cendré",
         "h": "b95b33980777",
         "auto": true
       }

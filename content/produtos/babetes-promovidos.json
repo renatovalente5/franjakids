@@ -63,7 +63,7 @@
         "auto": true
       },
       "personalizacao.pista": {
-        "t": "E.g. Avó, Avós, Tia, Tios, Padrinhos, Bisavós, etc.",
+        "t": "E.g. Avó (Grandma), Avós (Grandparents), Tia (Auntie), Tios (Aunts and uncles), Padrinhos (Godparents), Bisavós (Great-grandparents), etc.",
         "h": "e3cd6debe734",
         "auto": true
       }
@@ -95,7 +95,7 @@
         "auto": true
       },
       "personalizacao.pista": {
-        "t": "Ex. : Avó, Avós, Tia, Tios, Padrinhos, Bisavós, etc.",
+        "t": "Ex. : Avó (Grand-mère), Avós (Grands-parents), Tia (Tante), Tios (Oncles et tantes), Padrinhos (Parrain et marraine), Bisavós (Arrière-grands-parents), etc.",
         "h": "e3cd6debe734",
         "auto": true
       }

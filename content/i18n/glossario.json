@@ -3,21 +3,20 @@
   "fixas": {
     "Babete": { "en": "Bib", "fr": "Bavoir" },
     "Manta": { "en": "Blanket", "fr": "Couverture" },
-    "Fralda": { "en": "Muslin", "fr": "Lange" },
+    "Fralda de pano": { "en": "Muslin", "fr": "Lange" },
     "Fraldinha": { "en": "Muslin", "fr": "Lange" },
     "Toalha de banho": { "en": "Bath towel", "fr": "Serviette de bain" },
     "Toalha de banho com capuz": { "en": "Hooded bath towel", "fr": "Serviette de bain à capuche" },
     "Tapa-ovos": { "en": "Car seat cover", "fr": "Couvre-cosy" },
-    "Bolsa": { "en": "Bag", "fr": "Pochette" },
+    "Bolsa da primeira roupinha": { "en": "First outfit bag", "fr": "Pochette de la première tenue" },
     "Placa de madeira": { "en": "Wooden plaque", "fr": "Plaque en bois" },
-    "Camisola": { "en": "Sweatshirt", "fr": "Sweat" },
     "Camisola com carapuço": { "en": "Hoodie", "fr": "Sweat à capuche" },
     "Interior cardado": { "en": "Brushed fleece inside", "fr": "Intérieur molletonné" },
     "Conjunto": { "en": "Set", "fr": "Ensemble" },
     "Conjunto de malha": { "en": "Knitted set", "fr": "Ensemble en tricot" },
     "Casaco de malha": { "en": "Cardigan", "fr": "Gilet" },
     "Gorro": { "en": "Hat", "fr": "Bonnet" },
-    "Luvas": { "en": "Mittens", "fr": "Moufles" },
+    "Luvas de bebé": { "en": "Mittens", "fr": "Moufles" },
     "Carapins": { "en": "Booties", "fr": "Chaussons" },
     "Prendedor de chupeta": { "en": "Dummy clip", "fr": "Attache-tétine" },
     "Doudou": { "en": "Comforter", "fr": "Doudou" },
@@ -41,7 +40,7 @@
     "Dia da Mãe": { "en": "Mother’s Day", "fr": "Fête des Mères" },
     "Dia do Pai": { "en": "Father’s Day", "fr": "Fête des Pères" },
     "Natal": { "en": "Christmas", "fr": "Noël" },
-    "Preparem o colinho": { "en": "Get ready for cuddles", "fr": "Préparez les câlins" },
+    "Preparem o colinho": { "en": "Get ready for cuddles", "fr": "Préparez vos câlins" },
     "Bebé a caminho": { "en": "Baby on the way", "fr": "Bébé en route" }
   }
 }

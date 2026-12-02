@@ -63,7 +63,7 @@
   "i18n": {
     "en": {
       "nome": {
-        "t": "Body “Between Two Cultures” | Personalisable",
+        "t": "Body | Between Two Cultures | Personalisable",
         "h": "ea8d4f24d6d8",
         "auto": true
       },
@@ -83,7 +83,7 @@
         "auto": true
       },
       "personalizacao.pista": {
-        "t": "E.g. Portugal and France — Entre o fado e a chanson eu nasci. Leave blank to keep the chosen design.",
+        "t": "E.g. Portugal and France — Entre o fado e a chanson eu nasci (I was born between fado and chanson). Leave blank to keep the chosen design.",
         "h": "8ab6df2dca06",
         "auto": true
       },
@@ -130,7 +130,7 @@
     },
     "fr": {
       "nome": {
-        "t": "Body « Entre deux cultures » | Personnalisable",
+        "t": "Body | Entre deux cultures | Personnalisable",
         "h": "ea8d4f24d6d8",
         "auto": true
       },
@@ -150,7 +150,7 @@
         "auto": true
       },
       "personalizacao.pista": {
-        "t": "Ex. : Portugal et France — Entre o fado e a chanson eu nasci. Laissez vide pour le modèle choisi.",
+        "t": "Ex. : Portugal et France — Entre o fado e a chanson eu nasci (je suis né(e) entre fado et chanson). Laissez vide pour garder le modèle choisi.",
         "h": "8ab6df2dca06",
         "auto": true
       },

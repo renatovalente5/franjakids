@@ -40,7 +40,7 @@
   "i18n": {
     "en": {
       "nome": {
-        "t": "Body “One heart, two countries” | Personalisable",
+        "t": "Body | One heart, two countries | Personalisable",
         "h": "875ff29321af",
         "auto": true
       },
@@ -82,7 +82,7 @@
     },
     "fr": {
       "nome": {
-        "t": "Body « Un cœur, deux pays » | Personnalisable",
+        "t": "Body | Un cœur, deux pays | Personnalisable",
         "h": "875ff29321af",
         "auto": true
       },

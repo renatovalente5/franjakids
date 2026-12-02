@@ -121,7 +121,7 @@
         "auto": true
       },
       "personalizacao.pista": {
-        "t": "If you chose ‘Other request’, write the phrase you would like here. E.g. O pedido da madrinha.",
+        "t": "If you chose “Other request”, write the phrase you would like here. E.g. O pedido da madrinha (the godmother’s request).",
         "h": "2a7bb7ebdbb3",
         "auto": true
       },
@@ -233,7 +233,7 @@
         "auto": true
       },
       "personalizacao.pista": {
-        "t": "Si vous avez choisi « Autre demande », indiquez ici la phrase souhaitée. Ex. : O pedido da madrinha.",
+        "t": "Si vous avez choisi « Autre demande », indiquez ici la phrase souhaitée. Ex. : O pedido da madrinha (la demande de la marraine).",
         "h": "2a7bb7ebdbb3",
         "auto": true
       },
