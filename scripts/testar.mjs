@@ -285,7 +285,7 @@ const construir = (args = []) => spawnSync(process.execPath, ['src/build.mjs', .
 const SAIDA = path.join(COPIA, '_site');
 const pagina = (rel) => fs.readFileSync(path.join(SAIDA, rel), 'utf8');
 /* Os cartões de «Para quem é?», pela ordem: [nome, cor]. */
-const coresDosCartoes = (h) => [...h.matchAll(/<a class="ocasioes__cartao ocasioes__cartao--([a-z]+) ocasioes__cartao--largo-([a-z]+)" href="[^"]+"><span class="ocasioes__nome">([^<]+)<\/span>/g)].map((m) => [m[3], m[1], m[2]]);
+const coresDosCartoes = (h) => [...h.matchAll(/<a class="ocasioes__cartao ocasioes__cartao--([a-z]+) ocasioes__cartao--largo-([a-z]+)" href="[^"]+"><span class="ocasioes__nome(?: ocasioes__nome--(?:muito-)?longo)?">([^<]+)<\/span>/g)].map((m) => [m[3], m[1], m[2]]);
 const paginas = () => fs.readdirSync(SAIDA, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => [f, pagina(f)]);
 const legal = (o) => { o.empresa = { nome: 'Franja Kids, Lda.', nif: '123456789', morada: 'Rua de Ensaio, 1, 4440-000 Valongo', email: 'ola@franjakids.com', telefone: null }; o.entrega.zonas[0].portes = 3.5; };
 
@@ -608,7 +608,7 @@ teste('línguas: o menu e o rodapé de en/index.html têm os nomes em inglês e 
 teste('pré-visualização: a página inicial — «Para quem é?», a montra das secções, o «Como funciona» e «A nossa história»', () => {
   const h = pagina('index.html');
   // «Para quem é?»: as categorias dos Presentes com fotografia e produtos, com o nome curto
-  assert.deepEqual([...h.matchAll(/<span class="ocasioes__nome">([^<]+)<\/span>/g)].map((m) => m[1]), ['Anunciar uma gravidez', 'Papás']);
+  assert.deepEqual([...h.matchAll(/<span class="ocasioes__nome(?: ocasioes__nome--(?:muito-)?longo)?">([^<]+)<\/span>/g)].map((m) => m[1]), ['Anunciar uma gravidez', 'Papás']);
   assert.match(h, /<a class="ocasioes__cartao ocasioes__cartao--verde ocasioes__cartao--largo-verde" href="\/franjakids\/presentes\/papas\/"><span class="ocasioes__nome">Papás/);
   // a cor de cada cartão, sem nenhuma escolhida no painel: a automática, o xadrez das 2 colunas do telemóvel (rosa, verde, verde, rosa…)
   assert.deepEqual(coresDosCartoes(h), [['Anunciar uma gravidez', 'rosa', 'rosa'], ['Papás', 'verde', 'verde']]);
@@ -779,7 +779,7 @@ await teste('línguas: os nomes do catálogo nas listas, nas migalhas, no menu e
   assert.match(pagina('en/bebe/index.html'), /<h1 id="t-linha">Baby<\/h1>\s*<p><span lang="pt-PT">Babygrows, conjuntos de malha/);
   assert.match(pagina('fr/presentes/papas/index.html'), /<h1 id="t-linha"><span lang="pt-PT">Presentes para papás<\/span><\/h1>/);
   assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome"><span lang="pt-PT">Papás<\/span><\/span>/);
-  // nomes compridos: classe só nas outras línguas (o português fica igual), em dois níveis; os curtos não a têm
+  // nomes compridos: a classe vale nas três línguas (decisão de 2 dez 2026), em dois níveis; os curtos não a têm
   const P = await import('../src/paginas.mjs');
   const en = { lingua: 'en' }, pt = { lingua: 'pt' };
   const x = (n) => 'x'.repeat(n);
@@ -787,14 +787,16 @@ await teste('línguas: os nomes do catálogo nas listas, nas migalhas, no menu e
   assert.equal(P.classeDoNome(en, 'Pregnancy announcement'), ' ocasioes__nome--longo');
   assert.equal(P.classeDoNome(en, 'Dads'), '');
   for (const [n, c] of [[12, ''], [13, ' ocasioes__nome--longo'], [30, ' ocasioes__nome--longo'], [31, ' ocasioes__nome--muito-longo']]) assert.equal(P.classeDoNome(en, x(n)), c, `${n} letras`);
-  assert.equal(P.classeDoNome(pt, 'Anunciar uma gravidez'), '', 'o português nunca leva a classe');
-  assert.equal(P.classeDoNome(pt, x(40)), '', 'nem um nome português com mais de 30 letras');
-  // nas páginas construídas: o nome comprido leva a classe em inglês e em francês (aqui com o nome em português), o curto não, e o português não leva nenhuma
+  assert.equal(P.classeDoNome(pt, 'Anunciar uma gravidez'), ' ocasioes__nome--longo', 'o português também leva a classe');
+  assert.equal(P.classeDoNome(pt, 'Avós e bisavós'), ' ocasioes__nome--longo');
+  assert.equal(P.classeDoNome(pt, 'Papás'), '');
+  assert.equal(P.classeDoNome(pt, x(40)), ' ocasioes__nome--muito-longo', 'e um nome português com mais de 30 letras também');
+  // nas páginas construídas: o nome comprido leva a classe nas três línguas (em francês, aqui, com o nome em português), o curto não
   assert.match(pagina('en/index.html'), /<span class="ocasioes__nome ocasioes__nome--longo">Pregnancy announcement<\/span>/);
   assert.match(pagina('en/index.html'), /<span class="ocasioes__nome">Dads<\/span>/);
   assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome ocasioes__nome--longo"><span lang="pt-PT">Anunciar uma gravidez<\/span><\/span>/);
-  assert.ok(!/ocasioes__nome--/.test(pagina('index.html')), 'a página inicial em português sem classe de nome comprido');
-  assert.match(pagina('index.html'), /<span class="ocasioes__nome">Anunciar uma gravidez<\/span>/);
+  assert.match(pagina('index.html'), /<span class="ocasioes__nome ocasioes__nome--longo">Anunciar uma gravidez<\/span>/, 'a página inicial em português: o nome comprido leva a classe');
+  assert.match(pagina('index.html'), /<span class="ocasioes__nome">Papás<\/span>/, 'e o curto não');
   assert.match(pagina('presentes/papas/index.html'), /<h1 id="t-linha">Presentes para papás<\/h1>/);
 });
 teste('línguas: na ficha em inglês, as escolhas, a personalização, os prazos e a fotografia vêm traduzidos, e o que se guarda fica em português', () => {

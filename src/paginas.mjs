@@ -146,9 +146,10 @@ const PARA_QUEM = {
   fr: /^(?:cadeaux?|invitations?|idées?)\s+(?:pour|de)\s+(?:(?:les|la|le)\s+|l[’'])?/i,
 };
 /* Um nome comprido (os das outras línguas: «Grandparents and great-grandparents») não cabe ao lado da fotografia do
-   cartão no telemóvel: ganha uma classe que baixa a letra e alteia o cartão (css). Em português não se põe classe
-   nenhuma (a página tem de ficar igual): lá nunca; nas outras línguas, 2 linhas já tocavam na fotografia. */
-export const classeDoNome = (L, n) => (L.lingua === 'pt' || n.length <= 12 ? '' : n.length > 30 ? ' ocasioes__nome--muito-longo' : ' ocasioes__nome--longo');
+   cartão no telemóvel: ganha uma classe que baixa a letra e alteia o cartão (css, só abaixo de 768 px). Vale nas três
+   línguas (em português, «Anunciar uma gravidez» e «Avós e bisavós» também tocavam na fotografia a 360 px; decisão do
+   Renato, 2 dez 2026). O `L` fica na assinatura por compatibilidade. */
+export const classeDoNome = (L, n) => (n.length <= 12 ? '' : n.length > 30 ? ' ocasioes__nome--muito-longo' : ' ocasioes__nome--longo');
 const nomeParaQuem = (L, n) => {
   const c = n.replace(PARA_QUEM[L.lingua].test(n) ? PARA_QUEM[L.lingua] : PARA_QUEM.pt, '');
   return c ? c.charAt(0).toUpperCase() + c.slice(1) : n;
