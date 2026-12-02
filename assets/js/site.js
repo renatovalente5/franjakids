@@ -987,6 +987,9 @@
     en: { aviso: 'This site is also in English —', nome: 'English', pt: 'Português', rotulo: 'Language' },
     fr: { aviso: 'Ce site existe aussi en français —', nome: 'Français', pt: 'Português', rotulo: 'Langue' },
   };
+  // a mesma página na outra língua leva a pesquisa e a âncora (/obrigado/?e=…&c=…, /procurar/?q=…): não se perde ao trocar
+  const comOResto = (href, resto) => (resto ? href.split('#')[0] + resto : href);
+  $$('.linguas a[href]').forEach((a) => a.setAttribute('href', comOResto(a.getAttribute('href'), location.search + location.hash)));
   // o «PT · EN · FR»: escolher uma língua guarda-a, em todas as páginas
   $$('.linguas a[hreflang]').forEach((a) => a.addEventListener('click', () => guardarLingua(a.getAttribute('hreflang').toLowerCase().split('-')[0])));
   if (LINGUA === 'pt') {
