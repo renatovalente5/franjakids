@@ -39,5 +39,91 @@
   },
   "destaque": false,
   "publicado": true,
-  "ordem": 370
+  "ordem": 370,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Personalised Surprise Box",
+        "h": "4dc1641db33e",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A personalised box with a special message to announce a pregnancy or surprise someone you love.",
+        "h": "5fb08053c392",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Your message",
+        "h": "ddd880c9de99",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Write the phrase and whether it goes inside or outside the lid. For both, say which goes where.",
+        "h": "ea87be43dde8",
+        "auto": true
+      },
+      "opcoes.Onde queres a personalização?": {
+        "t": "Where would you like the message?",
+        "h": "8a7da9166593",
+        "auto": true
+      },
+      "opcoes.Onde queres a personalização?.Exterior da tampa": {
+        "t": "Outside of the lid",
+        "h": "9d3907bb7903",
+        "auto": true
+      },
+      "opcoes.Onde queres a personalização?.Interior da tampa": {
+        "t": "Inside of the lid",
+        "h": "a99bcabfc144",
+        "auto": true
+      },
+      "opcoes.Onde queres a personalização?.Exterior e interior ds tampa": {
+        "t": "Outside and inside of the lid",
+        "h": "b00b342e350f",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Boîte surprise personnalisée",
+        "h": "4dc1641db33e",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Une boîte personnalisée avec un message spécial pour annoncer une grossesse ou surprendre quelqu’un que vous aimez.",
+        "h": "5fb08053c392",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Message à personnaliser",
+        "h": "ddd880c9de99",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Indiquez la phrase et l’endroit : intérieur ou extérieur du couvercle. Pour les deux, précisez.",
+        "h": "ea87be43dde8",
+        "auto": true
+      },
+      "opcoes.Onde queres a personalização?": {
+        "t": "Où souhaitez-vous le message ?",
+        "h": "8a7da9166593",
+        "auto": true
+      },
+      "opcoes.Onde queres a personalização?.Exterior da tampa": {
+        "t": "Extérieur du couvercle",
+        "h": "9d3907bb7903",
+        "auto": true
+      },
+      "opcoes.Onde queres a personalização?.Interior da tampa": {
+        "t": "Intérieur du couvercle",
+        "h": "a99bcabfc144",
+        "auto": true
+      },
+      "opcoes.Onde queres a personalização?.Exterior e interior ds tampa": {
+        "t": "Extérieur et intérieur du couvercle",
+        "h": "b00b342e350f",
+        "auto": true
+      }
+    }
+  }
 }

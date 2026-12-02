@@ -31,5 +31,51 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 310
+  "ordem": 310,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Autumn-Winter Set | 2 Pieces",
+        "h": "984f323ca6fb",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A 2-piece set in 100% cotton, soft and cosy, ideal for keeping your baby comfortable on colder days. Available in 3 colours. 🤍",
+        "h": "9e6b9a38ddaf",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% cotton",
+        "h": "d08ace75c542",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "Can be embroidered with a name",
+        "h": "ad1757adc28e",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Ensemble automne-hiver | 2 pièces",
+        "h": "984f323ca6fb",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Ensemble 2 pièces 100 % coton, doux et douillet, idéal pour le confort de votre bébé les jours les plus froids. Disponible en 3 couleurs. 🤍",
+        "h": "9e6b9a38ddaf",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % coton",
+        "h": "d08ace75c542",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "Peut être brodé d’un prénom",
+        "h": "ad1757adc28e",
+        "auto": true
+      }
+    }
+  }
 }

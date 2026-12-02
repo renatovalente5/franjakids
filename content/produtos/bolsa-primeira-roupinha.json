@@ -35,5 +35,71 @@
   },
   "destaque": false,
   "publicado": true,
-  "ordem": 330
+  "ordem": 330,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Primeira Roupinha Bag | Embroidered",
+        "h": "190e1b010661",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A delicate little bag to keep your baby’s first outfit in and take to the hospital. A special touch for an unforgettable moment! 🤍",
+        "h": "133163223fa7",
+        "auto": true
+      },
+      "frase": {
+        "t": "My first outfit",
+        "h": "d9b75fe58d27",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Personalise the bag with your baby’s name",
+        "h": "2b1797644d5b",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "The name you would like printed.",
+        "h": "1928c1c02605",
+        "auto": true
+      },
+      "personalizacao.opcional": {
+        "t": "Print a name",
+        "h": "533e5a141a62",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Pochette Primeira Roupinha | Brodée",
+        "h": "190e1b010661",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Une petite pochette délicate pour ranger la première tenue de votre bébé et l’emporter à la maternité. Un détail spécial pour un moment inoubliable ! 🤍",
+        "h": "133163223fa7",
+        "auto": true
+      },
+      "frase": {
+        "t": "Ma première tenue",
+        "h": "d9b75fe58d27",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Personnalisation de la pochette avec le prénom de bébé",
+        "h": "2b1797644d5b",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Le prénom à imprimer.",
+        "h": "1928c1c02605",
+        "auto": true
+      },
+      "personalizacao.opcional": {
+        "t": "Imprimer un prénom",
+        "h": "533e5a141a62",
+        "auto": true
+      }
+    }
+  }
 }

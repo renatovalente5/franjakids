@@ -47,5 +47,101 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 380
+  "ordem": 380,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Wooden Plaque | O Meu Primeiro...",
+        "h": "092e492fb32c",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A special keepsake to treasure your baby’s first moments forever! 🤎 Little wooden plaques, ideal for photos of the first Mother’s Day, Father’s Day, Christmas and other special dates.",
+        "h": "9186e26099f9",
+        "auto": true
+      },
+      "opcoes.Data": {
+        "t": "Occasion",
+        "h": "cec3a9b89b2e",
+        "auto": true
+      },
+      "opcoes.Data.Dia do Pai": {
+        "t": "Dia do Pai (Father’s Day)",
+        "h": "f007e3221095",
+        "auto": true
+      },
+      "opcoes.Data.Dia da Mãe": {
+        "t": "Dia da Mãe (Mother’s Day)",
+        "h": "697178732957",
+        "auto": true
+      },
+      "opcoes.Data.Páscoa": {
+        "t": "Páscoa (Easter)",
+        "h": "1b58d921c0ef",
+        "auto": true
+      },
+      "opcoes.Data.Natal": {
+        "t": "Natal (Christmas)",
+        "h": "ac6ce12fa954",
+        "auto": true
+      },
+      "opcoes.Data.Dia dos Namorados": {
+        "t": "Dia dos Namorados (Valentine’s Day)",
+        "h": "6a179fad17e5",
+        "auto": true
+      },
+      "opcoes.Data.Ano Novo": {
+        "t": "Ano Novo (New Year)",
+        "h": "742ca77a640f",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Plaque en bois | O Meu Primeiro...",
+        "h": "092e492fb32c",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Un souvenir spécial pour immortaliser les premiers moments de votre bébé ! 🤎 De petites plaques en bois, idéales pour les photos de la première fête des Mères ou des Pères, du premier Noël et d’autres dates spéciales.",
+        "h": "9186e26099f9",
+        "auto": true
+      },
+      "opcoes.Data": {
+        "t": "Occasion",
+        "h": "cec3a9b89b2e",
+        "auto": true
+      },
+      "opcoes.Data.Dia do Pai": {
+        "t": "Dia do Pai (Fête des Pères)",
+        "h": "f007e3221095",
+        "auto": true
+      },
+      "opcoes.Data.Dia da Mãe": {
+        "t": "Dia da Mãe (Fête des Mères)",
+        "h": "697178732957",
+        "auto": true
+      },
+      "opcoes.Data.Páscoa": {
+        "t": "Páscoa (Pâques)",
+        "h": "1b58d921c0ef",
+        "auto": true
+      },
+      "opcoes.Data.Natal": {
+        "t": "Natal (Noël)",
+        "h": "ac6ce12fa954",
+        "auto": true
+      },
+      "opcoes.Data.Dia dos Namorados": {
+        "t": "Dia dos Namorados (Saint-Valentin)",
+        "h": "6a179fad17e5",
+        "auto": true
+      },
+      "opcoes.Data.Ano Novo": {
+        "t": "Ano Novo (Nouvel An)",
+        "h": "742ca77a640f",
+        "auto": true
+      }
+    }
+  }
 }

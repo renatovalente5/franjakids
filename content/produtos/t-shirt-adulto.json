@@ -31,5 +31,41 @@
   },
   "destaque": false,
   "publicado": false,
-  "ordem": 250
+  "ordem": 250,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Personalised adult T-shirt",
+        "h": "888b9f01e4f1",
+        "auto": true
+      },
+      "resumo": {
+        "t": "To match the little ones: the phrase or name of your choice.",
+        "h": "50339df7b256",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Phrase or name",
+        "h": "f7a25b5ed8f2",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "T-shirt adulte personnalisé",
+        "h": "888b9f01e4f1",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Pour être assorti aux plus petits : la phrase ou le prénom de votre choix.",
+        "h": "50339df7b256",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Phrase ou prénom",
+        "h": "f7a25b5ed8f2",
+        "auto": true
+      }
+    }
+  }
 }

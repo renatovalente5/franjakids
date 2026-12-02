@@ -32,5 +32,71 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 240
+  "ordem": 240,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Kids’ T-shirt “Fui promovido a irmão mais velho”",
+        "h": "d4367e8502b7",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A loving, fun way to announce a baby’s arrival in the family and celebrate the most special promotion of all: becoming a big brother! Also available in a big sister version in shades of pink.",
+        "h": "51c06bfe9902",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% cotton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "opcoes.Texto": {
+        "t": "Text",
+        "h": "6df3d6661c09",
+        "auto": true
+      },
+      "opcoes.Texto.Irmão mais velho": {
+        "t": "Irmão mais velho (Big brother)",
+        "h": "c91c19692a89",
+        "auto": true
+      },
+      "opcoes.Texto.Irmã mais velha": {
+        "t": "Irmã mais velha (Big sister)",
+        "h": "e9413e3281f1",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "T-shirt enfant « Fui promovido a irmão mais velho »",
+        "h": "d4367e8502b7",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Une façon tendre et amusante d’annoncer l’arrivée d’un bébé dans la famille et de célébrer la plus belle des promotions : devenir grand frère ! Existe aussi en version grande sœur, dans des tons de rose.",
+        "h": "51c06bfe9902",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % coton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "opcoes.Texto": {
+        "t": "Texte",
+        "h": "6df3d6661c09",
+        "auto": true
+      },
+      "opcoes.Texto.Irmão mais velho": {
+        "t": "Irmão mais velho (Grand frère)",
+        "h": "c91c19692a89",
+        "auto": true
+      },
+      "opcoes.Texto.Irmã mais velha": {
+        "t": "Irmã mais velha (Grande sœur)",
+        "h": "e9413e3281f1",
+        "auto": true
+      }
+    }
+  }
 }

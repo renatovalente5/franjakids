@@ -92,5 +92,231 @@
   ],
   "destaque": true,
   "publicado": true,
-  "ordem": 60
+  "ordem": 60,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Body “O sonho da mãe + o desejo do pai” | Personalisable",
+        "h": "2d8c9da7a739",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A mum’s dream, a dad’s wish and a request full of love! ❤️ Personalise this body with a request from the grandparents, godparents, aunts and uncles or other relatives. Choose the heart colour too and make this announcement even more special.",
+        "h": "9175c571bbf6",
+        "auto": true
+      },
+      "frase": {
+        "t": "Mum’s dream + Dad’s wish + … = Baby on the way",
+        "h": "205e36caad1b",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% cotton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Your own request (optional)",
+        "h": "4dc777caeab3",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "If you chose ‘Other request’, write the phrase you would like here. E.g. O pedido da madrinha.",
+        "h": "2a7bb7ebdbb3",
+        "auto": true
+      },
+      "opcoes.Manga": {
+        "t": "Sleeves",
+        "h": "69fc4fcdf017",
+        "auto": true
+      },
+      "opcoes.Manga.Manga curta": {
+        "t": "Short sleeves",
+        "h": "1628706d4e49",
+        "auto": true
+      },
+      "opcoes.Manga.Manga comprida": {
+        "t": "Long sleeves",
+        "h": "8ba4778131d2",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha": {
+        "t": "Add a line",
+        "h": "ae751a50cc50",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha.Pedido dos Avós": {
+        "t": "Pedido dos Avós (Grandparents’ request)",
+        "h": "6f76a7fe7577",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha.Pedido dos Bisavós": {
+        "t": "Pedido dos Bisavós (Great-grandparents’ request)",
+        "h": "2867688bd712",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha.Pedido dos Padrinhos": {
+        "t": "Pedido dos Padrinhos (Godparents’ request)",
+        "h": "3137050b05ce",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha.Pedido dos Tios": {
+        "t": "Pedido dos Tios (Aunts and uncles’ request)",
+        "h": "1b0847555241",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha.Pedido dos Manos": {
+        "t": "Pedido dos Manos (Siblings’ request)",
+        "h": "5885eda0829d",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha.Outro Pedido": {
+        "t": "Other request",
+        "h": "788118937cd4",
+        "auto": true
+      },
+      "opcoes.Cor do Coração": {
+        "t": "Heart colour",
+        "h": "060f08aa4910",
+        "auto": true
+      },
+      "opcoes.Cor do Coração.Amarelo": {
+        "t": "Yellow",
+        "h": "1875203bcdcc",
+        "auto": true
+      },
+      "opcoes.Cor do Coração.Rosa": {
+        "t": "Pink",
+        "h": "75f9577a1637",
+        "auto": true
+      },
+      "opcoes.Cor do Coração.Azul": {
+        "t": "Blue",
+        "h": "b0bf526b23af",
+        "auto": true
+      },
+      "opcoes.Cor do Coração.Rosa e Azul": {
+        "t": "Pink and blue",
+        "h": "49ab6d99c74f",
+        "auto": true
+      },
+      "opcoes.Cor do Coração.Vermelho": {
+        "t": "Red",
+        "h": "6741b8b5e1c2",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Body « O sonho da mãe + o desejo do pai » | Personnalisable",
+        "h": "2d8c9da7a739",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Un rêve de maman, un souhait de papa et une demande pleine d’amour ! ❤️ Personnalisez ce body avec la demande des grands-parents, du parrain et de la marraine, des oncles et tantes ou d’autres proches. Choisissez aussi la couleur du cœur pour une annonce encore plus spéciale.",
+        "h": "9175c571bbf6",
+        "auto": true
+      },
+      "frase": {
+        "t": "Le rêve de maman + le souhait de papa + … = bébé en route",
+        "h": "205e36caad1b",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % coton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Demande personnalisée (facultatif)",
+        "h": "4dc777caeab3",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Si vous avez choisi « Autre demande », indiquez ici la phrase souhaitée. Ex. : O pedido da madrinha.",
+        "h": "2a7bb7ebdbb3",
+        "auto": true
+      },
+      "opcoes.Manga": {
+        "t": "Manches",
+        "h": "69fc4fcdf017",
+        "auto": true
+      },
+      "opcoes.Manga.Manga curta": {
+        "t": "Manches courtes",
+        "h": "1628706d4e49",
+        "auto": true
+      },
+      "opcoes.Manga.Manga comprida": {
+        "t": "Manches longues",
+        "h": "8ba4778131d2",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha": {
+        "t": "Ajouter une ligne",
+        "h": "ae751a50cc50",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha.Pedido dos Avós": {
+        "t": "Pedido dos Avós (Demande des grands-parents)",
+        "h": "6f76a7fe7577",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha.Pedido dos Bisavós": {
+        "t": "Pedido dos Bisavós (Demande des arrière-grands-parents)",
+        "h": "2867688bd712",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha.Pedido dos Padrinhos": {
+        "t": "Pedido dos Padrinhos (Demande du parrain et de la marraine)",
+        "h": "3137050b05ce",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha.Pedido dos Tios": {
+        "t": "Pedido dos Tios (Demande des oncles et tantes)",
+        "h": "1b0847555241",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha.Pedido dos Manos": {
+        "t": "Pedido dos Manos (Demande des frères et sœurs)",
+        "h": "5885eda0829d",
+        "auto": true
+      },
+      "opcoes.Juntar uma escolha.Outro Pedido": {
+        "t": "Autre demande",
+        "h": "788118937cd4",
+        "auto": true
+      },
+      "opcoes.Cor do Coração": {
+        "t": "Couleur du cœur",
+        "h": "060f08aa4910",
+        "auto": true
+      },
+      "opcoes.Cor do Coração.Amarelo": {
+        "t": "Jaune",
+        "h": "1875203bcdcc",
+        "auto": true
+      },
+      "opcoes.Cor do Coração.Rosa": {
+        "t": "Rose",
+        "h": "75f9577a1637",
+        "auto": true
+      },
+      "opcoes.Cor do Coração.Azul": {
+        "t": "Bleu",
+        "h": "b0bf526b23af",
+        "auto": true
+      },
+      "opcoes.Cor do Coração.Rosa e Azul": {
+        "t": "Rose et bleu",
+        "h": "49ab6d99c74f",
+        "auto": true
+      },
+      "opcoes.Cor do Coração.Vermelho": {
+        "t": "Rouge",
+        "h": "6741b8b5e1c2",
+        "auto": true
+      }
+    }
+  }
 }

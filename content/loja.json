@@ -47,5 +47,111 @@
     "morada": "Alameda Aquilino Ribeiro, Edifício 6, Entrada 288, Casa 22, 4100-083 Porto",
     "email": "geral@franjakids.com",
     "telefone": "+351 910 403 325"
+  },
+  "i18n": {
+    "en": {
+      "slogan": {
+        "t": "Little details, big stories.",
+        "h": "e450baf8f8a0",
+        "auto": true
+      },
+      "descricao": {
+        "t": "Franja Kids is a brand for babies, children and families. Discover little outfits, accessories, gifts and personalised pieces, made with love and attention to every detail. We turn special moments into unforgettable memories.",
+        "h": "90d9d90eb3ee",
+        "auto": true
+      },
+      "producao": {
+        "t": "1 to 2 weeks",
+        "h": "18df9387eb81",
+        "auto": true
+      },
+      "preparacao": {
+        "t": "2 to 3 working days",
+        "h": "1dbde839f9b4",
+        "auto": true
+      },
+      "entrega.prazoContinente": {
+        "t": "2 working days",
+        "h": "bd5c13c5c804",
+        "auto": true
+      },
+      "entrega.continente.nome": {
+        "t": "Mainland Portugal",
+        "h": "4a9cbd241da5",
+        "auto": true
+      },
+      "entrega.ilhas.nome": {
+        "t": "Azores and Madeira",
+        "h": "ced95eb3c210",
+        "auto": true
+      },
+      "entrega.ue.nome": {
+        "t": "European Union",
+        "h": "eb1f135f09df",
+        "auto": true
+      },
+      "entrega.estrangeiro.nome": {
+        "t": "Rest of the world",
+        "h": "064e7e58e587",
+        "auto": true
+      },
+      "entrega.mao.nome": {
+        "t": "Collection in person — Valongo",
+        "h": "22eb84d0fdd2",
+        "auto": true
+      }
+    },
+    "fr": {
+      "slogan": {
+        "t": "Petits détails, grandes histoires.",
+        "h": "e450baf8f8a0",
+        "auto": true
+      },
+      "descricao": {
+        "t": "Franja Kids est une marque dédiée aux bébés, aux enfants et aux familles. Découvrez de petits vêtements, des accessoires, des cadeaux et des articles personnalisés, créés avec amour et avec soin dans chaque détail. Nous transformons les moments spéciaux en souvenirs inoubliables.",
+        "h": "90d9d90eb3ee",
+        "auto": true
+      },
+      "producao": {
+        "t": "1 à 2 semaines",
+        "h": "18df9387eb81",
+        "auto": true
+      },
+      "preparacao": {
+        "t": "2 à 3 jours ouvrés",
+        "h": "1dbde839f9b4",
+        "auto": true
+      },
+      "entrega.prazoContinente": {
+        "t": "2 jours ouvrés",
+        "h": "bd5c13c5c804",
+        "auto": true
+      },
+      "entrega.continente.nome": {
+        "t": "Portugal continental",
+        "h": "4a9cbd241da5",
+        "auto": true
+      },
+      "entrega.ilhas.nome": {
+        "t": "Açores et Madère",
+        "h": "ced95eb3c210",
+        "auto": true
+      },
+      "entrega.ue.nome": {
+        "t": "Union européenne",
+        "h": "eb1f135f09df",
+        "auto": true
+      },
+      "entrega.estrangeiro.nome": {
+        "t": "Reste du monde",
+        "h": "064e7e58e587",
+        "auto": true
+      },
+      "entrega.mao.nome": {
+        "t": "Retrait en main propre — Valongo",
+        "h": "22eb84d0fdd2",
+        "auto": true
+      }
+    }
   }
 }

@@ -64,5 +64,81 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 260
+  "ordem": 260,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Personalised hoodie with a name",
+        "h": "8c7ae740d155",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Hoodie with a brushed fleece inside, soft and comfortable, personalised with the name of your choice. Available in several colours and sizes for children and adults, perfect for matching as a family.\n\nThe price shown is for one personalised sweatshirt.",
+        "h": "751ecd8714ab",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% polyester",
+        "h": "97acc97aec95",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "Brushed fleece inside",
+        "h": "d7ab675e5086",
+        "auto": true
+      },
+      "detalhes.2": {
+        "t": "Hood and front pocket",
+        "h": "74944890ac64",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Name to print",
+        "h": "d7ee733272ce",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Write the name exactly as you want it on the sweatshirt, including accents.",
+        "h": "e91e84dcb2ed",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Sweat à capuche personnalisé avec prénom",
+        "h": "8c7ae740d155",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Sweat à capuche molletonné à l’intérieur, doux et confortable, personnalisé avec le prénom de votre choix. Disponible en plusieurs couleurs et tailles pour enfants et adultes, idéal pour être assortis en famille.\n\nLe prix affiché correspond à un sweat personnalisé.",
+        "h": "751ecd8714ab",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % polyester",
+        "h": "97acc97aec95",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "Intérieur molletonné",
+        "h": "d7ab675e5086",
+        "auto": true
+      },
+      "detalhes.2": {
+        "t": "Capuche et poche avant",
+        "h": "74944890ac64",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Prénom à personnaliser",
+        "h": "d7ee733272ce",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Écrivez le prénom exactement comme il doit apparaître sur le sweat, accents compris.",
+        "h": "e91e84dcb2ed",
+        "auto": true
+      }
+    }
+  }
 }

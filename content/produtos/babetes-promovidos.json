@@ -34,5 +34,71 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 280
+  "ordem": 280,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Bib | Promovidos a…",
+        "h": "4b8c26ba20ab",
+        "auto": true
+      },
+      "resumo": {
+        "t": "An original, loving way to announce a pregnancy and surprise the soon-to-be grandparents, aunts and uncles, godparents or great-grandparents with unforgettable news.",
+        "h": "63a7df7719e5",
+        "auto": true
+      },
+      "frase": {
+        "t": "Promoted to…",
+        "h": "bec2b5d6763d",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% cotton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Who is being promoted?",
+        "h": "c7564d066618",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "E.g. Avó, Avós, Tia, Tios, Padrinhos, Bisavós, etc.",
+        "h": "e3cd6debe734",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Bavoir | Promovidos a…",
+        "h": "4b8c26ba20ab",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Une façon originale et tendre d’annoncer une grossesse et de surprendre les futurs grands-parents, oncles et tantes, parrains et marraines ou arrière-grands-parents avec une nouvelle inoubliable.",
+        "h": "63a7df7719e5",
+        "auto": true
+      },
+      "frase": {
+        "t": "Promus au rang de…",
+        "h": "bec2b5d6763d",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % coton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Qui sera promu ?",
+        "h": "c7564d066618",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Ex. : Avó, Avós, Tia, Tios, Padrinhos, Bisavós, etc.",
+        "h": "e3cd6debe734",
+        "auto": true
+      }
+    }
+  }
 }

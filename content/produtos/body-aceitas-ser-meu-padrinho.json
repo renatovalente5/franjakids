@@ -37,5 +37,101 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 100
+  "ordem": 100,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Body “Aceitas ser meu padrinho?” | Personalised",
+        "h": "bd4b9e737283",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A special invitation for someone who will have a unique place in your baby’s life. Personalise this body with the godfather-to-be’s name and surprise him with a request he will never forget. 💙",
+        "h": "cb626eec34ad",
+        "auto": true
+      },
+      "frase": {
+        "t": "…, will you be my godfather? Yes or no?",
+        "h": "e8ab899ecec9",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% cotton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Godfather-to-be’s name",
+        "h": "678938a6e8c3",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "E.g. Diogo",
+        "h": "bc41461c84f4",
+        "auto": true
+      },
+      "opcoes.Manga": {
+        "t": "Sleeves",
+        "h": "69fc4fcdf017",
+        "auto": true
+      },
+      "opcoes.Manga.Manga curta": {
+        "t": "Short sleeves",
+        "h": "1628706d4e49",
+        "auto": true
+      },
+      "opcoes.Manga.Manga comprida": {
+        "t": "Long sleeves",
+        "h": "8ba4778131d2",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Body « Aceitas ser meu padrinho? » | Personnalisé",
+        "h": "bd4b9e737283",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Une invitation spéciale pour quelqu’un qui aura une place unique dans la vie de votre bébé. Personnalisez ce body avec le prénom du futur parrain et surprenez-le avec une demande inoubliable. 💙",
+        "h": "cb626eec34ad",
+        "auto": true
+      },
+      "frase": {
+        "t": "…, veux-tu être mon parrain ? Oui ou non ?",
+        "h": "e8ab899ecec9",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % coton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Prénom du futur parrain",
+        "h": "678938a6e8c3",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Ex. : Diogo",
+        "h": "bc41461c84f4",
+        "auto": true
+      },
+      "opcoes.Manga": {
+        "t": "Manches",
+        "h": "69fc4fcdf017",
+        "auto": true
+      },
+      "opcoes.Manga.Manga curta": {
+        "t": "Manches courtes",
+        "h": "1628706d4e49",
+        "auto": true
+      },
+      "opcoes.Manga.Manga comprida": {
+        "t": "Manches longues",
+        "h": "8ba4778131d2",
+        "auto": true
+      }
+    }
+  }
 }

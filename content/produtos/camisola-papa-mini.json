@@ -72,5 +72,91 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 270
+  "ordem": 270,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Hoodies “Mamã, Papá e Mini”",
+        "h": "5c3cc7e33993",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Hoodies with a brushed fleece inside, comfortable and perfect for matching as a family. Available in “Mamã” (Mum), “Papá” (Dad) and “Mini” versions, in several colours and sizes. Personalisation included. Sold individually.",
+        "h": "a0b5ac5f9c1b",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% polyester",
+        "h": "97acc97aec95",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "Brushed fleece inside",
+        "h": "a8babdd89bf1",
+        "auto": true
+      },
+      "detalhes.2": {
+        "t": "Hood and front pocket",
+        "h": "74944890ac64",
+        "auto": true
+      },
+      "opcoes.Modelo": {
+        "t": "Design",
+        "h": "a5ab3212dad1",
+        "auto": true
+      },
+      "opcoes.Modelo.Mamã": {
+        "t": "Mamã (Mum)",
+        "h": "a3834aae1c25",
+        "auto": true
+      },
+      "opcoes.Modelo.Papá": {
+        "t": "Papá (Dad)",
+        "h": "fe4cc6cb53a2",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Sweats à capuche « Mamã, Papá e Mini »",
+        "h": "5c3cc7e33993",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Sweats à capuche molletonnés et confortables, parfaits pour être assortis en famille. Disponibles en versions « Mamã » (Maman), « Papá » (Papa) et « Mini », en plusieurs couleurs et tailles. Personnalisation incluse. Vendus à l’unité.",
+        "h": "a0b5ac5f9c1b",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % polyester",
+        "h": "97acc97aec95",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "Intérieur molletonné",
+        "h": "a8babdd89bf1",
+        "auto": true
+      },
+      "detalhes.2": {
+        "t": "Capuche et poche avant",
+        "h": "74944890ac64",
+        "auto": true
+      },
+      "opcoes.Modelo": {
+        "t": "Modèle",
+        "h": "a5ab3212dad1",
+        "auto": true
+      },
+      "opcoes.Modelo.Mamã": {
+        "t": "Mamã (Maman)",
+        "h": "a3834aae1c25",
+        "auto": true
+      },
+      "opcoes.Modelo.Papá": {
+        "t": "Papá (Papa)",
+        "h": "fe4cc6cb53a2",
+        "auto": true
+      }
+    }
+  }
 }

@@ -31,5 +31,81 @@
   ],
   "destaque": true,
   "publicado": true,
-  "ordem": 210
+  "ordem": 210,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "T-shirt “Eu posso ser tudo o que eu quiser”",
+        "h": "11e59ce198af",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A t-shirt that inspires little ones to dream without limits, with illustrations of different professions. Available in a girl or boy version.",
+        "h": "4c4113b3ccab",
+        "auto": true
+      },
+      "frase": {
+        "t": "I can be anything I want",
+        "h": "00a5b07b1b66",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% cotton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "opcoes.Desenho": {
+        "t": "Illustration",
+        "h": "244c968a7a0b",
+        "auto": true
+      },
+      "opcoes.Desenho.Menina": {
+        "t": "Girl",
+        "h": "c28fc07c90b7",
+        "auto": true
+      },
+      "opcoes.Desenho.Menino": {
+        "t": "Boy",
+        "h": "f1e5aa1f5b1d",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "T-shirt « Eu posso ser tudo o que eu quiser »",
+        "h": "11e59ce198af",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Un t-shirt qui inspire les plus petits à rêver sans limites, avec des illustrations de différents métiers. Disponible en version fille ou garçon.",
+        "h": "4c4113b3ccab",
+        "auto": true
+      },
+      "frase": {
+        "t": "Je peux être tout ce que je veux",
+        "h": "00a5b07b1b66",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % coton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "opcoes.Desenho": {
+        "t": "Illustration",
+        "h": "244c968a7a0b",
+        "auto": true
+      },
+      "opcoes.Desenho.Menina": {
+        "t": "Fille",
+        "h": "c28fc07c90b7",
+        "auto": true
+      },
+      "opcoes.Desenho.Menino": {
+        "t": "Garçon",
+        "h": "f1e5aa1f5b1d",
+        "auto": true
+      }
+    }
+  }
 }

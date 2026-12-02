@@ -52,5 +52,51 @@
   ],
   "destaque": true,
   "publicado": true,
-  "ordem": 300
+  "ordem": 300,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Knitted Set | Cardigan, Hat and Mittens",
+        "h": "2b0fc1a4fb57",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A cosy, delicate 3-piece knitted set, perfect for keeping your baby snug on colder days. Available in 7 colours. 🤍",
+        "h": "e8488fc5baeb",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "Cardigan, pompom hat and mittens",
+        "h": "61bb83f6e75b",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "One size (0/3 months)",
+        "h": "c0de485e0a4f",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Ensemble en tricot | Gilet, bonnet et moufles",
+        "h": "2b0fc1a4fb57",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Un ensemble en tricot de 3 pièces, douillet et délicat, parfait pour emmitoufler votre bébé les jours les plus froids. Disponible en 7 couleurs. 🤍",
+        "h": "e8488fc5baeb",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "Gilet, bonnet à pompon et moufles",
+        "h": "61bb83f6e75b",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "Taille unique (0/3 mois)",
+        "h": "c0de485e0a4f",
+        "auto": true
+      }
+    }
+  }
 }

@@ -30,5 +30,61 @@
   ],
   "destaque": true,
   "publicado": true,
-  "ordem": 320
+  "ordem": 320,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Christmas Set | Boy and Girl",
+        "h": "5b1e9cadc486",
+        "auto": true
+      },
+      "resumo": {
+        "t": "The charm of Christmas in a set full of tenderness! ❤️ Shorts with braces for boys and a dress for girls, perfect for celebrating this very special time of year.",
+        "h": "2391c989a299",
+        "auto": true
+      },
+      "opcoes.Modelo": {
+        "t": "Style",
+        "h": "a5ab3212dad1",
+        "auto": true
+      },
+      "opcoes.Modelo.Menino: camisa e calção de alças": {
+        "t": "Boy: shirt and shorts with braces",
+        "h": "04184aa6c99d",
+        "auto": true
+      },
+      "opcoes.Modelo.Menina: vestido": {
+        "t": "Girl: dress",
+        "h": "383c029bcd6f",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Ensemble de Noël | Garçon et fille",
+        "h": "5b1e9cadc486",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Toute la magie de Noël dans un ensemble plein de tendresse ! ❤️ Short à bretelles pour les garçons et robe pour les filles, parfaits pour célébrer cette période si spéciale.",
+        "h": "2391c989a299",
+        "auto": true
+      },
+      "opcoes.Modelo": {
+        "t": "Modèle",
+        "h": "a5ab3212dad1",
+        "auto": true
+      },
+      "opcoes.Modelo.Menino: camisa e calção de alças": {
+        "t": "Garçon : chemise et short à bretelles",
+        "h": "04184aa6c99d",
+        "auto": true
+      },
+      "opcoes.Modelo.Menina: vestido": {
+        "t": "Fille : robe",
+        "h": "383c029bcd6f",
+        "auto": true
+      }
+    }
+  }
 }

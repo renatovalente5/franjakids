@@ -50,5 +50,121 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 30
+  "ordem": 30,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Body Baby 2027 | Pregnancy Announcement",
+        "h": "d7aa861b0054",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A sweet, special way to announce your baby’s arrival in 2027! Available in two designs, with or without the family surname. 🤍",
+        "h": "651e441b666d",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% cotton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Family surname (optional)",
+        "h": "47ee1817c299",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "E.g. Silva. Leave blank if you only want “Baby 2027”.",
+        "h": "f147843b4b83",
+        "auto": true
+      },
+      "opcoes.Manga": {
+        "t": "Sleeves",
+        "h": "69fc4fcdf017",
+        "auto": true
+      },
+      "opcoes.Manga.Manga curta": {
+        "t": "Short sleeves",
+        "h": "1628706d4e49",
+        "auto": true
+      },
+      "opcoes.Manga.Manga comprida": {
+        "t": "Long sleeves",
+        "h": "8ba4778131d2",
+        "auto": true
+      },
+      "opcoes.Escolha o seu modelo": {
+        "t": "Choose your design",
+        "h": "fd198a107705",
+        "auto": true
+      },
+      "opcoes.Escolha o seu modelo.Modelo 1 — 1.ª fotografia": {
+        "t": "Design 1 — 1st photo",
+        "h": "f0f07ba29e31",
+        "auto": true
+      },
+      "opcoes.Escolha o seu modelo.Modelo 2 — 2.ª fotografia": {
+        "t": "Design 2 — 2nd photo",
+        "h": "b88781dd72ce",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Body Baby 2027 | Annonce de grossesse",
+        "h": "d7aa861b0054",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Une façon douce et spéciale d’annoncer l’arrivée de votre bébé en 2027 ! Disponible en deux modèles, avec ou sans le nom de famille. 🤍",
+        "h": "651e441b666d",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % coton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Nom de famille (facultatif)",
+        "h": "47ee1817c299",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Ex. : Silva. Laissez vide si vous souhaitez seulement « Baby 2027 ».",
+        "h": "f147843b4b83",
+        "auto": true
+      },
+      "opcoes.Manga": {
+        "t": "Manches",
+        "h": "69fc4fcdf017",
+        "auto": true
+      },
+      "opcoes.Manga.Manga curta": {
+        "t": "Manches courtes",
+        "h": "1628706d4e49",
+        "auto": true
+      },
+      "opcoes.Manga.Manga comprida": {
+        "t": "Manches longues",
+        "h": "8ba4778131d2",
+        "auto": true
+      },
+      "opcoes.Escolha o seu modelo": {
+        "t": "Choisissez votre modèle",
+        "h": "fd198a107705",
+        "auto": true
+      },
+      "opcoes.Escolha o seu modelo.Modelo 1 — 1.ª fotografia": {
+        "t": "Modèle 1 — 1re photo",
+        "h": "f0f07ba29e31",
+        "auto": true
+      },
+      "opcoes.Escolha o seu modelo.Modelo 2 — 2.ª fotografia": {
+        "t": "Modèle 2 — 2e photo",
+        "h": "b88781dd72ce",
+        "auto": true
+      }
+    }
+  }
 }

@@ -64,5 +64,131 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 350
+  "ordem": 350,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Personalised hooded bath towel and muslin set",
+        "h": "889b0d95875d",
+        "auto": true
+      },
+      "resumo": {
+        "t": "An 80 × 80 cm hooded bath towel with a matching 60 × 60 cm muslin, personalised just the way you like.",
+        "h": "e0271ed79aeb",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "Towel 80 × 80 cm and muslin 60 × 60 cm",
+        "h": "b481e29aa8ae",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "100% cotton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Personalised name",
+        "h": "2270cd1e93e7",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Up to 15 letters",
+        "h": "c6b523c5a8f6",
+        "auto": true
+      },
+      "opcoes.Selecione o artigo": {
+        "t": "Choose the item",
+        "h": "38ff193da430",
+        "auto": true
+      },
+      "opcoes.Selecione o artigo.Fraldinha sem personalização": {
+        "t": "Muslin without personalisation",
+        "h": "93fda87c5bb0",
+        "auto": true
+      },
+      "opcoes.Selecione o artigo.Fraldinha personalizada": {
+        "t": "Personalised muslin",
+        "h": "b18ebf006d73",
+        "auto": true
+      },
+      "opcoes.Selecione o artigo.Toalha sem personalização": {
+        "t": "Towel without personalisation",
+        "h": "11d536e6a283",
+        "auto": true
+      },
+      "opcoes.Selecione o artigo.Toalha personalizada": {
+        "t": "Personalised towel",
+        "h": "e83bcf66a6f4",
+        "auto": true
+      },
+      "opcoes.Selecione o artigo.Conjunto de Toalha e Fraldinha sem personalização": {
+        "t": "Towel and muslin set without personalisation",
+        "h": "a7c372f84edb",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Ensemble serviette de bain à capuche et lange personnalisés",
+        "h": "889b0d95875d",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Serviette de bain à capuche de 80 × 80 cm avec un lange assorti de 60 × 60 cm, personnalisés selon vos envies.",
+        "h": "e0271ed79aeb",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "Serviette 80 × 80 cm et lange 60 × 60 cm",
+        "h": "b481e29aa8ae",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "100 % coton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Prénom personnalisé",
+        "h": "2270cd1e93e7",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Jusqu’à 15 lettres",
+        "h": "c6b523c5a8f6",
+        "auto": true
+      },
+      "opcoes.Selecione o artigo": {
+        "t": "Choisissez l’article",
+        "h": "38ff193da430",
+        "auto": true
+      },
+      "opcoes.Selecione o artigo.Fraldinha sem personalização": {
+        "t": "Lange sans personnalisation",
+        "h": "93fda87c5bb0",
+        "auto": true
+      },
+      "opcoes.Selecione o artigo.Fraldinha personalizada": {
+        "t": "Lange personnalisé",
+        "h": "b18ebf006d73",
+        "auto": true
+      },
+      "opcoes.Selecione o artigo.Toalha sem personalização": {
+        "t": "Serviette sans personnalisation",
+        "h": "11d536e6a283",
+        "auto": true
+      },
+      "opcoes.Selecione o artigo.Toalha personalizada": {
+        "t": "Serviette personnalisée",
+        "h": "e83bcf66a6f4",
+        "auto": true
+      },
+      "opcoes.Selecione o artigo.Conjunto de Toalha e Fraldinha sem personalização": {
+        "t": "Ensemble serviette et lange sans personnalisation",
+        "h": "a7c372f84edb",
+        "auto": true
+      }
+    }
+  }
 }

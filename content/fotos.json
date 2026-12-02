@@ -1,398 +1,1982 @@
 {
   "babetes-promovidos-2": {
     "alt": "Babetes com «Promovida a titia», «Promovida a prima» e «Promovidos a vovós»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Bibs with “Promovida a titia” (Promoted to auntie), “Promovida a prima” (Promoted to cousin) and “Promovidos a vovós” (Promoted to grandma and grandpa)",
+          "h": "9b76e3a51113",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Bavoirs avec « Promovida a titia » (Promue tata), « Promovida a prima » (Promue cousine) et « Promovidos a vovós » (Promus papi et mamie)",
+          "h": "9b76e3a51113",
+          "auto": true
+        }
+      }
+    }
   },
   "babygrow-com-nome-1": {
     "alt": "Babygrow branco com gola cor-de-rosa e o nome «Clara»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White Babygrow with a pink collar and the name “Clara”",
+          "h": "971baec235d0",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Babygrow blanc avec col rose et le prénom « Clara »",
+          "h": "971baec235d0",
+          "auto": true
+        }
+      }
+    }
   },
   "body-a-melhor-mae-do-mundo-1": {
     "alt": "Body com «A melhor mãe do mundo é a minha» e um globo",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “A melhor mãe do mundo é a minha” (The best mum in the world is mine) and a globe",
+          "h": "e1d94dcf20e3",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « A melhor mãe do mundo é a minha » (La meilleure maman du monde, c’est la mienne) et un globe",
+          "h": "e1d94dcf20e3",
+          "auto": true
+        }
+      }
+    }
   },
   "body-aceitas-ser-meu-padrinho-1": {
     "alt": "Body com «Primo Diogo, aceitas ser meu padrinho?»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “Primo Diogo, aceitas ser meu padrinho?” (Cousin Diogo, will you be my godfather?)",
+          "h": "e699aa50a7ab",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « Primo Diogo, aceitas ser meu padrinho? » (Cousin Diogo, veux-tu être mon parrain ?)",
+          "h": "e699aa50a7ab",
+          "auto": true
+        }
+      }
+    }
   },
   "body-aceitas-ser-minha-madrinha-2": {
     "alt": "Body com «Tenho um grande pedido para te fazer: queres ser a minha madrinha?» e um ursinho",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “Tenho um grande pedido para te fazer: queres ser a minha madrinha?” (I have a big favour to ask you: will you be my godmother?) and a teddy bear",
+          "h": "c692e3288b43",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « Tenho um grande pedido para te fazer: queres ser a minha madrinha? » (J’ai une grande demande à te faire : veux-tu être ma marraine ?) et un petit ourson",
+          "h": "c692e3288b43",
+          "auto": true
+        }
+      }
+    }
   },
   "body-baby-2027-1": {
     "alt": "Body com «Baby 2027» em letras douradas",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “Baby 2027” in gold letters",
+          "h": "4bce5107d922",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « Baby 2027 » en lettres dorées",
+          "h": "4bce5107d922",
+          "auto": true
+        }
+      }
+    }
   },
   "body-baby-2027-2": {
     "alt": "Body com «Baby Alves 2027», personalizado com o apelido",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “Baby Alves 2027”, personalised with the surname",
+          "h": "81026d735afd",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « Baby Alves 2027 », personnalisé avec le nom de famille",
+          "h": "81026d735afd",
+          "auto": true
+        }
+      }
+    }
   },
   "body-com-nome-1": {
     "alt": "Body de manga comprida com o nome «Raul» em letra manuscrita azul",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Long-sleeved Body with the name “Raul” in blue handwritten lettering",
+          "h": "cb6187828a77",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body à manches longues avec le prénom « Raul » en écriture manuscrite bleue",
+          "h": "cb6187828a77",
+          "auto": true
+        }
+      }
+    }
   },
   "body-dad-mini-1": {
     "alt": "Body branco «Mini» e t-shirt azul-escura «Dad», os dois com «est. 2026»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White “Mini” Body and dark blue “Dad” t-shirt, both with “est. 2026”",
+          "h": "209fb6467f5e",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body blanc « Mini » et t-shirt bleu foncé « Dad », tous deux avec « est. 2026 »",
+          "h": "209fb6467f5e",
+          "auto": true
+        }
+      }
+    }
   },
   "body-entre-dois-paises-1": {
     "alt": "Body com «Entre o samba e o fado eu nasci» e as bandeiras do Brasil e de Portugal",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “Entre o samba e o fado eu nasci” (I was born between samba and fado) and the flags of Brazil and Portugal",
+          "h": "8545b8ced142",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « Entre o samba e o fado eu nasci » (Je suis né(e) entre samba et fado) et les drapeaux du Brésil et du Portugal",
+          "h": "8545b8ced142",
+          "auto": true
+        }
+      }
+    }
   },
   "body-entre-dois-paises-2": {
     "alt": "Body com «Entre o forró e o fado eu nasci»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “Entre o forró e o fado eu nasci” (I was born between forró and fado)",
+          "h": "da5abda2aace",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « Entre o forró e o fado eu nasci » (Je suis né(e) entre forró et fado)",
+          "h": "da5abda2aace",
+          "auto": true
+        }
+      }
+    }
   },
   "body-familia-preparem-o-colinho-1": {
     "alt": "Body de manga comprida com «Família, preparem o colinho, pois estou a caminho!»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Long-sleeved Body with “Família, preparem o colinho, pois estou a caminho!” (Family, get ready for cuddles, because I’m on my way!)",
+          "h": "400684d854c9",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body à manches longues avec « Família, preparem o colinho, pois estou a caminho! » (Famille, préparez les câlins, car je suis en route !)",
+          "h": "400684d854c9",
+          "auto": true
+        }
+      }
+    }
   },
   "body-familia-preparem-o-colinho-2": {
     "alt": "Body com «Família, preparem o colinho porque estou a caminho» e um bebé desenhado",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “Família, preparem o colinho porque estou a caminho” (Family, get ready for cuddles, because I’m on my way) and a drawing of a baby",
+          "h": "b262ba801742",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « Família, preparem o colinho porque estou a caminho » (Famille, préparez les câlins, car je suis en route) et un bébé dessiné",
+          "h": "b262ba801742",
+          "auto": true
+        }
+      }
+    }
   },
   "body-o-meu-pai-nao-joga-padel-1": {
     "alt": "Body com «Sou a prova de que o meu pai não joga padel o tempo todo» e uma raquete",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “Sou a prova de que o meu pai não joga padel o tempo todo” (I’m the proof that my dad doesn’t play padel all the time) and a racket",
+          "h": "eb43bdc81780",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « Sou a prova de que o meu pai não joga padel o tempo todo » (Je suis la preuve que mon papa ne joue pas au padel tout le temps) et une raquette",
+          "h": "eb43bdc81780",
+          "auto": true
+        }
+      }
+    }
   },
   "body-o-sonho-da-mae-1": {
     "alt": "Body com «O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho” (Mum’s dream + Dad’s wish + big sister’s request = baby on the way)",
+          "h": "a9dab9fb3d2e",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho » (Le rêve de maman + le souhait de papa + la demande de grande sœur = bébé en route)",
+          "h": "a9dab9fb3d2e",
+          "auto": true
+        }
+      }
+    }
   },
   "body-o-sonho-da-mae-2": {
     "alt": "Body com «O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho» e uma data",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho” (Mum’s dream + Dad’s wish + big sister’s request = baby on the way) and a date",
+          "h": "656eaa2a95d4",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho » (Le rêve de maman + le souhait de papa + la demande de grande sœur = bébé en route) et une date",
+          "h": "656eaa2a95d4",
+          "auto": true
+        }
+      }
+    }
   },
   "body-prepara-o-colinho-avo-1": {
     "alt": "Body com «Prepara o colinho, avó, chego em 2027» e o desenho de uma avó com um bebé",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “Prepara o colinho, avó, chego em 2027” (Grandma, get ready for cuddles, I’m arriving in 2027) and a drawing of a grandma with a baby",
+          "h": "c6618e2e8753",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « Prepara o colinho, avó, chego em 2027 » (Grand-mère, prépare les câlins, j’arrive en 2027) et le dessin d’une grand-mère avec un bébé",
+          "h": "c6618e2e8753",
+          "auto": true
+        }
+      }
+    }
   },
   "body-prepara-o-colinho-avo-2": {
     "alt": "Body com «Preparem os colinhos, avós, chego em 2027»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “Preparem os colinhos, avós, chego em 2027” (Grandparents, get ready for cuddles, I’m arriving in 2027)",
+          "h": "847ed4b7a9cb",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « Preparem os colinhos, avós, chego em 2027 » (Grands-parents, préparez les câlins, j’arrive en 2027)",
+          "h": "847ed4b7a9cb",
+          "auto": true
+        }
+      }
+    }
   },
   "body-preparem-o-colinho-1": {
     "alt": "Body branco com «Preparem o colinho» e um coração vermelho",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White Body with “Preparem o colinho” (Get ready for cuddles) and a red heart",
+          "h": "a5102e346dc2",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body blanc avec « Preparem o colinho » (Préparez les câlins) et un cœur rouge",
+          "h": "a5102e346dc2",
+          "auto": true
+        }
+      }
+    }
   },
   "body-promovida-a-irma-1": {
     "alt": "Body com «Promovida a irmã mais fixe» e a data 04/07/2026",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “Promovida a irmã mais fixe” (Promoted to coolest sister) and the date 04/07/2026",
+          "h": "75f2d082699b",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « Promovida a irmã mais fixe » (Promue sœur la plus cool) et la date 04/07/2026",
+          "h": "75f2d082699b",
+          "auto": true
+        }
+      }
+    }
   },
   "bolsa-primeira-roupinha-1": {
     "alt": "Bolsa branca com acabamento azul e «A minha primeira roupinha» bordado",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White bag with blue trim and “A minha primeira roupinha” (My first outfit) embroidered on it",
+          "h": "9d3804f598f8",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Pochette blanche avec finition bleue et « A minha primeira roupinha » (Ma première tenue) brodé",
+          "h": "9d3804f598f8",
+          "auto": true
+        }
+      }
+    }
   },
   "bolsa-primeira-roupinha-2": {
     "alt": "Bolsa branca com acabamento cor-de-rosa",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White bag with pink trim",
+          "h": "3de9693a4f3f",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Pochette blanche avec finition rose",
+          "h": "3de9693a4f3f",
+          "auto": true
+        }
+      }
+    }
   },
   "bolsa-primeira-roupinha-3": {
     "alt": "Bolsa branca com acabamento pérola",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White bag with pearl trim",
+          "h": "55fa1ca3c58f",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Pochette blanche avec finition perle",
+          "h": "55fa1ca3c58f",
+          "auto": true
+        }
+      }
+    }
   },
   "box-franja-1": {
     "alt": "Box Franja cor-de-rosa, com manta, carapins, escova, placa de madeira e roca de croché",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Pink Box Franja with a blanket, booties, a brush, a wooden plaque and a crochet rattle",
+          "h": "e1b90568a1e3",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Box Franja rose, avec couverture, chaussons, brosse, plaque en bois et hochet au crochet",
+          "h": "e1b90568a1e3",
+          "auto": true
+        }
+      }
+    }
   },
   "box-franja-2": {
     "alt": "Box Franja azul",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Blue Box Franja",
+          "h": "45a4e99778b7",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Box Franja bleue",
+          "h": "45a4e99778b7",
+          "auto": true
+        }
+      }
+    }
   },
   "box-franja-3": {
     "alt": "Box Franja pérola",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Pearl Box Franja",
+          "h": "5e824bbce811",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Box Franja perle",
+          "h": "5e824bbce811",
+          "auto": true
+        }
+      }
+    }
   },
   "box-franja-4": {
     "alt": "Box Franja branca",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White Box Franja",
+          "h": "2c12bf7d8fde",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Box Franja blanche",
+          "h": "2c12bf7d8fde",
+          "auto": true
+        }
+      }
+    }
   },
   "caixa-surpresa-1": {
     "alt": "Caixa de cartão com «Abram devagar… Prometemos que vão sorrir… É amor!» na tampa",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Cardboard box with “Abram devagar… Prometemos que vão sorrir… É amor!” (Open slowly… We promise you will smile… It’s love!) on the lid",
+          "h": "e7a29ed5b87c",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Boîte en carton avec « Abram devagar… Prometemos que vão sorrir… É amor! » (Ouvrez doucement… Promis, vous allez sourire… C’est l’amour !) sur le couvercle",
+          "h": "e7a29ed5b87c",
+          "auto": true
+        }
+      }
+    }
   },
   "caixa-surpresa-2": {
     "alt": "Caixa com «Vais ser avó» na tampa e um body lá dentro",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Box with “Vais ser avó” (You’re going to be a grandma) on the lid and a body inside",
+          "h": "9372c63b44cd",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Boîte avec « Vais ser avó » (Tu vas être grand-mère) sur le couvercle et un body à l’intérieur",
+          "h": "9372c63b44cd",
+          "auto": true
+        }
+      }
+    }
   },
   "camisola-com-nome-1": {
     "alt": "Duas camisolas cor-de-rosa com carapuço com os nomes «Juliana» e «Carolina»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Two pink hoodies with the names “Juliana” and “Carolina”",
+          "h": "fb460aa91f93",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Deux sweats à capuche roses avec les prénoms « Juliana » et « Carolina »",
+          "h": "fb460aa91f93",
+          "auto": true
+        }
+      }
+    }
   },
   "camisola-com-nome-3": {
     "alt": "Camisolas azul e cor-de-rosa com os nomes «Gustavo» e «Carolina»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Blue and pink sweatshirts with the names “Gustavo” and “Carolina”",
+          "h": "998c451b7969",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Sweats bleu et rose avec les prénoms « Gustavo » et « Carolina »",
+          "h": "998c451b7969",
+          "auto": true
+        }
+      }
+    }
   },
   "camisola-papa-mini-1": {
     "alt": "Duas camisolas azul-escuras com carapuço, «Papa» e «Mini»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Two dark blue hoodies, “Papa” and “Mini”",
+          "h": "c87ed0d828b2",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Deux sweats à capuche bleu foncé, « Papa » et « Mini »",
+          "h": "c87ed0d828b2",
+          "auto": true
+        }
+      }
+    }
   },
   "conjunto-de-malha-tres-pecas-1": {
     "alt": "Conjunto de malha azul: casaco, gorro com pompom e luvas",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Blue knitted set: cardigan, pompom hat and mittens",
+          "h": "044c444f9878",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble en tricot bleu : gilet, bonnet à pompon et moufles",
+          "h": "044c444f9878",
+          "auto": true
+        }
+      }
+    }
   },
   "conjunto-de-malha-tres-pecas-2": {
     "alt": "Conjunto de malha cinzento",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Grey knitted set",
+          "h": "879c754ac702",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble en tricot gris",
+          "h": "879c754ac702",
+          "auto": true
+        }
+      }
+    }
   },
   "conjunto-de-malha-tres-pecas-3": {
     "alt": "Conjunto de malha cru",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Ecru knitted set",
+          "h": "16fa0e2840c4",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble en tricot écru",
+          "h": "16fa0e2840c4",
+          "auto": true
+        }
+      }
+    }
   },
   "conjunto-de-malha-tres-pecas-4": {
     "alt": "Conjunto de malha cor-de-rosa",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Pink knitted set",
+          "h": "465d6c32e2a7",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble en tricot rose",
+          "h": "465d6c32e2a7",
+          "auto": true
+        }
+      }
+    }
   },
   "conjunto-de-malha-tres-pecas-5": {
     "alt": "Conjunto de malha bege",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Beige knitted set",
+          "h": "77b621cf0de9",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble en tricot beige",
+          "h": "77b621cf0de9",
+          "auto": true
+        }
+      }
+    }
   },
   "conjunto-de-malha-tres-pecas-6": {
     "alt": "Conjunto de malha vermelho",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Red knitted set",
+          "h": "fd0203862cab",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble en tricot rouge",
+          "h": "fd0203862cab",
+          "auto": true
+        }
+      }
+    }
   },
   "conjunto-de-malha-tres-pecas-7": {
     "alt": "Conjunto de malha rosa velho",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Old rose knitted set",
+          "h": "c675f4dd9f63",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble en tricot vieux rose",
+          "h": "c675f4dd9f63",
+          "auto": true
+        }
+      }
+    }
   },
   "conjunto-de-natal-1": {
     "alt": "Dois conjuntos de Natal aos quadrados vermelhos, de menino e de menina, numa escada de bambu",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Two red check Christmas sets, for a boy and a girl, on a bamboo ladder",
+          "h": "823f574a3c1b",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Deux ensembles de Noël à carreaux rouges, pour garçon et pour fille, sur une échelle en bambou",
+          "h": "823f574a3c1b",
+          "auto": true
+        }
+      }
+    }
   },
   "donas": {
     "alt": "As duas amigas que fazem a Franja Kids, lado a lado e a sorrir",
-    "foco": "50% 30%"
+    "foco": "50% 30%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "The two friends behind Franja Kids, side by side and smiling",
+          "h": "633332fddb36",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Les deux amies qui font Franja Kids, côte à côte et souriantes",
+          "h": "633332fddb36",
+          "auto": true
+        }
+      }
+    }
   },
   "ig-coracao": {
     "alt": "Body com um coração metade bandeira de Portugal e metade bandeira do Brasil",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with a heart that is half the flag of Portugal and half the flag of Brazil",
+          "h": "dea6ea6b27ee",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec un cœur moitié drapeau du Portugal, moitié drapeau du Brésil",
+          "h": "dea6ea6b27ee",
+          "auto": true
+        }
+      }
+    }
   },
   "ig-forro-fado": {
     "alt": "Body «Entre o forró e o fado eu nasci» com as bandeiras do Brasil e de Portugal",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body “Entre o forró e o fado eu nasci” (I was born between forró and fado) with the flags of Brazil and Portugal",
+          "h": "dcb4722b5cef",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body « Entre o forró e o fado eu nasci » (Je suis né(e) entre forró et fado) avec les drapeaux du Brésil et du Portugal",
+          "h": "dcb4722b5cef",
+          "auto": true
+        }
+      }
+    }
   },
   "ig-maior-sonho": {
     "alt": "Body com «O nosso maior sonho chega em 2027» e um desenho de dois pais",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “O nosso maior sonho chega em 2027” (Our greatest dream arrives in 2027) and a drawing of two parents",
+          "h": "49cdb3007228",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « O nosso maior sonho chega em 2027 » (Notre plus grand rêve arrive en 2027) et un dessin de deux parents",
+          "h": "49cdb3007228",
+          "auto": true
+        }
+      }
+    }
   },
   "ig-mapa": {
     "alt": "Body com os mapas de Portugal e do Brasil ligados por um caminho de coração",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with the maps of Portugal and Brazil joined by a heart-shaped path",
+          "h": "6265ef66fc33",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec les cartes du Portugal et du Brésil reliées par un chemin en forme de cœur",
+          "h": "6265ef66fc33",
+          "auto": true
+        }
+      }
+    }
   },
   "ig-sonho": {
     "alt": "Body com «O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho” (Mum’s dream + Dad’s wish + big sister’s request = baby on the way)",
+          "h": "a9dab9fb3d2e",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « O sonho da mãe + o desejo do pai + o pedido da mana = bebé a caminho » (Le rêve de maman + le souhait de papa + la demande de grande sœur = bébé en route)",
+          "h": "a9dab9fb3d2e",
+          "auto": true
+        }
+      }
+    }
   },
   "mercadinho": {
     "alt": "A banca da Franja Kids no Mercadinho de Natal, com roupa de bebé e as donas atrás",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "The Franja Kids stall at the Christmas market, with baby clothes and the owners behind it",
+          "h": "19ae7aaaac11",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Le stand Franja Kids au marché de Noël, avec des vêtements de bébé et les propriétaires derrière",
+          "h": "19ae7aaaac11",
+          "auto": true
+        }
+      }
+    }
   },
   "ocasiao-avos": {
     "alt": "Body branco personalizado com a frase «Queridos avós, preparem o colinho porque estou a caminho» e uma ilustração de um bebé.",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White personalised Body with the phrase “Queridos avós, preparem o colinho porque estou a caminho” (Dear grandparents, get ready for cuddles, because I’m on my way) and an illustration of a baby.",
+          "h": "14cd53cb63f2",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body blanc personnalisé avec la phrase « Queridos avós, preparem o colinho porque estou a caminho » (Chers grands-parents, préparez les câlins, car je suis en route) et l’illustration d’un bébé.",
+          "h": "14cd53cb63f2",
+          "auto": true
+        }
+      }
+    }
   },
   "ocasiao-entre-paises": {
     "alt": "Body com «Entre o samba e o fado eu nasci» e as bandeiras do Brasil e de Portugal",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body with “Entre o samba e o fado eu nasci” (I was born between samba and fado) and the flags of Brazil and Portugal",
+          "h": "8545b8ced142",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body avec « Entre o samba e o fado eu nasci » (Je suis né(e) entre samba et fado) et les drapeaux du Brésil et du Portugal",
+          "h": "8545b8ced142",
+          "auto": true
+        }
+      }
+    }
   },
   "ocasiao-gravidez": {
     "alt": "Body branco com a inscrição Baby 2027 em cores neutras, perfeito para anunciar a chegada de um bebé.",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White Body with the words Baby 2027 in neutral colours, perfect for announcing a baby’s arrival.",
+          "h": "50cf0d6ce688",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body blanc avec l’inscription Baby 2027 en couleurs neutres, parfait pour annoncer l’arrivée d’un bébé.",
+          "h": "50cf0d6ce688",
+          "auto": true
+        }
+      }
+    }
   },
   "ocasiao-mama": {
     "alt": "Body branco personalizado com a frase «A melhor mãe do mundo é a minha», em tons de rosa, com uma ilustração do planeta Terra.",
-    "foco": "50% 40%"
+    "foco": "50% 40%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White personalised Body with the phrase “A melhor mãe do mundo é a minha” (The best mum in the world is mine), in shades of pink, with an illustration of planet Earth.",
+          "h": "a3fe2996748c",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body blanc personnalisé avec la phrase « A melhor mãe do mundo é a minha » (La meilleure maman du monde, c’est la mienne), dans des tons de rose, avec une illustration de la planète Terre.",
+          "h": "a3fe2996748c",
+          "auto": true
+        }
+      }
+    }
   },
   "ocasiao-natal": {
     "alt": "Dois conjuntos de Natal em padrão xadrez vermelho: um conjunto de jardineiras com camisa branca e um vestido de manga comprida.",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Two red check Christmas sets: a dungarees set with a white shirt and a long-sleeved dress.",
+          "h": "102362ba965f",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Deux ensembles de Noël à carreaux rouges : un ensemble salopette avec chemise blanche et une robe à manches longues.",
+          "h": "102362ba965f",
+          "auto": true
+        }
+      }
+    }
   },
   "t-shirt-adulto-1": {
     "alt": "T-shirt branca de adulto com uma frase em letra manuscrita",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White adult T-shirt with a phrase in handwritten lettering",
+          "h": "32f506f96ec0",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "T-shirt adulte blanc avec une phrase en écriture manuscrite",
+          "h": "32f506f96ec0",
+          "auto": true
+        }
+      }
+    }
   },
   "t-shirt-adulto-2": {
     "alt": "T-shirt azul-escura «Dad» ao lado do body «Mini»",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Dark blue “Dad” T-shirt next to the “Mini” body",
+          "h": "bf8010617c92",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "T-shirt bleu foncé « Dad » à côté du body « Mini »",
+          "h": "bf8010617c92",
+          "auto": true
+        }
+      }
+    }
   },
   "t-shirt-eu-posso-ser-tudo-1": {
     "alt": "T-shirt com «Eu posso ser tudo o que eu quiser» e uma menina rodeada de profissões",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "T-shirt with “Eu posso ser tudo o que eu quiser” (I can be anything I want) and a girl surrounded by professions",
+          "h": "62b61541a151",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "T-shirt avec « Eu posso ser tudo o que eu quiser » (Je peux être tout ce que je veux) et une fille entourée de métiers",
+          "h": "62b61541a151",
+          "auto": true
+        }
+      }
+    }
   },
   "t-shirt-nada-e-impossivel-1": {
     "alt": "T-shirt com «Nada é impossível» e uma estrela",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "T-shirt with “Nada é impossível” (Nothing is impossible) and a star",
+          "h": "272a72d44fa1",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "T-shirt avec « Nada é impossível » (Rien n’est impossible) et une étoile",
+          "h": "272a72d44fa1",
+          "auto": true
+        }
+      }
+    }
   },
   "t-shirt-promovido-a-irmao-1": {
     "alt": "T-shirt com «Fui promovido a irmão mais velho» em letras azuis",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "T-shirt with “Fui promovido a irmão mais velho” (I’ve been promoted to big brother) in blue letters",
+          "h": "cecaabce0215",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "T-shirt avec « Fui promovido a irmão mais velho » (J’ai été promu grand frère) en lettres bleues",
+          "h": "cecaabce0215",
+          "auto": true
+        }
+      }
+    }
   },
   "t-shirt-sonha-grande-1": {
     "alt": "T-shirt com «Sonha grande, brilha ainda mais» e um arco-íris",
-    "foco": "50% 45%"
+    "foco": "50% 45%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "T-shirt with “Sonha grande, brilha ainda mais” (Dream big, shine even brighter) and a rainbow",
+          "h": "f415df3ec695",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "T-shirt avec « Sonha grande, brilha ainda mais » (Rêve en grand, brille encore plus) et un arc-en-ciel",
+          "h": "f415df3ec695",
+          "auto": true
+        }
+      }
+    }
   },
   "vais-ser-avo": {
     "alt": "Caixa de cartão com «Vais ser avó» escrito na tampa e, lá dentro, um body personalizado",
-    "foco": "50% 55%"
+    "foco": "50% 55%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Cardboard box with “Vais ser avó” (You’re going to be a grandma) written on the lid and, inside, a personalised body",
+          "h": "383a8153d1a2",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Boîte en carton avec « Vais ser avó » (Tu vas être grand-mère) écrit sur le couvercle et, à l’intérieur, un body personnalisé",
+          "h": "383a8153d1a2",
+          "auto": true
+        }
+      }
+    }
   },
   "personalizados-a9a1ac19": {
     "alt": "Conjunto personalizado de tapa-ovo e fraldinha a combinar.",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Personalised matching car seat cover and muslin set.",
+          "h": "a24f905b739a",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble personnalisé couvre-cosy et lange assortis.",
+          "h": "a24f905b739a",
+          "auto": true
+        }
+      }
+    }
   },
   "bebe-a6c0b9b1": {
     "alt": "Conjunto de malha composto por 3 peças.",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Knitted set made up of 3 pieces.",
+          "h": "c1c5a5ce0ed1",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble en tricot composé de 3 pièces.",
+          "h": "c1c5a5ce0ed1",
+          "auto": true
+        }
+      }
+    }
   },
   "presentes-71a21467": {
     "alt": "Box presente Franja Kids em tons de rosa, composta por manta personalizada, prendedor de chupeta, placa \"Hello World\", escova de cabelo, doudou e carapins, cuidadosamente organizados numa caixa presente.",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Franja Kids gift box in shades of pink, with a personalised blanket, a dummy clip, a \"Hello World\" plaque, a hairbrush, a comforter and booties, carefully arranged in a gift box.",
+          "h": "34fed723781c",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Coffret cadeau Franja Kids dans des tons de rose, composé d’une couverture personnalisée, d’une attache-tétine, d’une plaque « Hello World », d’une brosse à cheveux, d’un doudou et de chaussons, soigneusement rangés dans une boîte cadeau.",
+          "h": "34fed723781c",
+          "auto": true
+        }
+      }
+    }
   },
   "padrinhos-19ea8a8e": {
     "alt": "Body branco personalizado com a pergunta «Querem ser os meus padrinhos?», decorado com um ursinho a segurar um coração e pequenos corações vermelhos.",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White personalised Body with the question “Querem ser os meus padrinhos?” (Will you be my godparents?), decorated with a teddy bear holding a heart and little red hearts.",
+          "h": "cc99c0129ca7",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body blanc personnalisé avec la question « Querem ser os meus padrinhos? » (Voulez-vous être mon parrain et ma marraine ?), décoré d’un ourson qui tient un cœur et de petits cœurs rouges.",
+          "h": "cc99c0129ca7",
+          "auto": true
+        }
+      }
+    }
   },
   "papa-6497dedf": {
     "alt": "Body branco personalizado com a frase «Papá, prepara o colinho pois estou a caminho.», em letras pretas e com um coração vermelho.",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White personalised Body with the phrase “Papá, prepara o colinho pois estou a caminho.” (Dad, get ready for cuddles, because I’m on my way.), in black letters and with a red heart.",
+          "h": "6a1d24aa07d4",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body blanc personnalisé avec la phrase « Papá, prepara o colinho pois estou a caminho. » (Papa, prépare les câlins, car je suis en route.), en lettres noires et avec un cœur rouge.",
+          "h": "6a1d24aa07d4",
+          "auto": true
+        }
+      }
+    }
   },
   "irmaos-f8385ef2": {
     "alt": "Body branco personalizado com a frase «Promovida a irmã mais velha», em tons de verde e dourado, decorado com um ursinho e pequenos corações.",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White personalised Body with the phrase “Promovida a irmã mais velha” (Promoted to big sister), in shades of green and gold, decorated with a teddy bear and little hearts.",
+          "h": "7d9bff84a726",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body blanc personnalisé avec la phrase « Promovida a irmã mais velha » (Promue grande sœur), dans des tons de vert et de doré, décoré d’un ourson et de petits cœurs.",
+          "h": "7d9bff84a726",
+          "auto": true
+        }
+      }
+    }
   },
   "familia-cc6cff63": {
     "alt": "Body branco personalizado com a frase «Tios, preparem o colinho porque estou a caminho», decorado com um bebé e um coração vermelho.",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "White personalised Body with the phrase “Tios, preparem o colinho porque estou a caminho” (Aunts and uncles, get ready for cuddles, because I’m on my way), decorated with a baby and a red heart.",
+          "h": "f83159ad897e",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body blanc personnalisé avec la phrase « Tios, preparem o colinho porque estou a caminho » (Oncles et tantes, préparez les câlins, car je suis en route), décoré d’un bébé et d’un cœur rouge.",
+          "h": "f83159ad897e",
+          "auto": true
+        }
+      }
+    }
   },
   "nascimento-74e0fb11": {
     "alt": "Conjunto de nascimento personalizado para bebé.",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Personalised birth set for a baby.",
+          "h": "531552157680",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble de naissance personnalisé pour bébé.",
+          "h": "531552157680",
+          "auto": true
+        }
+      }
+    }
   },
   "aniversarios-a1173b1e": {
     "alt": "Body personalizado para celebrar aniversários especiais.",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Personalised Body to celebrate special birthdays.",
+          "h": "87451a1c1159",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body personnalisé pour fêter des anniversaires spéciaux.",
+          "h": "87451a1c1159",
+          "auto": true
+        }
+      }
+    }
   },
   "historia-900bee1c": {
     "alt": "O Sérgio, a Juliana, a Daniela e o Samuel, a equipa da Franja Kids, de t-shirt da marca com o nome de cada um",
-    "foco": "50% 57%"
+    "foco": "50% 57%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Sérgio, Juliana, Daniela and Samuel, the Franja Kids team, in brand t-shirts with each of their names",
+          "h": "2ee85060b301",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Sérgio, Juliana, Daniela et Samuel, l’équipe Franja Kids, en t-shirt de la marque avec le prénom de chacun",
+          "h": "2ee85060b301",
+          "auto": true
+        }
+      }
+    }
   },
   "babygrow-com-nome-64b43234": {
     "alt": "Babygrow Franja",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Franja Babygrow",
+          "h": "4cdb20cb8404",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Babygrow modèle Franja",
+          "h": "4cdb20cb8404",
+          "auto": true
+        }
+      }
+    }
   },
   "babygrow-com-nome-9e544ab0": {
     "alt": "Babygrow Franja",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Franja Babygrow",
+          "h": "4cdb20cb8404",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Babygrow modèle Franja",
+          "h": "4cdb20cb8404",
+          "auto": true
+        }
+      }
+    }
   },
   "babygrow-com-nome-061caad0": {
     "alt": "Babygrow Franja",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Franja Babygrow",
+          "h": "4cdb20cb8404",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Babygrow modèle Franja",
+          "h": "4cdb20cb8404",
+          "auto": true
+        }
+      }
+    }
   },
   "conjunto-primavera-verao-40b4357a": {
     "alt": "Conjunto de três peças, primavera-verão",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Three-piece spring-summer set",
+          "h": "2c0638465ba4",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble trois pièces printemps-été",
+          "h": "2c0638465ba4",
+          "auto": true
+        }
+      }
+    }
   },
   "conjunto-primavera-verao-c2e2e4b7": {
     "alt": "Conjunto de três peças, primavera-verão",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Three-piece spring-summer set",
+          "h": "2c0638465ba4",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble trois pièces printemps-été",
+          "h": "2c0638465ba4",
+          "auto": true
+        }
+      }
+    }
   },
   "conjunto-primavera-verao-ecac680b": {
     "alt": "Conjunto de três peças, primavera-verão",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Three-piece spring-summer set",
+          "h": "2c0638465ba4",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Ensemble trois pièces printemps-été",
+          "h": "2c0638465ba4",
+          "auto": true
+        }
+      }
+    }
   },
   "body-o-nosso-maior-sonho-f04f303d": {
     "alt": "Body «O nosso maior sonho chega em 2027»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body “O nosso maior sonho chega em 2027” (Our greatest dream arrives in 2027)",
+          "h": "b3257d7f0e92",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body « O nosso maior sonho chega em 2027 » (Notre plus grand rêve arrive en 2027)",
+          "h": "b3257d7f0e92",
+          "auto": true
+        }
+      }
+    }
   },
   "body-o-nosso-maior-sonho-40ca6c85": {
     "alt": "Body «O nosso maior sonho chega em 2027»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body “O nosso maior sonho chega em 2027” (Our greatest dream arrives in 2027)",
+          "h": "b3257d7f0e92",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body « O nosso maior sonho chega em 2027 » (Notre plus grand rêve arrive en 2027)",
+          "h": "b3257d7f0e92",
+          "auto": true
+        }
+      }
+    }
   },
   "body-queridos-avos-a215f280": {
     "alt": "Body «Queridos avós, preparem o colinho»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body “Queridos avós, preparem o colinho” (Dear grandparents, get ready for cuddles)",
+          "h": "33b5af00ace3",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body « Queridos avós, preparem o colinho » (Chers grands-parents, préparez les câlins)",
+          "h": "33b5af00ace3",
+          "auto": true
+        }
+      }
+    }
   },
   "body-aceitas-ser-minha-madrinha-b930eeb6": {
     "alt": "Body «Aceitas ser minha madrinha?»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body “Aceitas ser minha madrinha?” (Will you be my godmother?)",
+          "h": "c3d2f999d6ea",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body « Aceitas ser minha madrinha? » (Veux-tu être ma marraine ?)",
+          "h": "c3d2f999d6ea",
+          "auto": true
+        }
+      }
+    }
   },
   "body-fada-madrinha-c24268a4": {
     "alt": "Body «Toda a princesa precisa de uma fada-madrinha»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body “Toda a princesa precisa de uma fada-madrinha” (Every princess needs a fairy godmother)",
+          "h": "a91dc9079bb2",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body « Toda a princesa precisa de uma fada-madrinha » (Toute princesse a besoin d’une fée marraine)",
+          "h": "a91dc9079bb2",
+          "auto": true
+        }
+      }
+    }
   },
   "body-papa-dois-coracoes-d4bc63dd": {
     "alt": "Body «Papá, dentro da mamã agora batem dois corações»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body “Papá, dentro da mamã agora batem dois corações” (Dad, two hearts now beat inside Mum)",
+          "h": "17f8a5ec8f86",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body « Papá, dentro da mamã agora batem dois corações » (Papa, deux cœurs battent maintenant dans le ventre de maman)",
+          "h": "17f8a5ec8f86",
+          "auto": true
+        }
+      }
+    }
   },
   "body-o-meu-pai-nao-joga-padel-57ebb724": {
     "alt": "Body «Sou a prova de que o meu pai não joga padel o tempo todo»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body “Sou a prova de que o meu pai não joga padel o tempo todo” (I’m the proof that my dad doesn’t play padel all the time)",
+          "h": "dbb8e2f558ef",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body « Sou a prova de que o meu pai não joga padel o tempo todo » (Je suis la preuve que mon papa ne joue pas au padel tout le temps)",
+          "h": "dbb8e2f558ef",
+          "auto": true
+        }
+      }
+    }
   },
   "body-entre-dois-paises-cdd031f6": {
     "alt": "Body «Entre o samba e o fado eu nasci»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body “Entre o samba e o fado eu nasci” (I was born between samba and fado)",
+          "h": "712d202957f5",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body « Entre o samba e o fado eu nasci » (Je suis né(e) entre samba et fado)",
+          "h": "712d202957f5",
+          "auto": true
+        }
+      }
+    }
   },
   "body-coracao-dois-paises-28d1cc8e": {
     "alt": "Body «Coração de dois países»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body “Coração de dois países” (Heart of two countries)",
+          "h": "57da90f3e4a7",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body « Coração de dois países » (Cœur de deux pays)",
+          "h": "57da90f3e4a7",
+          "auto": true
+        }
+      }
+    }
   },
   "manta-remalhada-fd284517": {
     "alt": "Manta de Malha | 90 × 90 cm",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Knitted Blanket | 90 × 90 cm",
+          "h": "17158de6f82a",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Couverture en tricot | 90 × 90 cm",
+          "h": "17158de6f82a",
+          "auto": true
+        }
+      }
+    }
   },
   "placa-o-meu-primeiro-81d6672f": {
     "alt": "Placa de Madeira | O Meu Primeiro...",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Wooden Plaque | O Meu Primeiro...",
+          "h": "092e492fb32c",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Plaque en bois | O Meu Primeiro...",
+          "h": "092e492fb32c",
+          "auto": true
+        }
+      }
+    }
   },
   "body-o-meu-primeiro-natal-98b6abd8": {
     "alt": "Body «O meu primeiro Natal»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body “O meu primeiro Natal” (My first Christmas)",
+          "h": "b8dab709f9ca",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body « O meu primeiro Natal » (Mon premier Noël)",
+          "h": "b8dab709f9ca",
+          "auto": true
+        }
+      }
+    }
   },
   "body-tios-preparem-o-colinho-342c35db": {
     "alt": "Body «Tios, preparem o colinho»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Body “Tios, preparem o colinho” (Aunts and uncles, get ready for cuddles)",
+          "h": "01e1d88200d0",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body « Tios, preparem o colinho » (Oncles et tantes, préparez les câlins)",
+          "h": "01e1d88200d0",
+          "auto": true
+        }
+      }
+    }
   },
   "toalha-de-banho-com-nome-dbe0a03c": {
     "alt": "Toalha de banho com capuz e nome",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Hooded bath towel with a name",
+          "h": "75e2cf86b762",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Serviette de bain à capuche avec prénom",
+          "h": "75e2cf86b762",
+          "auto": true
+        }
+      }
+    }
   },
   "t-shirt-eu-posso-ser-tudo-4f7d2e4f": {
     "alt": "T-shirt «Eu posso ser tudo o que eu quiser»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "T-shirt “Eu posso ser tudo o que eu quiser” (I can be anything I want)",
+          "h": "11e59ce198af",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "T-shirt « Eu posso ser tudo o que eu quiser » (Je peux être tout ce que je veux)",
+          "h": "11e59ce198af",
+          "auto": true
+        }
+      }
+    }
   },
   "camisola-com-nome-6db95f09": {
     "alt": "Camisola com carapuço e nome",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Hoodie with a name",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Sweat à capuche avec prénom",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      }
+    }
   },
   "camisola-com-nome-477cf41d": {
     "alt": "Camisola com carapuço e nome",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Hoodie with a name",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Sweat à capuche avec prénom",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      }
+    }
   },
   "camisola-com-nome-f3d6f682": {
     "alt": "Camisola com carapuço e nome",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Hoodie with a name",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Sweat à capuche avec prénom",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      }
+    }
   },
   "camisola-com-nome-444d62f9": {
     "alt": "Camisola com carapuço e nome",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Hoodie with a name",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Sweat à capuche avec prénom",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      }
+    }
   },
   "camisola-com-nome-e0c7e101": {
     "alt": "Camisola com carapuço e nome",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Hoodie with a name",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Sweat à capuche avec prénom",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      }
+    }
   },
   "camisola-com-nome-77c42506": {
     "alt": "Camisola com carapuço e nome",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Hoodie with a name",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Sweat à capuche avec prénom",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      }
+    }
   },
   "camisola-com-nome-1be2a8cd": {
     "alt": "Camisola com carapuço e nome",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Hoodie with a name",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Sweat à capuche avec prénom",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      }
+    }
   },
   "camisola-com-nome-2553e0cd": {
     "alt": "Camisola com carapuço e nome",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Hoodie with a name",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Sweat à capuche avec prénom",
+          "h": "1e08538951df",
+          "auto": true
+        }
+      }
+    }
   },
   "camisola-papa-mini-7650fc14": {
     "alt": "Camisolas «Papa» e «Mini»",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "“Papa” and “Mini” sweatshirts",
+          "h": "3b0d37c4552f",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Sweats « Papa » et « Mini »",
+          "h": "3b0d37c4552f",
+          "auto": true
+        }
+      }
+    }
   }
 }

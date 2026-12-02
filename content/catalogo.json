@@ -334,5 +334,1401 @@
     "Verde": "#A9C3A0",
     "Branco e areia": "#E2CFAE",
     "Azul Royal": "#2454D9"
+  },
+  "i18n": {
+    "en": {
+      "seccoes.bebe.nome": {
+        "t": "Baby",
+        "h": "7c9a748535ef",
+        "auto": true
+      },
+      "seccoes.bebe.frase": {
+        "t": "From the very first outfit to the little details, everything is made to welcome your baby with love.",
+        "h": "f26dadf39eab",
+        "auto": true
+      },
+      "seccoes.bebe.bodies-e-babygrows.nome": {
+        "t": "Bodies and babygrows",
+        "h": "368083f3b7c9",
+        "auto": true
+      },
+      "seccoes.bebe.primeira-roupinha.nome": {
+        "t": "First outfit",
+        "h": "cfe12a1dc759",
+        "auto": true
+      },
+      "seccoes.bebe.primeira-roupinha.frase": {
+        "t": "To take your baby’s first outfit to the hospital, and keep it afterwards.",
+        "h": "f4050ecfe07a",
+        "auto": true
+      },
+      "seccoes.bebe.conjuntos-de-malha.nome": {
+        "t": "Knitted sets",
+        "h": "8b5d19b367c2",
+        "auto": true
+      },
+      "seccoes.bebe.conjuntos-de-malha.frase": {
+        "t": "Knitted sets for babies, for colder days.",
+        "h": "a8ef2eb3bc3a",
+        "auto": true
+      },
+      "seccoes.bebe.mantas-e-cobertores.nome": {
+        "t": "Blankets and throws",
+        "h": "90ba3f70ccab",
+        "auto": true
+      },
+      "seccoes.bebe.lencois-de-cama.nome": {
+        "t": "Bed sheets",
+        "h": "dcefe7588b0b",
+        "auto": true
+      },
+      "seccoes.bebe.toalhas-de-banho-e-fraldinhas.nome": {
+        "t": "Bath towels and muslins",
+        "h": "3c927895ad8a",
+        "auto": true
+      },
+      "seccoes.bebe.outros.nome": {
+        "t": "Other",
+        "h": "e6031e8fb508",
+        "auto": true
+      },
+      "seccoes.personalizados.nome": {
+        "t": "Personalised",
+        "h": "d6bfe53629be",
+        "auto": true
+      },
+      "seccoes.personalizados.frase": {
+        "t": "Your idea, our loving care, a one-of-a-kind personalised piece.",
+        "h": "923bbbf10c4a",
+        "auto": true
+      },
+      "seccoes.personalizados.bodies.nome": {
+        "t": "Bodies",
+        "h": "f80ef1756ed9",
+        "auto": true
+      },
+      "seccoes.personalizados.bodies.frase": {
+        "t": "Bodies with the name, date or phrase of your choice: to announce a pregnancy, ask the godparents or break the news to the grandparents.",
+        "h": "e48009a3a855",
+        "auto": true
+      },
+      "seccoes.personalizados.babygrows.nome": {
+        "t": "Babygrows",
+        "h": "4146fb2621ea",
+        "auto": true
+      },
+      "seccoes.personalizados.babygrows.frase": {
+        "t": "Babygrows with your baby’s name, for the first months.",
+        "h": "2eabc4a900ad",
+        "auto": true
+      },
+      "seccoes.personalizados.fraldinhas.nome": {
+        "t": "Muslins",
+        "h": "d7ba6eabb4b9",
+        "auto": true
+      },
+      "seccoes.personalizados.babetes.nome": {
+        "t": "Bibs",
+        "h": "cf4769a3b964",
+        "auto": true
+      },
+      "seccoes.personalizados.babetes.frase": {
+        "t": "Bibs with phrases for grandparents, aunts, uncles and godparents, and the name of your choice.",
+        "h": "1e09a4b6a5c4",
+        "auto": true
+      },
+      "seccoes.personalizados.gorros.nome": {
+        "t": "Hats",
+        "h": "da5fef40cbbb",
+        "auto": true
+      },
+      "seccoes.personalizados.toalhas-de-banho.nome": {
+        "t": "Bath towels",
+        "h": "fbf53a87e28a",
+        "auto": true
+      },
+      "seccoes.personalizados.tapa-ovos.nome": {
+        "t": "Car seat covers",
+        "h": "7033fb459aa8",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.nome": {
+        "t": "Personalised Kids and Family",
+        "h": "4e3f7141f0f4",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.frase": {
+        "t": "T-shirts, sweatshirts and matching sets with the name or phrase of your choice, for children and adults.",
+        "h": "9fb68ecf0ba9",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.t-shirts-de-crianca.nome": {
+        "t": "Personalised kids’ T-shirts",
+        "h": "8a8d5e5bf169",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.t-shirts-de-crianca.frase": {
+        "t": "T-shirts with the name or phrase of your choice, for children and adults, so the whole family can match.",
+        "h": "7298eaf36b4f",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.t-shirts-de-adulto.nome": {
+        "t": "Personalised adult T-shirts",
+        "h": "7753097e30b9",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.t-shirts-de-adulto.frase": {
+        "t": "T-shirts with the name or phrase of your choice, for children and adults, so the whole family can match.",
+        "h": "7298eaf36b4f",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.sweatshirts-de-crianca.nome": {
+        "t": "Personalised kids’ sweatshirts",
+        "h": "cbf128561b2b",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.sweatshirts-de-crianca.frase": {
+        "t": "Sweatshirts with the name or phrase of your choice, for children and adults.",
+        "h": "e878b1a9f965",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.sweatshirts-de-adulto.nome": {
+        "t": "Personalised adult sweatshirts",
+        "h": "e62239686378",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.sweatshirts-de-adulto.frase": {
+        "t": "Sweatshirts with the name or phrase of your choice, for children and adults.",
+        "h": "e878b1a9f965",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.conjuntos-a-combinar.nome": {
+        "t": "Personalised matching sets",
+        "h": "1869e0e9543a",
+        "auto": true
+      },
+      "seccoes.presentes.nome": {
+        "t": "Gifts",
+        "h": "d0b677fc985e",
+        "auto": true
+      },
+      "seccoes.presentes.frase": {
+        "t": "Personalised gifts to announce a pregnancy, ask the godparents and surprise the family.",
+        "h": "a2ff659dfed6",
+        "auto": true
+      },
+      "seccoes.presentes.anunciar-gravidez.nome": {
+        "t": "Pregnancy announcement",
+        "h": "293b48cc7bb6",
+        "auto": true
+      },
+      "seccoes.presentes.anunciar-gravidez.frase": {
+        "t": "Bodies, t-shirts and surprise boxes to share the news with the family.",
+        "h": "f6c46276506e",
+        "auto": true
+      },
+      "seccoes.presentes.padrinhos.nome": {
+        "t": "Invitations for godparents",
+        "h": "871fdf2aa429",
+        "auto": true
+      },
+      "seccoes.presentes.padrinhos.frase": {
+        "t": "To ask the godparents in a way they will never forget: bodies, bibs and surprise boxes.",
+        "h": "b38b05243bfc",
+        "auto": true
+      },
+      "seccoes.presentes.avos-e-bisavos.nome": {
+        "t": "Gifts for grandparents and great-grandparents",
+        "h": "eb2752c491c8",
+        "auto": true
+      },
+      "seccoes.presentes.avos-e-bisavos.frase": {
+        "t": "To tell the grandparents a grandchild is on the way: bodies, bibs and surprise boxes with the phrase of your choice.",
+        "h": "0843fa7179dd",
+        "auto": true
+      },
+      "seccoes.presentes.papas.nome": {
+        "t": "Gifts for dads",
+        "h": "db361a2844c2",
+        "auto": true
+      },
+      "seccoes.presentes.papas.frase": {
+        "t": "For Father’s Day or any day: bodies, t-shirts, sweatshirts and plaques for dad and baby.",
+        "h": "f3a5d097a05b",
+        "auto": true
+      },
+      "seccoes.presentes.irmaos.nome": {
+        "t": "Gifts for siblings",
+        "h": "d9aba2375331",
+        "auto": true
+      },
+      "seccoes.presentes.irmaos.frase": {
+        "t": "For the big brother or sister to get the news, or for siblings to match.",
+        "h": "31f3366da46f",
+        "auto": true
+      },
+      "seccoes.presentes.caixas-presente.nome": {
+        "t": "Gift boxes",
+        "h": "694e5c1652a5",
+        "auto": true
+      },
+      "seccoes.presentes.caixas-presente.frase": {
+        "t": "Boxes with your phrase on the lid, to break the news to the grandparents, the godparents or the family.",
+        "h": "47add0472e55",
+        "auto": true
+      },
+      "seccoes.presentes.nascimento.nome": {
+        "t": "Gifts for newborns",
+        "h": "4ca81b955768",
+        "auto": true
+      },
+      "seccoes.colecoes.nome": {
+        "t": "Collections",
+        "h": "278812ef6c5a",
+        "auto": true
+      },
+      "seccoes.colecoes.frase": {
+        "t": "Our collections, from Christmas to Mother’s Day and Father’s Day.",
+        "h": "d34416c73d26",
+        "auto": true
+      },
+      "seccoes.colecoes.baby-2027.frase": {
+        "t": "Bodies to announce a baby arriving in 2027.",
+        "h": "c0f99f952682",
+        "auto": true
+      },
+      "seccoes.colecoes.entre-paises.nome": {
+        "t": "Between two countries",
+        "h": "751086454458",
+        "auto": true
+      },
+      "seccoes.colecoes.entre-paises.frase": {
+        "t": "For babies from two lands, with the flags of both countries.",
+        "h": "91ec88b5a328",
+        "auto": true
+      },
+      "seccoes.colecoes.desporto-e-clubes.nome": {
+        "t": "Sport and clubs",
+        "h": "f18acb02f412",
+        "auto": true
+      },
+      "seccoes.colecoes.natal.nome": {
+        "t": "Christmas",
+        "h": "ac6ce12fa954",
+        "auto": true
+      },
+      "seccoes.colecoes.natal.frase": {
+        "t": "For baby’s first Christmas and the family’s Christmas photos.",
+        "h": "f67874401d5e",
+        "auto": true
+      },
+      "seccoes.colecoes.dia-da-mae.nome": {
+        "t": "Mother’s Day",
+        "h": "697178732957",
+        "auto": true
+      },
+      "seccoes.colecoes.dia-da-mae.frase": {
+        "t": "For Mother’s Day or any day: bodies, t-shirts and plaques with the name of your choice.",
+        "h": "9b32dd6ca4b8",
+        "auto": true
+      },
+      "seccoes.colecoes.dia-do-pai.nome": {
+        "t": "Father’s Day",
+        "h": "f007e3221095",
+        "auto": true
+      },
+      "seccoes.colecoes.dia-do-pai.frase": {
+        "t": "Bodies and t-shirts for dad and baby, on Father’s Day or any day.",
+        "h": "1dfc223e25d8",
+        "auto": true
+      },
+      "seccoes.colecoes.edicoes-especiais.nome": {
+        "t": "Special editions",
+        "h": "f7ee6557e8c7",
+        "auto": true
+      },
+      "seccoes.promocoes.nome": {
+        "t": "Sale",
+        "h": "2a838e4e00a8",
+        "auto": true
+      },
+      "seccoes.promocoes.frase": {
+        "t": "Last few pieces and special offers from Franja Kids.",
+        "h": "0cc8e5ae56ce",
+        "auto": true
+      },
+      "seccoes.promocoes.ultimas-unidades.nome": {
+        "t": "Last few pieces",
+        "h": "dc91f87bddc7",
+        "auto": true
+      },
+      "seccoes.promocoes.campanhas-especiais.nome": {
+        "t": "Special offers",
+        "h": "88f3415ad6a9",
+        "auto": true
+      },
+      "tamanhos.body.0-1 meses": {
+        "t": "0-1 months",
+        "h": "77b49c0c2976",
+        "auto": true
+      },
+      "tamanhos.body.1-3 meses": {
+        "t": "1-3 months",
+        "h": "f5b8f99b2cfb",
+        "auto": true
+      },
+      "tamanhos.body.3-6 meses": {
+        "t": "3-6 months",
+        "h": "2160fc5f5b3a",
+        "auto": true
+      },
+      "tamanhos.body.6-9 meses": {
+        "t": "6-9 months",
+        "h": "130bd82a5b8a",
+        "auto": true
+      },
+      "tamanhos.body.9-12 meses": {
+        "t": "9-12 months",
+        "h": "24181647a855",
+        "auto": true
+      },
+      "tamanhos.body.12-18 meses": {
+        "t": "12-18 months",
+        "h": "08e902c1243e",
+        "auto": true
+      },
+      "tamanhos.body.18-24 meses": {
+        "t": "18-24 months",
+        "h": "f28f8d3f55a8",
+        "auto": true
+      },
+      "tamanhos.crianca.2 anos": {
+        "t": "2 years",
+        "h": "0806de9d7ada",
+        "auto": true
+      },
+      "tamanhos.crianca.4 anos": {
+        "t": "4 years",
+        "h": "1387be6db23b",
+        "auto": true
+      },
+      "tamanhos.crianca.6 anos": {
+        "t": "6 years",
+        "h": "394307fb9097",
+        "auto": true
+      },
+      "tamanhos.crianca.8 anos": {
+        "t": "8 years",
+        "h": "a7e850ca5850",
+        "auto": true
+      },
+      "tamanhos.crianca.10 anos": {
+        "t": "10 years",
+        "h": "bd806b4f4637",
+        "auto": true
+      },
+      "tamanhos.crianca.12 anos": {
+        "t": "12 years",
+        "h": "cd25d50c54c0",
+        "auto": true
+      },
+      "tamanhos.crianca.14 anos": {
+        "t": "14 years",
+        "h": "8fb7bfa3fa0c",
+        "auto": true
+      },
+      "tamanhos.adulto.S": {
+        "t": "S",
+        "h": "8de0b3c47f11",
+        "auto": true
+      },
+      "tamanhos.adulto.M": {
+        "t": "M",
+        "h": "08f271887ce9",
+        "auto": true
+      },
+      "tamanhos.adulto.L": {
+        "t": "L",
+        "h": "72dfcfb0c470",
+        "auto": true
+      },
+      "tamanhos.adulto.XL": {
+        "t": "XL",
+        "h": "f365705bb061",
+        "auto": true
+      },
+      "tamanhos.camisola.3 anos": {
+        "t": "3 years",
+        "h": "f14a77b224c2",
+        "auto": true
+      },
+      "tamanhos.camisola.4/5 anos": {
+        "t": "4/5 years",
+        "h": "3f272263df96",
+        "auto": true
+      },
+      "tamanhos.camisola.6/8 anos": {
+        "t": "6/8 years",
+        "h": "3232dd7844a0",
+        "auto": true
+      },
+      "tamanhos.camisola.10/12 anos": {
+        "t": "10/12 years",
+        "h": "8e97db639e3e",
+        "auto": true
+      },
+      "tamanhos.camisola.S": {
+        "t": "S",
+        "h": "8de0b3c47f11",
+        "auto": true
+      },
+      "tamanhos.camisola.M": {
+        "t": "M",
+        "h": "08f271887ce9",
+        "auto": true
+      },
+      "tamanhos.camisola.L": {
+        "t": "L",
+        "h": "72dfcfb0c470",
+        "auto": true
+      },
+      "tamanhos.camisola.XL": {
+        "t": "XL",
+        "h": "f365705bb061",
+        "auto": true
+      },
+      "tamanhos.babygrow.0 meses": {
+        "t": "0 months",
+        "h": "e8dce3ac884b",
+        "auto": true
+      },
+      "tamanhos.babygrow.1 mês": {
+        "t": "1 month",
+        "h": "c4ff1b3e9c66",
+        "auto": true
+      },
+      "tamanhos.babygrow.3 meses": {
+        "t": "3 months",
+        "h": "68b8a142a801",
+        "auto": true
+      },
+      "tamanhos.natal.6 meses": {
+        "t": "6 months",
+        "h": "20ac854ebe35",
+        "auto": true
+      },
+      "tamanhos.natal.12 meses": {
+        "t": "12 months",
+        "h": "1672d102f020",
+        "auto": true
+      },
+      "tamanhos.natal.18 meses": {
+        "t": "18 months",
+        "h": "a475fbd5b1de",
+        "auto": true
+      },
+      "tamanhos.natal.24 meses": {
+        "t": "24 months",
+        "h": "c5861fd76698",
+        "auto": true
+      },
+      "tamanhos.natal.36 meses": {
+        "t": "36 months",
+        "h": "07da1f8fb59c",
+        "auto": true
+      },
+      "tamanhos.tamanho-unico-0-3-meses.0/3 meses": {
+        "t": "0/3 months",
+        "h": "d3aab4b40594",
+        "auto": true
+      },
+      "tamanhos.conjunto-de-malha-2-pecas-0-3-meses.1/3 meses": {
+        "t": "1/3 months",
+        "h": "790ffcc77172",
+        "auto": true
+      },
+      "tamanhos.babygrow-franja.0 meses": {
+        "t": "0 months",
+        "h": "e8dce3ac884b",
+        "auto": true
+      },
+      "tamanhos.babygrow-franja.1 mês": {
+        "t": "1 month",
+        "h": "c4ff1b3e9c66",
+        "auto": true
+      },
+      "tamanhos.natal-6-a-18-meses.6 meses": {
+        "t": "6 months",
+        "h": "20ac854ebe35",
+        "auto": true
+      },
+      "tamanhos.natal-6-a-18-meses.12 meses": {
+        "t": "12 months",
+        "h": "1672d102f020",
+        "auto": true
+      },
+      "tamanhos.natal-6-a-18-meses.18 meses": {
+        "t": "18 months",
+        "h": "a475fbd5b1de",
+        "auto": true
+      },
+      "cores.Rosa": {
+        "t": "Pink",
+        "h": "75f9577a1637",
+        "auto": true
+      },
+      "cores.Rosa Bebé": {
+        "t": "Baby pink",
+        "h": "e5c1ed372d0e",
+        "auto": true
+      },
+      "cores.Rosa Velho": {
+        "t": "Old rose",
+        "h": "6229b7027f76",
+        "auto": true
+      },
+      "cores.Rosa Seco": {
+        "t": "Dried rose",
+        "h": "70ce7e1f6d03",
+        "auto": true
+      },
+      "cores.Rosa Maquilhagem": {
+        "t": "Blush pink",
+        "h": "cfc67ecd9258",
+        "auto": true
+      },
+      "cores.Fúcsia": {
+        "t": "Fuchsia",
+        "h": "591dceeb4a25",
+        "auto": true
+      },
+      "cores.Azul": {
+        "t": "Blue",
+        "h": "b0bf526b23af",
+        "auto": true
+      },
+      "cores.Azul Bebé": {
+        "t": "Baby blue",
+        "h": "4ec00a58d7db",
+        "auto": true
+      },
+      "cores.Azul Cobalto": {
+        "t": "Cobalt blue",
+        "h": "837d0bd65a28",
+        "auto": true
+      },
+      "cores.Azul marinho": {
+        "t": "Navy blue",
+        "h": "3914f7d7e7ee",
+        "auto": true
+      },
+      "cores.Cinzento": {
+        "t": "Grey",
+        "h": "3e7521edf585",
+        "auto": true
+      },
+      "cores.Cru": {
+        "t": "Ecru",
+        "h": "1ab62a9358ec",
+        "auto": true
+      },
+      "cores.Bege": {
+        "t": "Beige",
+        "h": "271b7ad121a2",
+        "auto": true
+      },
+      "cores.Areia": {
+        "t": "Sand",
+        "h": "6f790bf476db",
+        "auto": true
+      },
+      "cores.Pérola": {
+        "t": "Pearl",
+        "h": "ea1f0fa6d17b",
+        "auto": true
+      },
+      "cores.Branco": {
+        "t": "White",
+        "h": "3683a74222dd",
+        "auto": true
+      },
+      "cores.Branco e Rosa": {
+        "t": "White and pink",
+        "h": "529547cf0b4a",
+        "auto": true
+      },
+      "cores.Branco e azul": {
+        "t": "White and blue",
+        "h": "a7a35acf8acc",
+        "auto": true
+      },
+      "cores.Preto": {
+        "t": "Black",
+        "h": "4b652af43d8d",
+        "auto": true
+      },
+      "cores.Vermelho": {
+        "t": "Red",
+        "h": "6741b8b5e1c2",
+        "auto": true
+      },
+      "cores.Lilás": {
+        "t": "Lilac",
+        "h": "ca5c4c0474e2",
+        "auto": true
+      },
+      "cores.Verde": {
+        "t": "Green",
+        "h": "40598e1cb1d2",
+        "auto": true
+      },
+      "cores.Branco e areia": {
+        "t": "White and sand",
+        "h": "67b567e24a3f",
+        "auto": true
+      },
+      "cores.Azul Royal": {
+        "t": "Royal blue",
+        "h": "791a68898b37",
+        "auto": true
+      },
+      "cores.Branco e rosa": {
+        "t": "White and pink",
+        "h": "b151efdc5436",
+        "auto": true
+      },
+      "cores.Azul cobalto": {
+        "t": "Cobalt blue",
+        "h": "d340cd96e420",
+        "auto": true
+      },
+      "cores.Azul bebé": {
+        "t": "Baby blue",
+        "h": "e8eb6ebc9b13",
+        "auto": true
+      },
+      "cores.Rosa bebé": {
+        "t": "Baby pink",
+        "h": "1f9f0e021ef3",
+        "auto": true
+      },
+      "cores.Rosa velho": {
+        "t": "Old rose",
+        "h": "b76e94366a3c",
+        "auto": true
+      },
+      "cores.Rosa maquilhagem": {
+        "t": "Blush pink",
+        "h": "5ee041b998d3",
+        "auto": true
+      },
+      "cores.Azul-escuro": {
+        "t": "Dark blue",
+        "h": "79a4c990149b",
+        "auto": true
+      },
+      "cores.Rosa seco": {
+        "t": "Dried rose",
+        "h": "b95b33980777",
+        "auto": true
+      }
+    },
+    "fr": {
+      "seccoes.bebe.nome": {
+        "t": "Bébé",
+        "h": "7c9a748535ef",
+        "auto": true
+      },
+      "seccoes.bebe.frase": {
+        "t": "De la première tenue aux petits détails, tout est pensé pour accueillir votre bébé avec amour.",
+        "h": "f26dadf39eab",
+        "auto": true
+      },
+      "seccoes.bebe.bodies-e-babygrows.nome": {
+        "t": "Bodies et babygrows",
+        "h": "368083f3b7c9",
+        "auto": true
+      },
+      "seccoes.bebe.primeira-roupinha.nome": {
+        "t": "Première tenue",
+        "h": "cfe12a1dc759",
+        "auto": true
+      },
+      "seccoes.bebe.primeira-roupinha.frase": {
+        "t": "Pour emporter la première tenue de bébé à la maternité, puis la garder en souvenir.",
+        "h": "f4050ecfe07a",
+        "auto": true
+      },
+      "seccoes.bebe.conjuntos-de-malha.nome": {
+        "t": "Ensembles en tricot",
+        "h": "8b5d19b367c2",
+        "auto": true
+      },
+      "seccoes.bebe.conjuntos-de-malha.frase": {
+        "t": "Des ensembles en tricot pour bébé, pour les jours froids.",
+        "h": "a8ef2eb3bc3a",
+        "auto": true
+      },
+      "seccoes.bebe.mantas-e-cobertores.nome": {
+        "t": "Couvertures et plaids",
+        "h": "90ba3f70ccab",
+        "auto": true
+      },
+      "seccoes.bebe.lencois-de-cama.nome": {
+        "t": "Draps de lit",
+        "h": "dcefe7588b0b",
+        "auto": true
+      },
+      "seccoes.bebe.toalhas-de-banho-e-fraldinhas.nome": {
+        "t": "Serviettes de bain et langes",
+        "h": "3c927895ad8a",
+        "auto": true
+      },
+      "seccoes.bebe.outros.nome": {
+        "t": "Autres",
+        "h": "e6031e8fb508",
+        "auto": true
+      },
+      "seccoes.personalizados.nome": {
+        "t": "Personnalisés",
+        "h": "d6bfe53629be",
+        "auto": true
+      },
+      "seccoes.personalizados.frase": {
+        "t": "Votre idée, notre tendresse, une pièce personnalisée unique.",
+        "h": "923bbbf10c4a",
+        "auto": true
+      },
+      "seccoes.personalizados.bodies.nome": {
+        "t": "Bodies",
+        "h": "f80ef1756ed9",
+        "auto": true
+      },
+      "seccoes.personalizados.bodies.frase": {
+        "t": "Des bodies avec le prénom, la date ou la phrase de votre choix : pour annoncer une grossesse, faire votre demande au parrain et à la marraine ou annoncer la nouvelle aux grands-parents.",
+        "h": "e48009a3a855",
+        "auto": true
+      },
+      "seccoes.personalizados.babygrows.nome": {
+        "t": "Babygrows",
+        "h": "4146fb2621ea",
+        "auto": true
+      },
+      "seccoes.personalizados.babygrows.frase": {
+        "t": "Des babygrows avec le prénom de bébé, pour les premiers mois.",
+        "h": "2eabc4a900ad",
+        "auto": true
+      },
+      "seccoes.personalizados.fraldinhas.nome": {
+        "t": "Langes",
+        "h": "d7ba6eabb4b9",
+        "auto": true
+      },
+      "seccoes.personalizados.babetes.nome": {
+        "t": "Bavoirs",
+        "h": "cf4769a3b964",
+        "auto": true
+      },
+      "seccoes.personalizados.babetes.frase": {
+        "t": "Des bavoirs avec des phrases pour les grands-parents, les oncles, les tantes, les parrains et les marraines, et le prénom de votre choix.",
+        "h": "1e09a4b6a5c4",
+        "auto": true
+      },
+      "seccoes.personalizados.gorros.nome": {
+        "t": "Bonnets",
+        "h": "da5fef40cbbb",
+        "auto": true
+      },
+      "seccoes.personalizados.toalhas-de-banho.nome": {
+        "t": "Serviettes de bain",
+        "h": "fbf53a87e28a",
+        "auto": true
+      },
+      "seccoes.personalizados.tapa-ovos.nome": {
+        "t": "Couvre-cosy",
+        "h": "7033fb459aa8",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.nome": {
+        "t": "Enfant et famille personnalisés",
+        "h": "4e3f7141f0f4",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.frase": {
+        "t": "T-shirts, sweatshirts et ensembles assortis, avec le prénom ou la phrase de votre choix, pour enfants et adultes.",
+        "h": "9fb68ecf0ba9",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.t-shirts-de-crianca.nome": {
+        "t": "T-shirts enfant personnalisés",
+        "h": "8a8d5e5bf169",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.t-shirts-de-crianca.frase": {
+        "t": "Des T-shirts avec le prénom ou la phrase de votre choix, pour enfants et adultes, pour que toute la famille soit assortie.",
+        "h": "7298eaf36b4f",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.t-shirts-de-adulto.nome": {
+        "t": "T-shirts adulte personnalisés",
+        "h": "7753097e30b9",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.t-shirts-de-adulto.frase": {
+        "t": "Des T-shirts avec le prénom ou la phrase de votre choix, pour enfants et adultes, pour que toute la famille soit assortie.",
+        "h": "7298eaf36b4f",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.sweatshirts-de-crianca.nome": {
+        "t": "Sweatshirts enfant personnalisés",
+        "h": "cbf128561b2b",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.sweatshirts-de-crianca.frase": {
+        "t": "Des sweatshirts avec le prénom ou la phrase de votre choix, pour enfants et adultes.",
+        "h": "e878b1a9f965",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.sweatshirts-de-adulto.nome": {
+        "t": "Sweatshirts adulte personnalisés",
+        "h": "e62239686378",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.sweatshirts-de-adulto.frase": {
+        "t": "Des sweatshirts avec le prénom ou la phrase de votre choix, pour enfants et adultes.",
+        "h": "e878b1a9f965",
+        "auto": true
+      },
+      "seccoes.crianca-e-familia.conjuntos-a-combinar.nome": {
+        "t": "Ensembles assortis personnalisés",
+        "h": "1869e0e9543a",
+        "auto": true
+      },
+      "seccoes.presentes.nome": {
+        "t": "Cadeaux",
+        "h": "d0b677fc985e",
+        "auto": true
+      },
+      "seccoes.presentes.frase": {
+        "t": "Des cadeaux personnalisés pour annoncer une grossesse, faire votre demande au parrain et à la marraine et surprendre la famille.",
+        "h": "a2ff659dfed6",
+        "auto": true
+      },
+      "seccoes.presentes.anunciar-gravidez.nome": {
+        "t": "Annonce de grossesse",
+        "h": "293b48cc7bb6",
+        "auto": true
+      },
+      "seccoes.presentes.anunciar-gravidez.frase": {
+        "t": "Bodies, t-shirts et boîtes surprises pour annoncer la nouvelle à la famille.",
+        "h": "f6c46276506e",
+        "auto": true
+      },
+      "seccoes.presentes.padrinhos.nome": {
+        "t": "Invitations pour les parrains et marraines",
+        "h": "871fdf2aa429",
+        "auto": true
+      },
+      "seccoes.presentes.padrinhos.frase": {
+        "t": "Pour faire votre demande au parrain et à la marraine d’une façon inoubliable : bodies, bavoirs et boîtes surprises.",
+        "h": "b38b05243bfc",
+        "auto": true
+      },
+      "seccoes.presentes.avos-e-bisavos.nome": {
+        "t": "Cadeaux pour les grands-parents et arrière-grands-parents",
+        "h": "eb2752c491c8",
+        "auto": true
+      },
+      "seccoes.presentes.avos-e-bisavos.frase": {
+        "t": "Pour annoncer aux grands-parents qu’un petit-enfant arrive : bodies, bavoirs et boîtes surprises avec la phrase de votre choix.",
+        "h": "0843fa7179dd",
+        "auto": true
+      },
+      "seccoes.presentes.papas.nome": {
+        "t": "Cadeaux pour les papas",
+        "h": "db361a2844c2",
+        "auto": true
+      },
+      "seccoes.presentes.papas.frase": {
+        "t": "Pour la fête des Pères ou n’importe quel jour : bodies, t-shirts, sweatshirts et plaques pour papa et bébé.",
+        "h": "f3a5d097a05b",
+        "auto": true
+      },
+      "seccoes.presentes.irmaos.nome": {
+        "t": "Cadeaux pour les frères et sœurs",
+        "h": "d9aba2375331",
+        "auto": true
+      },
+      "seccoes.presentes.irmaos.frase": {
+        "t": "Pour annoncer la nouvelle au grand frère ou à la grande sœur, ou pour des frères et sœurs assortis.",
+        "h": "31f3366da46f",
+        "auto": true
+      },
+      "seccoes.presentes.caixas-presente.nome": {
+        "t": "Boîtes cadeaux",
+        "h": "694e5c1652a5",
+        "auto": true
+      },
+      "seccoes.presentes.caixas-presente.frase": {
+        "t": "Des boîtes avec votre phrase sur le couvercle, pour annoncer la nouvelle aux grands-parents, au parrain et à la marraine ou à la famille.",
+        "h": "47add0472e55",
+        "auto": true
+      },
+      "seccoes.presentes.nascimento.nome": {
+        "t": "Cadeaux de naissance",
+        "h": "4ca81b955768",
+        "auto": true
+      },
+      "seccoes.colecoes.nome": {
+        "t": "Collections",
+        "h": "278812ef6c5a",
+        "auto": true
+      },
+      "seccoes.colecoes.frase": {
+        "t": "Nos collections, de Noël à la fête des Mères et à la fête des Pères.",
+        "h": "d34416c73d26",
+        "auto": true
+      },
+      "seccoes.colecoes.baby-2027.frase": {
+        "t": "Des bodies pour annoncer l’arrivée de bébé en 2027.",
+        "h": "c0f99f952682",
+        "auto": true
+      },
+      "seccoes.colecoes.entre-paises.nome": {
+        "t": "Entre deux pays",
+        "h": "751086454458",
+        "auto": true
+      },
+      "seccoes.colecoes.entre-paises.frase": {
+        "t": "Pour les bébés de deux terres, avec les drapeaux des deux pays.",
+        "h": "91ec88b5a328",
+        "auto": true
+      },
+      "seccoes.colecoes.desporto-e-clubes.nome": {
+        "t": "Sport et clubs",
+        "h": "f18acb02f412",
+        "auto": true
+      },
+      "seccoes.colecoes.natal.nome": {
+        "t": "Noël",
+        "h": "ac6ce12fa954",
+        "auto": true
+      },
+      "seccoes.colecoes.natal.frase": {
+        "t": "Pour le premier Noël de bébé et les photos de Noël en famille.",
+        "h": "f67874401d5e",
+        "auto": true
+      },
+      "seccoes.colecoes.dia-da-mae.nome": {
+        "t": "Fête des Mères",
+        "h": "697178732957",
+        "auto": true
+      },
+      "seccoes.colecoes.dia-da-mae.frase": {
+        "t": "Pour la fête des Mères ou n’importe quel jour : bodies, t-shirts et plaques avec le prénom de votre choix.",
+        "h": "9b32dd6ca4b8",
+        "auto": true
+      },
+      "seccoes.colecoes.dia-do-pai.nome": {
+        "t": "Fête des Pères",
+        "h": "f007e3221095",
+        "auto": true
+      },
+      "seccoes.colecoes.dia-do-pai.frase": {
+        "t": "Des bodies et des t-shirts pour papa et bébé, pour la fête des Pères ou n’importe quel jour.",
+        "h": "1dfc223e25d8",
+        "auto": true
+      },
+      "seccoes.colecoes.edicoes-especiais.nome": {
+        "t": "Éditions spéciales",
+        "h": "f7ee6557e8c7",
+        "auto": true
+      },
+      "seccoes.promocoes.nome": {
+        "t": "Promotions",
+        "h": "2a838e4e00a8",
+        "auto": true
+      },
+      "seccoes.promocoes.frase": {
+        "t": "Dernières pièces et offres spéciales de Franja Kids.",
+        "h": "0cc8e5ae56ce",
+        "auto": true
+      },
+      "seccoes.promocoes.ultimas-unidades.nome": {
+        "t": "Dernières pièces",
+        "h": "dc91f87bddc7",
+        "auto": true
+      },
+      "seccoes.promocoes.campanhas-especiais.nome": {
+        "t": "Offres spéciales",
+        "h": "88f3415ad6a9",
+        "auto": true
+      },
+      "tamanhos.body.0-1 meses": {
+        "t": "0-1 mois",
+        "h": "77b49c0c2976",
+        "auto": true
+      },
+      "tamanhos.body.1-3 meses": {
+        "t": "1-3 mois",
+        "h": "f5b8f99b2cfb",
+        "auto": true
+      },
+      "tamanhos.body.3-6 meses": {
+        "t": "3-6 mois",
+        "h": "2160fc5f5b3a",
+        "auto": true
+      },
+      "tamanhos.body.6-9 meses": {
+        "t": "6-9 mois",
+        "h": "130bd82a5b8a",
+        "auto": true
+      },
+      "tamanhos.body.9-12 meses": {
+        "t": "9-12 mois",
+        "h": "24181647a855",
+        "auto": true
+      },
+      "tamanhos.body.12-18 meses": {
+        "t": "12-18 mois",
+        "h": "08e902c1243e",
+        "auto": true
+      },
+      "tamanhos.body.18-24 meses": {
+        "t": "18-24 mois",
+        "h": "f28f8d3f55a8",
+        "auto": true
+      },
+      "tamanhos.crianca.2 anos": {
+        "t": "2 ans",
+        "h": "0806de9d7ada",
+        "auto": true
+      },
+      "tamanhos.crianca.4 anos": {
+        "t": "4 ans",
+        "h": "1387be6db23b",
+        "auto": true
+      },
+      "tamanhos.crianca.6 anos": {
+        "t": "6 ans",
+        "h": "394307fb9097",
+        "auto": true
+      },
+      "tamanhos.crianca.8 anos": {
+        "t": "8 ans",
+        "h": "a7e850ca5850",
+        "auto": true
+      },
+      "tamanhos.crianca.10 anos": {
+        "t": "10 ans",
+        "h": "bd806b4f4637",
+        "auto": true
+      },
+      "tamanhos.crianca.12 anos": {
+        "t": "12 ans",
+        "h": "cd25d50c54c0",
+        "auto": true
+      },
+      "tamanhos.crianca.14 anos": {
+        "t": "14 ans",
+        "h": "8fb7bfa3fa0c",
+        "auto": true
+      },
+      "tamanhos.adulto.S": {
+        "t": "S",
+        "h": "8de0b3c47f11",
+        "auto": true
+      },
+      "tamanhos.adulto.M": {
+        "t": "M",
+        "h": "08f271887ce9",
+        "auto": true
+      },
+      "tamanhos.adulto.L": {
+        "t": "L",
+        "h": "72dfcfb0c470",
+        "auto": true
+      },
+      "tamanhos.adulto.XL": {
+        "t": "XL",
+        "h": "f365705bb061",
+        "auto": true
+      },
+      "tamanhos.camisola.3 anos": {
+        "t": "3 ans",
+        "h": "f14a77b224c2",
+        "auto": true
+      },
+      "tamanhos.camisola.4/5 anos": {
+        "t": "4/5 ans",
+        "h": "3f272263df96",
+        "auto": true
+      },
+      "tamanhos.camisola.6/8 anos": {
+        "t": "6/8 ans",
+        "h": "3232dd7844a0",
+        "auto": true
+      },
+      "tamanhos.camisola.10/12 anos": {
+        "t": "10/12 ans",
+        "h": "8e97db639e3e",
+        "auto": true
+      },
+      "tamanhos.camisola.S": {
+        "t": "S",
+        "h": "8de0b3c47f11",
+        "auto": true
+      },
+      "tamanhos.camisola.M": {
+        "t": "M",
+        "h": "08f271887ce9",
+        "auto": true
+      },
+      "tamanhos.camisola.L": {
+        "t": "L",
+        "h": "72dfcfb0c470",
+        "auto": true
+      },
+      "tamanhos.camisola.XL": {
+        "t": "XL",
+        "h": "f365705bb061",
+        "auto": true
+      },
+      "tamanhos.babygrow.0 meses": {
+        "t": "0 mois",
+        "h": "e8dce3ac884b",
+        "auto": true
+      },
+      "tamanhos.babygrow.1 mês": {
+        "t": "1 mois",
+        "h": "c4ff1b3e9c66",
+        "auto": true
+      },
+      "tamanhos.babygrow.3 meses": {
+        "t": "3 mois",
+        "h": "68b8a142a801",
+        "auto": true
+      },
+      "tamanhos.natal.6 meses": {
+        "t": "6 mois",
+        "h": "20ac854ebe35",
+        "auto": true
+      },
+      "tamanhos.natal.12 meses": {
+        "t": "12 mois",
+        "h": "1672d102f020",
+        "auto": true
+      },
+      "tamanhos.natal.18 meses": {
+        "t": "18 mois",
+        "h": "a475fbd5b1de",
+        "auto": true
+      },
+      "tamanhos.natal.24 meses": {
+        "t": "24 mois",
+        "h": "c5861fd76698",
+        "auto": true
+      },
+      "tamanhos.natal.36 meses": {
+        "t": "36 mois",
+        "h": "07da1f8fb59c",
+        "auto": true
+      },
+      "tamanhos.tamanho-unico-0-3-meses.0/3 meses": {
+        "t": "0/3 mois",
+        "h": "d3aab4b40594",
+        "auto": true
+      },
+      "tamanhos.conjunto-de-malha-2-pecas-0-3-meses.1/3 meses": {
+        "t": "1/3 mois",
+        "h": "790ffcc77172",
+        "auto": true
+      },
+      "tamanhos.babygrow-franja.0 meses": {
+        "t": "0 mois",
+        "h": "e8dce3ac884b",
+        "auto": true
+      },
+      "tamanhos.babygrow-franja.1 mês": {
+        "t": "1 mois",
+        "h": "c4ff1b3e9c66",
+        "auto": true
+      },
+      "tamanhos.natal-6-a-18-meses.6 meses": {
+        "t": "6 mois",
+        "h": "20ac854ebe35",
+        "auto": true
+      },
+      "tamanhos.natal-6-a-18-meses.12 meses": {
+        "t": "12 mois",
+        "h": "1672d102f020",
+        "auto": true
+      },
+      "tamanhos.natal-6-a-18-meses.18 meses": {
+        "t": "18 mois",
+        "h": "a475fbd5b1de",
+        "auto": true
+      },
+      "cores.Rosa": {
+        "t": "Rose",
+        "h": "75f9577a1637",
+        "auto": true
+      },
+      "cores.Rosa Bebé": {
+        "t": "Rose bébé",
+        "h": "e5c1ed372d0e",
+        "auto": true
+      },
+      "cores.Rosa Velho": {
+        "t": "Vieux rose",
+        "h": "6229b7027f76",
+        "auto": true
+      },
+      "cores.Rosa Seco": {
+        "t": "Rose séché",
+        "h": "70ce7e1f6d03",
+        "auto": true
+      },
+      "cores.Rosa Maquilhagem": {
+        "t": "Rose poudré",
+        "h": "cfc67ecd9258",
+        "auto": true
+      },
+      "cores.Fúcsia": {
+        "t": "Fuchsia",
+        "h": "591dceeb4a25",
+        "auto": true
+      },
+      "cores.Azul": {
+        "t": "Bleu",
+        "h": "b0bf526b23af",
+        "auto": true
+      },
+      "cores.Azul Bebé": {
+        "t": "Bleu bébé",
+        "h": "4ec00a58d7db",
+        "auto": true
+      },
+      "cores.Azul Cobalto": {
+        "t": "Bleu cobalt",
+        "h": "837d0bd65a28",
+        "auto": true
+      },
+      "cores.Azul marinho": {
+        "t": "Bleu marine",
+        "h": "3914f7d7e7ee",
+        "auto": true
+      },
+      "cores.Cinzento": {
+        "t": "Gris",
+        "h": "3e7521edf585",
+        "auto": true
+      },
+      "cores.Cru": {
+        "t": "Écru",
+        "h": "1ab62a9358ec",
+        "auto": true
+      },
+      "cores.Bege": {
+        "t": "Beige",
+        "h": "271b7ad121a2",
+        "auto": true
+      },
+      "cores.Areia": {
+        "t": "Sable",
+        "h": "6f790bf476db",
+        "auto": true
+      },
+      "cores.Pérola": {
+        "t": "Perle",
+        "h": "ea1f0fa6d17b",
+        "auto": true
+      },
+      "cores.Branco": {
+        "t": "Blanc",
+        "h": "3683a74222dd",
+        "auto": true
+      },
+      "cores.Branco e Rosa": {
+        "t": "Blanc et rose",
+        "h": "529547cf0b4a",
+        "auto": true
+      },
+      "cores.Branco e azul": {
+        "t": "Blanc et bleu",
+        "h": "a7a35acf8acc",
+        "auto": true
+      },
+      "cores.Preto": {
+        "t": "Noir",
+        "h": "4b652af43d8d",
+        "auto": true
+      },
+      "cores.Vermelho": {
+        "t": "Rouge",
+        "h": "6741b8b5e1c2",
+        "auto": true
+      },
+      "cores.Lilás": {
+        "t": "Lilas",
+        "h": "ca5c4c0474e2",
+        "auto": true
+      },
+      "cores.Verde": {
+        "t": "Vert",
+        "h": "40598e1cb1d2",
+        "auto": true
+      },
+      "cores.Branco e areia": {
+        "t": "Blanc et sable",
+        "h": "67b567e24a3f",
+        "auto": true
+      },
+      "cores.Azul Royal": {
+        "t": "Bleu roi",
+        "h": "791a68898b37",
+        "auto": true
+      },
+      "cores.Branco e rosa": {
+        "t": "Blanc et rose",
+        "h": "b151efdc5436",
+        "auto": true
+      },
+      "cores.Azul cobalto": {
+        "t": "Bleu cobalt",
+        "h": "d340cd96e420",
+        "auto": true
+      },
+      "cores.Azul bebé": {
+        "t": "Bleu bébé",
+        "h": "e8eb6ebc9b13",
+        "auto": true
+      },
+      "cores.Rosa bebé": {
+        "t": "Rose bébé",
+        "h": "1f9f0e021ef3",
+        "auto": true
+      },
+      "cores.Rosa velho": {
+        "t": "Vieux rose",
+        "h": "b76e94366a3c",
+        "auto": true
+      },
+      "cores.Rosa maquilhagem": {
+        "t": "Rose poudré",
+        "h": "5ee041b998d3",
+        "auto": true
+      },
+      "cores.Azul-escuro": {
+        "t": "Bleu foncé",
+        "h": "79a4c990149b",
+        "auto": true
+      },
+      "cores.Rosa seco": {
+        "t": "Rose séché",
+        "h": "b95b33980777",
+        "auto": true
+      }
+    }
   }
 }

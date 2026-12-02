@@ -40,5 +40,71 @@
   ],
   "destaque": true,
   "publicado": true,
-  "ordem": 290
+  "ordem": 290,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Franja Babygrow | Personalisable with a name",
+        "h": "7185b42865a5",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Babygrow in soft, delicate and comfortable cotton for your baby. Personalise it with a name for just +3 €! 🤍",
+        "h": "f0450a6e54ee",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "80% cotton / 20% polyester",
+        "h": "6ed8eeefbe11",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Printed name",
+        "h": "0fc2e194788f",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Up to 15 letters",
+        "h": "c6b523c5a8f6",
+        "auto": true
+      },
+      "personalizacao.opcional": {
+        "t": "Personalise with a printed name",
+        "h": "0861985c14b0",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Babygrow modèle Franja | Personnalisable avec prénom",
+        "h": "7185b42865a5",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Babygrow en coton doux, délicat et confortable pour votre bébé. Personnalisez-le avec son prénom pour seulement +3 € ! 🤍",
+        "h": "f0450a6e54ee",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "80 % coton / 20 % polyester",
+        "h": "6ed8eeefbe11",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Prénom imprimé",
+        "h": "0fc2e194788f",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Jusqu’à 15 lettres",
+        "h": "c6b523c5a8f6",
+        "auto": true
+      },
+      "personalizacao.opcional": {
+        "t": "Personnaliser avec le prénom imprimé",
+        "h": "0861985c14b0",
+        "auto": true
+      }
+    }
+  }
 }

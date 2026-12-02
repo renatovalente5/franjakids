@@ -49,5 +49,121 @@
   ],
   "destaque": true,
   "publicado": true,
-  "ordem": 360
+  "ordem": 360,
+  "i18n": {
+    "en": {
+      "resumo": {
+        "t": "A box full of love, with special pieces for baby’s first months. The perfect gift to celebrate a new life, with the option to personalise.",
+        "h": "70a2e00c1134",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "1 pair of booties",
+        "h": "46d71bd8b878",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "1 blanket 90x90cm",
+        "h": "0df5fe86ebbb",
+        "auto": true
+      },
+      "detalhes.2": {
+        "t": "1 comforter",
+        "h": "6c484e2ed34f",
+        "auto": true
+      },
+      "detalhes.3": {
+        "t": "1 dummy clip",
+        "h": "78b8fa7eb984",
+        "auto": true
+      },
+      "detalhes.4": {
+        "t": "1 \"Hello World\" plaque",
+        "h": "4f4f9543453e",
+        "auto": true
+      },
+      "detalhes.5": {
+        "t": "1 hairbrush",
+        "h": "69f2fbe5fafd",
+        "auto": true
+      },
+      "detalhes.6": {
+        "t": "Optional personalisation: blanket (printed), hairbrush (laser) and clip with baby’s initial (laser)",
+        "h": "fad252342203",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Baby’s name",
+        "h": "5a1e94f62f3d",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "The name you would like on the pieces",
+        "h": "788ff29b5764",
+        "auto": true
+      },
+      "personalizacao.opcional": {
+        "t": "Personalise the Box Franja",
+        "h": "842cc0a25e50",
+        "auto": true
+      }
+    },
+    "fr": {
+      "resumo": {
+        "t": "Un coffret plein de tendresse, avec des articles spéciaux pour les premiers mois de bébé. Le cadeau parfait pour célébrer une nouvelle vie, avec option de personnalisation.",
+        "h": "70a2e00c1134",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "1 paire de chaussons",
+        "h": "46d71bd8b878",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "1 couverture 90x90cm",
+        "h": "0df5fe86ebbb",
+        "auto": true
+      },
+      "detalhes.2": {
+        "t": "1 doudou",
+        "h": "6c484e2ed34f",
+        "auto": true
+      },
+      "detalhes.3": {
+        "t": "1 attache-tétine",
+        "h": "78b8fa7eb984",
+        "auto": true
+      },
+      "detalhes.4": {
+        "t": "1 plaque « Hello World »",
+        "h": "4f4f9543453e",
+        "auto": true
+      },
+      "detalhes.5": {
+        "t": "1 brosse à cheveux",
+        "h": "69f2fbe5fafd",
+        "auto": true
+      },
+      "detalhes.6": {
+        "t": "Personnalisation facultative : couverture (impression), brosse (laser) et attache avec l’initiale de bébé (laser)",
+        "h": "fad252342203",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Prénom de bébé",
+        "h": "5a1e94f62f3d",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Indiquez le prénom à personnaliser sur les articles",
+        "h": "788ff29b5764",
+        "auto": true
+      },
+      "personalizacao.opcional": {
+        "t": "Personnaliser la Box Franja",
+        "h": "842cc0a25e50",
+        "auto": true
+      }
+    }
+  }
 }

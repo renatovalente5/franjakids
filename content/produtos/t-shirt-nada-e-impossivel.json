@@ -15,5 +15,51 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 230
+  "ordem": 230,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Kids’ T-shirt “Nada é impossível”",
+        "h": "79ef4cbc3a1b",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A t-shirt with stars, hearts and a special message to encourage little ones to believe in themselves and their dreams.",
+        "h": "420d3c3fa43f",
+        "auto": true
+      },
+      "frase": {
+        "t": "Nothing is impossible.",
+        "h": "81237bdb47e7",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% cotton",
+        "h": "4b0de2ece147",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "T-shirt enfant « Nada é impossível »",
+        "h": "79ef4cbc3a1b",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Un t-shirt avec des étoiles, des cœurs et un message spécial pour encourager les plus petits à croire en eux et en leurs rêves.",
+        "h": "420d3c3fa43f",
+        "auto": true
+      },
+      "frase": {
+        "t": "Rien n’est impossible.",
+        "h": "81237bdb47e7",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % coton",
+        "h": "4b0de2ece147",
+        "auto": true
+      }
+    }
+  }
 }

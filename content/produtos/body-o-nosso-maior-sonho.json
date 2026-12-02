@@ -47,5 +47,111 @@
   ],
   "destaque": true,
   "publicado": true,
-  "ordem": 40
+  "ordem": 40,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Body O Nosso Maior Sonho ou Milagre | Pregnancy Announcement",
+        "h": "d748c22a589b",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Because every baby has a special story! 🤍 Choose between “O nosso maior sonho” (our greatest dream) and “O nosso maior milagre” (our greatest miracle) and announce your baby’s arrival in a unique, moving way.",
+        "h": "917c2284ad17",
+        "auto": true
+      },
+      "frase": {
+        "t": "Our greatest … arrives in 2027",
+        "h": "ba779a18bcc3",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% cotton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "opcoes.Manga": {
+        "t": "Sleeves",
+        "h": "69fc4fcdf017",
+        "auto": true
+      },
+      "opcoes.Manga.Manga curta": {
+        "t": "Short sleeves",
+        "h": "1628706d4e49",
+        "auto": true
+      },
+      "opcoes.Manga.Manga comprida": {
+        "t": "Long sleeves",
+        "h": "8ba4778131d2",
+        "auto": true
+      },
+      "opcoes.Escolha a sua mensagem": {
+        "t": "Choose your message",
+        "h": "f2a763c14b64",
+        "auto": true
+      },
+      "opcoes.Escolha a sua mensagem.O nosso maior sonho": {
+        "t": "O nosso maior sonho (Our greatest dream)",
+        "h": "5569fe7cb094",
+        "auto": true
+      },
+      "opcoes.Escolha a sua mensagem.O nosso maior milagre": {
+        "t": "O nosso maior milagre (Our greatest miracle)",
+        "h": "9b64a554948b",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Body O Nosso Maior Sonho ou Milagre | Annonce de grossesse",
+        "h": "d748c22a589b",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Parce que chaque bébé a une histoire bien à lui ! 🤍 Choisissez entre « O nosso maior sonho » (notre plus grand rêve) et « O nosso maior milagre » (notre plus grand miracle), et annoncez l’arrivée de votre bébé de façon unique et émouvante.",
+        "h": "917c2284ad17",
+        "auto": true
+      },
+      "frase": {
+        "t": "Notre plus grand … arrive en 2027",
+        "h": "ba779a18bcc3",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % coton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "opcoes.Manga": {
+        "t": "Manches",
+        "h": "69fc4fcdf017",
+        "auto": true
+      },
+      "opcoes.Manga.Manga curta": {
+        "t": "Manches courtes",
+        "h": "1628706d4e49",
+        "auto": true
+      },
+      "opcoes.Manga.Manga comprida": {
+        "t": "Manches longues",
+        "h": "8ba4778131d2",
+        "auto": true
+      },
+      "opcoes.Escolha a sua mensagem": {
+        "t": "Choisissez votre message",
+        "h": "f2a763c14b64",
+        "auto": true
+      },
+      "opcoes.Escolha a sua mensagem.O nosso maior sonho": {
+        "t": "O nosso maior sonho (Notre plus grand rêve)",
+        "h": "5569fe7cb094",
+        "auto": true
+      },
+      "opcoes.Escolha a sua mensagem.O nosso maior milagre": {
+        "t": "O nosso maior milagre (Notre plus grand miracle)",
+        "h": "9b64a554948b",
+        "auto": true
+      }
+    }
+  }
 }

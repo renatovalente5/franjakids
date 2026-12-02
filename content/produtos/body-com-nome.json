@@ -32,5 +32,81 @@
   },
   "destaque": false,
   "publicado": false,
-  "ordem": 190
+  "ordem": 190,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Body with a name",
+        "h": "0bfcc50c70a7",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Your baby’s name in the lettering and colour of your choice, with or without a design.",
+        "h": "b5ff885e4699",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Name",
+        "h": "5086900635fe",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Exactly as you want it to appear",
+        "h": "04bb8093863b",
+        "auto": true
+      },
+      "opcoes.Manga": {
+        "t": "Sleeves",
+        "h": "69fc4fcdf017",
+        "auto": true
+      },
+      "opcoes.Manga.Manga curta": {
+        "t": "Short sleeves",
+        "h": "1628706d4e49",
+        "auto": true
+      },
+      "opcoes.Manga.Manga comprida": {
+        "t": "Long sleeves",
+        "h": "8ba4778131d2",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Body avec prénom",
+        "h": "0bfcc50c70a7",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Le prénom de bébé dans l’écriture et la couleur de votre choix, avec ou sans dessin.",
+        "h": "b5ff885e4699",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Prénom",
+        "h": "5086900635fe",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Exactement comme vous voulez qu’il apparaisse",
+        "h": "04bb8093863b",
+        "auto": true
+      },
+      "opcoes.Manga": {
+        "t": "Manches",
+        "h": "69fc4fcdf017",
+        "auto": true
+      },
+      "opcoes.Manga.Manga curta": {
+        "t": "Manches courtes",
+        "h": "1628706d4e49",
+        "auto": true
+      },
+      "opcoes.Manga.Manga comprida": {
+        "t": "Manches longues",
+        "h": "8ba4778131d2",
+        "auto": true
+      }
+    }
+  }
 }
