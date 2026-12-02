@@ -118,6 +118,16 @@ teste('gerarSlug: até 80 caracteres com o «-2» de um repetido, cortado no fim
   assert.equal(R.gerarSlug('🎂🎂', [], 'ocasiao'), 'ocasiao', 'uma ocasião só de emoji não fica com o id «produto»');
   assert.equal(R.gerarSlug('x'.repeat(120)).length, 80, 'uma palavra só, sem onde cortar, corta-se aos 80');
 });
+teste('traduções: a loja e o catálogo com «i18n» não dão aviso de campo desconhecido (outra chave desconhecida dá)', () => {
+  const loja = lerEnsaio('loja.json');
+  const chaveLoja = (o) => R.problemasDaLoja(o).map((p) => p.chave).filter((k) => /^loja:chave:/.test(k));
+  const chaveCat = (o) => R.problemasDoCatalogo(o).map((p) => p.chave).filter((k) => /^catalogo:chave:/.test(k));
+  assert.deepEqual(chaveLoja({ ...structuredClone(loja), i18n: { en: { slogan: 'x' } } }), []);
+  assert.deepEqual(chaveLoja({ ...structuredClone(loja), xpto: 1 }), ['loja:chave:xpto']);
+  assert.deepEqual(chaveCat({ ...structuredClone(catalogo), i18n: { en: {} } }), []);
+  assert.deepEqual(chaveCat({ ...structuredClone(catalogo), xpto: 1 }), ['catalogo:chave:xpto']);
+  assert.equal(R.CHAVE_DAS_TRADUCOES, 'i18n');
+});
 teste('catálogo: duas secções, ou duas categorias da mesma secção, com o mesmo nome não passam (eram duas entradas iguais no menu)', () => {
   const c = structuredClone(catalogo);
   assert.deepEqual(R.problemasDoCatalogo(c).filter((p) => /repetid/.test(p.chave)), []);

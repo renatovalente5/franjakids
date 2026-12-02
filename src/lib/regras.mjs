@@ -392,6 +392,8 @@ function limparOpcoes(a) {
 /* A FRASE ESTAMPADA: o texto que vem impresso no produto (em português, tal como está no desenho).
    A cliente escolhe em que língua o quer: «Língua da frase», um grupo de escolhas que o produto não
    escreve (junta-o opcoesDe). Os valores são o nome de cada língua na própria língua. */
+/* A chave das traduções (en, fr) nos ficheiros de conteúdo: o painel preserva-a, não a mostra nem a muda, e não é um campo desconhecido. */
+export const CHAVE_DAS_TRADUCOES = 'i18n';
 export const GRUPO_LINGUA_DA_FRASE = 'Língua da frase';
 export const LINGUAS_DA_FRASE = Object.freeze(['Português', 'Français', 'English']);
 /* `frase` com texto, ou algum grupo marcado com `estampado: true` (o texto que muda é o estampado).
@@ -932,7 +934,7 @@ export function problemasDaLoja(d, { producao = false } = {}) {
     else if (!emailValido(em.email)) avisa('empresa.email:invalido', 'empresa', 'empresa.email', 'O email não parece estar certo (ex.: ola@franjakids.com).');
     if (!vazio(em.telefone) && !numeroPortugues(em.telefone)) avisa('empresa.telefone', 'empresa', 'empresa.telefone', 'O telefone tem de ser um número português de 9 algarismos.');
   }
-  for (const k of Object.keys(d)) if (!CAMPOS_LOJA.includes(k)) avisa(`chave:${k.slice(0, 40)}`, 'marca', undefined, `Os dados da loja têm um campo que o site não conhece («${k.slice(0, 40)}»). Só o Renato o pode tirar.`);
+  for (const k of Object.keys(d)) if (k !== CHAVE_DAS_TRADUCOES && !CAMPOS_LOJA.includes(k)) avisa(`chave:${k.slice(0, 40)}`, 'marca', undefined, `Os dados da loja têm um campo que o site não conhece («${k.slice(0, 40)}»). Só o Renato o pode tirar.`);
   return out;
 }
 
@@ -1001,7 +1003,7 @@ export function problemasDoCatalogo(c, { fotos = null } = {}) {
       });
     });
   }
-  for (const k of Object.keys(c)) if (!Object.keys(SECCOES_CATALOGO).includes(k)) avisa(`chave:${k.slice(0, 40)}`, 'seccoes', undefined, `O catálogo tem um campo que o site não conhece («${k.slice(0, 40)}»). Só o Renato o pode tirar.`);
+  for (const k of Object.keys(c)) if (k !== CHAVE_DAS_TRADUCOES && !Object.keys(SECCOES_CATALOGO).includes(k)) avisa(`chave:${k.slice(0, 40)}`, 'seccoes', undefined, `O catálogo tem um campo que o site não conhece («${k.slice(0, 40)}»). Só o Renato o pode tirar.`);
 
   // --- tamanhos ---------------------------------------------------------------------
   const ts = c.tamanhos;
