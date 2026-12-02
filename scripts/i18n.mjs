@@ -102,7 +102,7 @@ function construirEmTemporaria() {
 }
 
 /* O português que fica de propósito numa tradução que vale: (a) o nome de um produto feito só de nomes do glossário e da frase
-   estampada, igual ao português; (b) o valor de uma escolha como «<português> (<significado>)», para quem compra não achar que a
+   estampada, igual ao português; (b) o valor de uma escolha (`opcoes.<grupo>.<valor>`, não o rótulo do grupo) como «<português> (<significado>)», para quem compra não achar que a
    tradução é o que se imprime; (c) o nome de uma zona de entrega que, numa língua, se escreve igual ao português, e que o
    próprio texto do site usa: só os casos conhecidos, em ZONAS_IGUAIS («Portugal continental», em francês). Um resumo copiado,
    o nome de uma zona copiado noutra língua, ou o português com inglês colado, é português por traduzir. */
@@ -111,7 +111,7 @@ const deProposito = (u, t, lingua) => {
   const pt = normal(u.pt), tt = normal(t).trim();
   if (u.tipo === 'produto' && u.local === 'nome') return tt === pt;
   if (u.tipo === 'loja' && /^entrega\.[^.]+\.nome$/.test(u.local)) return tt === pt && (ZONAS_IGUAIS[lingua] ?? []).includes(pt);
-  if (u.tipo === 'produto' && u.local.startsWith('opcoes.')) return tt.startsWith(`${pt} (`) && /^\([^()]*\)$/.test(tt.slice(pt.length).trim());
+  if (u.tipo === 'produto' && /^opcoes\.[^.]+\..+/.test(u.local)) return tt.startsWith(`${pt} (`) && /^\([^()]*\)$/.test(tt.slice(pt.length).trim());
   return false;
 };
 

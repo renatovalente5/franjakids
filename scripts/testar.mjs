@@ -2106,6 +2106,23 @@ await teste('traduções: «conferir» lista as quatro coisas, e sai com 1 só p
   assert.match(r.stdout, /perdeu «Dad»/);
   repor();
 });
+await teste('traduções: «conferir» aceita o português de propósito só nos valores de uma escolha (opcoes.<g>.<v>), não no rótulo do grupo (opcoes.<g>)', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  repor();
+  mexer('loja.json', legal);
+  const tr = (pt, t) => ({ t, h: hashDoTexto(pt), auto: true });
+  const grupo = 'Peças do conjunto';
+  mexer('produtos/body-dad-mini.json', (o) => { o.opcoes[0].nome = grupo; o.i18n = { en: { [`opcoes.${grupo}.Body e t-shirt Dad`]: tr('Body e t-shirt Dad', 'Body e t-shirt Dad (Body and Dad tee)') } }; });
+  let r = i18n('conferir');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /^2\. .*: 0$/m);
+  // o rótulo do grupo copiado à letra é português por traduzir
+  mexer('produtos/body-dad-mini.json', (o) => { o.i18n.en[`opcoes.${grupo}`] = tr(grupo, `${grupo} (pieces)`); });
+  r = i18n('conferir');
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, new RegExp(`^2\\. .*: 1\\n   en produtos/body-dad-mini\\.json · opcoes\\.${grupo}: ${grupo}$`, 'm'));
+  repor();
+});
 
 // ---------------------------------------------------------------- os cupões (11 nov 2026)
 console.log('cupões');
