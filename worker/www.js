@@ -53,6 +53,12 @@ export function comCabecalhos(resposta, url, estado = resposta.status) {
   return new Response(resposta.body, { status: estado, statusText: estado === resposta.status ? resposta.statusText : '', headers: h });
 }
 
+/* A PÁGINA 404 PEDIDA PELO NOME, em cada língua (/404, /en/404.html…): também responde 404 (servida pelo nome, dava
+   200 e podia entrar no Google), e é a da língua. As línguas são as do site (src/i18n/frases.mjs, PREFIXO), escritas
+   aqui à mão para o Worker não levar os dicionários. Uma morada que falte em /en/ já mostra a /en/404.html: o
+   alojamento serve a 404.html mais perto (wrangler.jsonc, not_found_handling). */
+const RE_PAGINA_404 = /^(\/en|\/fr)?\/404(?:\.html)?$/;
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -61,9 +67,9 @@ export default {
       url.protocol = 'https:';
       return Response.redirect(url.toString(), 301);
     }
-    // a própria página 404 também responde 404 (servida pelo nome, dava 200 e podia entrar no Google)
-    if (url.pathname === '/404' || url.pathname === '/404.html') {
-      const r = await env.ASSETS.fetch(new Request(new URL('/404', url), request));
+    const p404 = url.pathname.match(RE_PAGINA_404);
+    if (p404) {
+      const r = await env.ASSETS.fetch(new Request(new URL(`${p404[1] || ''}/404`, url), request));
       return comCabecalhos(r, url, r.status === 200 ? 404 : r.status);
     }
     return comCabecalhos(await env.ASSETS.fetch(request), url);

@@ -25,7 +25,7 @@ export const alturaReduzida = (largura, altura, w) => {
    com o nome de um cliente. */
 const CARTAO = readdirSync(RAIZ + 'assets/marca').find((n) => /^franjakids-[0-9a-f]{10}-partilha\.jpg$/.test(n));
 if (!CARTAO) throw new Error('falta o cartão de partilha: python3 scripts/cartao-de-partilha.py');
-function imagemDePartilha(imagem) {
+function imagemDePartilha(imagem, L) {
   const f = imagem && FOTOS[imagem];
   if (!f) return `<meta property="og:image" content="${absoluto('/assets/marca/' + CARTAO)}">
 <meta property="og:image:width" content="1200">
@@ -34,7 +34,7 @@ function imagemDePartilha(imagem) {
   return `<meta property="og:image" content="${fotoJpg(imagem)}">
 <meta property="og:image:width" content="${f.jpg}">
 <meta property="og:image:height" content="${alturaReduzida(f.largura, f.altura, f.jpg)}">
-<meta property="og:image:alt" content="${esc(f.alt)}">`;
+<meta property="og:image:alt" content="${esc(L.c(f, 'alt', f.alt))}">`;
 }
 
 /* JSON-LD dentro de um <script>: um «</script>» num nome fechava-o antes do tempo. */
@@ -51,18 +51,19 @@ export const SOBRE_NOS = Object.freeze({ nome: 'Sobre Nós', href: '/sobre/', it
    build.mjs faz-o com as secções que têm produtos, e junta o «Sobre Nós»). A entrada da página onde se está fica
    marcada. */
 const naEntrada = (m, caminho) => caminho === m.href || (m.id && caminho.startsWith(m.href)) || m.itens.some((i) => i.href === caminho);
-/* O nome de uma entrada do menu: as secções e as categorias vêm do catálogo (conteúdo); as páginas fixas do «Sobre Nós», do código. */
+/* O nome de uma entrada do menu: as secções e as categorias vêm do catálogo (conteúdo: o build.mjs já as traz na língua
+   da página, com L.c); as páginas fixas do «Sobre Nós», do código. */
 const nomeDe = (L, m, fixo) => (fixo ? L.t(m.nome) : m.nome);
 function menuDoTopo(menu, caminho, L) {
-  return `<ul class="contentor menu" data-menu-principal>${menu.map((m, k) => { const nome = esc(nomeDe(L, m, !m.id)); return `<li class="menu__entrada" data-entrada>
-      <a class="menu__ligacao" href="${L.url(m.href)}"${naEntrada(m, caminho) ? ' aria-current="page"' : ''}>${nome}</a>${m.itens.length ? `<button class="menu__abrir" type="button" aria-expanded="false" aria-controls="sub-${k}"><span class="so-leitor">${esc(L.t(m.id ? 'Categorias de {nome}' : 'Páginas de {nome}', { nome: nomeDe(L, m, !m.id) }))}</span>${icone('abaixo', 'icone icone--pequeno')}</button>
-      <div class="menu__painel" id="sub-${k}"><ul>${m.id ? `<li class="menu__tudo"><a href="${L.url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>${esc(L.t('Tudo em {nome}', { nome: m.nome }))}</a></li>` : ''}${m.itens.map((i) => `<li><a href="${L.url(i.href)}"${i.href === caminho ? ' aria-current="page"' : ''}>${esc(nomeDe(L, i, !m.id))}</a></li>`).join('')}</ul></div>` : ''}
+  return `<ul class="contentor menu" data-menu-principal>${menu.map((m, k) => { const nome = nomeDe(L, m, !m.id); return `<li class="menu__entrada" data-entrada>
+      <a class="menu__ligacao" href="${L.url(m.href)}"${naEntrada(m, caminho) ? ' aria-current="page"' : ''}>${esc(nome)}</a>${m.itens.length ? `<button class="menu__abrir" type="button" aria-expanded="false" aria-controls="sub-${k}"><span class="so-leitor">${esc(m.id ? L.t('Categorias de {nome}', { nome }) : L.t('Páginas de {nome}', { nome }))}</span>${icone('abaixo', 'icone icone--pequeno')}</button>
+      <div class="menu__painel" id="sub-${k}"><ul>${m.id ? `<li class="menu__tudo"><a href="${L.url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>${esc(L.t('Tudo em {nome}', { nome }))}</a></li>` : ''}${m.itens.map((i) => `<li><a href="${L.url(i.href)}"${i.href === caminho ? ' aria-current="page"' : ''}>${esc(nomeDe(L, i, !m.id))}</a></li>`).join('')}</ul></div>` : ''}
     </li>`; }).join('')}</ul>`;
 }
 function menuDoTelemovel(menu, caminho, L) {
-  return `<ul class="contentor">${menu.map((m) => { const nome = esc(nomeDe(L, m, !m.id)); return (m.itens.length
-    ? `<li><details${naEntrada(m, caminho) ? ' open' : ''}><summary>${nome}${icone('abaixo', 'icone')}</summary><ul class="menu-telemovel__sub">${m.id ? `<li><a href="${L.url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>${esc(L.t('Tudo em {nome}', { nome: m.nome }))}</a></li>` : ''}${m.itens.map((i) => `<li><a href="${L.url(i.href)}"${i.href === caminho ? ' aria-current="page"' : ''}>${esc(nomeDe(L, i, !m.id))}</a></li>`).join('')}</ul></details></li>`
-    : `<li><a href="${L.url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>${nome}${icone('seta', 'icone')}</a></li>`); }).join('')}</ul>`;
+  return `<ul class="contentor">${menu.map((m) => { const nome = nomeDe(L, m, !m.id); return (m.itens.length
+    ? `<li><details${naEntrada(m, caminho) ? ' open' : ''}><summary>${esc(nome)}${icone('abaixo', 'icone')}</summary><ul class="menu-telemovel__sub">${m.id ? `<li><a href="${L.url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>${esc(L.t('Tudo em {nome}', { nome }))}</a></li>` : ''}${m.itens.map((i) => `<li><a href="${L.url(i.href)}"${i.href === caminho ? ' aria-current="page"' : ''}>${esc(nomeDe(L, i, !m.id))}</a></li>`).join('')}</ul></details></li>`
+    : `<li><a href="${L.url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>${esc(nome)}${icone('seta', 'icone')}</a></li>`); }).join('')}</ul>`;
 }
 
 /* O «PT · EN · FR»: a mesma página na outra língua (o caminho sem prefixo), e a da página marcada. */
@@ -93,7 +94,7 @@ ${robots(indexar)}${caminho === '/' ? Object.entries(VERIFICACOES).map(([n, v]) 
 <meta property="og:title" content="${esc(tituloCompleto)}">
 <meta property="og:description" content="${esc(descricao || loja.descricao)}">
 ${sem404(`<meta property="og:url" content="${absoluto(L.prefixo + caminho)}">`)}
-${imagemDePartilha(imagem)}
+${imagemDePartilha(imagem, L)}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${url('/assets/marca/icone-32.png')}" sizes="32x32">
 <link rel="apple-touch-icon" href="${url('/assets/marca/icone-180.png')}">
@@ -153,7 +154,7 @@ export function rodape(loja, menu = [], L) {
   <div class="contentor rodape__grelha">
     <div class="rodape__marca">
       <a href="${L.url('/')}" aria-label="${esc(t('Franja Kids, início'))}">${logotipo(140, 'logotipo logotipo--rodape')}</a>
-      <p>${esc(loja.slogan)}</p>
+      <p>${esc(L.c(loja, 'slogan', loja.slogan))}</p>
       <div class="rodape__redes">
         <a class="redondo" href="https://www.instagram.com/${loja.instagram}/" aria-label="${esc(t('Instagram da Franja Kids'))}">${icone('instagram')}</a>
         <a class="redondo" href="https://ig.me/m/${loja.instagram}" aria-label="${esc(t('Enviar uma mensagem'))}">${icone('mensagem')}</a>

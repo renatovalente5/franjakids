@@ -26,7 +26,7 @@ export const euroRedondo = (n) => (Number.isInteger(n) ? `${n} €` : euro(n));
 
 // ── Fotografias ──
 // As versões web (scripts/imagens.py → .cache/imagens/manifesto.json) e a descrição e o foco de
-// cada uma (content/fotos.json). O build.mjs carrega-as antes de gerar as páginas.
+// cada uma (content/fotos.json), com as traduções da descrição (i18n). O build.mjs carrega-as antes de gerar as páginas.
 export const MANIFESTO = RAIZ + '.cache/imagens/manifesto.json';
 export const FOTOS = {};
 export function carregarFotos(indice) {
@@ -34,7 +34,7 @@ export function carregarFotos(indice) {
   const m = JSON.parse(readFileSync(MANIFESTO, 'utf8')).fotos;
   for (const [nome, v] of Object.entries(m)) {
     if (!indice[nome]) continue;
-    FOTOS[nome] = { ...v, alt: indice[nome].alt, foco: indice[nome].foco || '50% 50%' };
+    FOTOS[nome] = { ...v, alt: indice[nome].alt, foco: indice[nome].foco || '50% 50%', ...(indice[nome].i18n ? { i18n: indice[nome].i18n } : {}) };
   }
   return FOTOS;
 }
@@ -44,12 +44,13 @@ export const fotoJpg = (nome) => { const f = FOTOS[nome]; return f ? SITE_URL + 
 // a miniatura do carrinho e da gaveta (a de 360, em WebP)
 export const fotoPequena = (nome) => { const f = FOTOS[nome]; return f ? ficheiroDe(f, nome, f.larguras[0], 'webp') : ''; };
 
-export function foto(nome, { sizes = '100vw', classe = '', prioridade = false, lazy = !prioridade, alt } = {}) {
+// `L` (a língua da página, src/i18n/contexto.mjs): a descrição da fotografia na língua dela, se tiver tradução
+export function foto(nome, { sizes = '100vw', classe = '', prioridade = false, lazy = !prioridade, alt, L } = {}) {
   const f = FOTOS[nome];
   if (!f) throw new Error('fotografia em falta: ' + nome);
   const set = (fmt) => f.larguras.map((w) => `${ficheiroDe(f, nome, w, fmt)} ${w}w`).join(', ');
   const meio = f.larguras[Math.min(1, f.larguras.length - 1)];
-  const texto = alt === undefined ? f.alt : alt;
+  const texto = alt !== undefined ? alt : L ? L.c(f, 'alt', f.alt) : f.alt;
   return `<picture${classe ? ` class="${classe}"` : ''}>`
     + (f.formatos.includes('avif') ? `<source type="image/avif" srcset="${set('avif')}" sizes="${sizes}">` : '')
     + `<img src="${ficheiroDe(f, nome, meio, 'webp')}" srcset="${set('webp')}" sizes="${sizes}" width="${f.largura}" height="${f.altura}" alt="${esc(texto)}"`

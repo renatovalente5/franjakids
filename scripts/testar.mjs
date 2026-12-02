@@ -350,6 +350,23 @@ await teste('línguas: os dicionários guardam os nomes do glossário, os marcad
   assert.deepEqual(problemasDoDicionario('en', EN), []);
   assert.deepEqual(problemasDoDicionario('fr', FR), []);
 });
+await teste('línguas: cada frase das páginas (paginas.mjs e layout.mjs) tem tradução em inglês e em francês, sem HTML', async () => {
+  const EN = (await import('../src/i18n/en.mjs')).default, FR = (await import('../src/i18n/fr.mjs')).default;
+  const { SOBRE_NOS } = await import('../src/layout.mjs');
+  const { BOTAO_ENCOMENDA } = await import('../legal-comum/index.mjs');
+  // as frases do código: o texto de cada L.t('…') (no layout, t('…'))
+  const fonte = ['src/paginas.mjs', 'src/layout.mjs'].map((f) => fs.readFileSync(path.join(RAIZ, f), 'utf8')).join('\n');
+  const frases = new Set([...fonte.matchAll(/\b(?:L\.)?t\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1')));
+  assert.ok(frases.size > 100, `só ${frases.size} frases no código`);
+  // e as que chegam por uma variável: o «Sobre Nós», a «Língua da frase», o botão da encomenda (legal-comum), o
+  // «Cartão» dos meios de pagamento e os países da União Europeia
+  for (const f of [SOBRE_NOS.nome, ...SOBRE_NOS.itens.map((i) => i.nome), R.GRUPO_LINGUA_DA_FRASE, BOTAO_ENCOMENDA, 'Cartão', ...R.PAISES_UE]) frases.add(f);
+  for (const [l, d] of [['en', EN], ['fr', FR]]) {
+    assert.deepEqual([...frases].filter((f) => typeof d[f] !== 'string' || !d[f].trim()), [], `${l}: sem tradução`);
+    // vão para o HTML tal como estão: sem etiquetas, «&» nem aspas (as ligações entram pelos {marcadores})
+    assert.deepEqual([...frases].filter((f) => /[<>&"]/.test(d[f] || '')), [], `${l}: com HTML`);
+  }
+});
 
 console.log('construções');
 teste('pré-visualização: constrói, noindex em todas as páginas (o robots.txt deixa lê-lo), sem lixo nas páginas', () => {
@@ -557,6 +574,204 @@ teste('pré-visualização: o finalizar tem as cinco entregas; os restantes paí
   assert.deepEqual(c.zonas.filter((z) => z.sobConsulta).map((z) => z.id), ['continente', 'ilhas', 'estrangeiro']);
   assert.ok(c.zonas.filter((z) => z.sobConsulta).every((z) => z.portes === null));
 });
+await teste('línguas: a página de um produto em inglês, com o conteúdo traduzido, e o português quando falta ou mudou', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  repor();
+  mexer('produtos/manta-remalhada.json', (o) => {
+    o.frase = 'O meu primeiro Natal';
+    o.i18n = { en: {
+      nome: { t: 'Knitted blanket', h: hashDoTexto(o.nome), auto: true },
+      frase: { t: 'My first Christmas', h: hashDoTexto(o.frase), auto: true },
+      resumo: { t: 'Old summary', h: hashDoTexto('um resumo de antes'), auto: true } } };
+  });
+  assert.equal(construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']).status, 0);
+  const en = pagina('en/produtos/manta-remalhada/index.html');
+  assert.match(en, /<h1[^>]*>Knitted blanket<\/h1>/);
+  assert.match(en, /<span lang="pt-PT">«O meu primeiro Natal»<\/span> \(My first Christmas\)/);
+  assert.doesNotMatch(en, /Old summary/, 'resumo traduzido de um português antigo: fica o português');
+  assert.match(en, />Phrase language</); assert.match(en, />Français</); assert.match(en, />English</);
+  assert.match(pagina('produtos/manta-remalhada/index.html'), /<h1[^>]*>Manta remalhada<\/h1>/, 'o português não muda');
+  assert.match(pagina('fr/produtos/manta-remalhada/index.html'), /<h1[^>]*>Manta remalhada<\/h1>/, 'sem francês: o português');
+});
+teste('línguas: a «Língua da frase» leva a nota nas três línguas; em inglês e francês, a frase debaixo do título e a nota no campo do texto', () => {
+  repor();
+  mexer('produtos/body-dad-mini.json', (o) => { o.frase = 'Tal pai, tal mini'; });
+  assert.equal(construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']).status, 0);
+  const ficha = (l) => pagina(`${l ? `${l}/` : ''}produtos/body-dad-mini/index.html`);
+  const NOTA = {
+    '': 'Em francês ou inglês, fazemos a frase traduzida e mandamos-te a pré-visualização pelo WhatsApp ou Instagram antes de produzir. Assim, a peça não tem troca nem devolução por desistência.',
+    en: 'In French or English, we translate the phrase and send you a preview on WhatsApp or Instagram before production. In that case, the piece cannot be exchanged or returned if you change your mind.',
+    fr: 'En français ou en anglais, nous traduisons la phrase et vous envoyons un aperçu par WhatsApp ou Instagram avant la fabrication. La pièce ne peut alors être ni échangée ni retournée en cas de rétractation.',
+  };
+  for (const [l, legenda] of [['', 'Língua da frase'], ['en', 'Phrase language'], ['fr', 'Langue de la phrase']]) {
+    const g = ficha(l).match(/<fieldset class="opcao" data-opcao="Língua da frase"[^>]*>[\s\S]*?<\/fieldset>/)?.[0];
+    assert.ok(g, `${l}: o grupo`);
+    assert.match(g, /aria-describedby="o-linguadafrase-nota o-linguadafrase-erro"/, l);
+    assert.match(g, new RegExp(`<legend><span class="opcao__nome">${legenda}</span> <span data-escolhido></span></legend>`), l);
+    // os valores não se traduzem (o nome de cada língua na própria língua), e o que se guarda é o mesmo
+    assert.deepEqual([...g.matchAll(/<input type="radio" name="Língua da frase" value="([^"]+)"[^>]*><span>([^<]+)</g)].map((m) => [m[1], m[2]]), [['Português', 'Português'], ['Français', 'Français'], ['English', 'English']], l);
+    assert.ok(g.includes(`<p class="campo__pista opcao__nota" id="o-linguadafrase-nota">${NOTA[l]}</p>`), `${l}: a nota`);
+  }
+  // a nota no campo do texto: só em inglês e francês (o texto entra numa frase em português)
+  assert.doesNotMatch(ficha(''), /texto-lingua/);
+  assert.match(ficha('en'), /aria-describedby="texto-pista texto-lingua texto-contador texto-erro">\s*<p class="campo__pista" id="texto-lingua">The text goes into a phrase in Portuguese\. To have it in French or English, choose the language under ‘Phrase language’\.<\/p>/);
+  assert.match(ficha('fr'), /<p class="campo__pista" id="texto-lingua">Le texte s’insère dans une phrase en portugais\. Pour l’avoir en français ou en anglais, choisissez la langue dans « Langue de la phrase »\.<\/p>/);
+  // a frase debaixo do título leva o significado (o teste anterior): sem a tradução dele, não aparece
+  for (const l of ['', 'en', 'fr']) assert.doesNotMatch(ficha(l), /ficha__frase/, l);
+  // sem frase estampada, nem o grupo nem as notas (o babygrow tem personalização)
+  assert.doesNotMatch(pagina('en/produtos/babygrow-com-nome/index.html'), /Língua da frase|Phrase language|texto-lingua|ficha__frase/);
+});
+await teste('línguas: os nomes do catálogo nas listas, nas migalhas, no menu e na página inicial vêm das traduções do conteúdo', async () => {
+  const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
+  const tr = (pt, t) => ({ t, h: hashDoTexto(pt), auto: true });
+  repor();
+  mexer('catalogo.json', (c) => {
+    const papas = c.seccoes.find((s) => s.id === 'presentes').itens.find((i) => i.id === 'papas');
+    c.i18n = { en: {
+      'seccoes.bebe.nome': tr('Bebé', 'Baby'),
+      'seccoes.bebe.frase': tr('uma frase de antes', 'Old phrase'),
+      'seccoes.bebe.bodies-e-babygrows.nome': tr('Bodies e babygrows', 'Bodies and babygrows'),
+      'seccoes.presentes.nome': tr('Presentes', 'Gifts'),
+      'seccoes.presentes.papas.nome': tr(papas.nome, 'Gifts for dads'),
+      'seccoes.presentes.papas.frase': tr(papas.frase, 'For any day of the year.'),
+      'cores.Rosa': tr('Rosa', 'Pink'),
+      'tamanhos.babygrow.1 mês': tr('1 mês', '1 month'),
+    } };
+  });
+  mexer('produtos/babygrow-com-nome.json', (o) => { o.i18n = { en: {
+    'personalizacao.opcional': tr(o.personalizacao.opcional, 'Embroider a name'),
+    'personalizacao.rotulo': tr(o.personalizacao.rotulo, 'Name to embroider'),
+    'personalizacao.pista': tr(o.personalizacao.pista, 'Up to 15 letters'),
+  } }; });
+  mexer('produtos/body-dad-mini.json', (o) => { o.i18n = { en: {
+    'opcoes.Peças': tr('Peças', 'Pieces'), 'opcoes.Peças.Body e t-shirt Dad': tr('Body e t-shirt Dad', 'Body and Dad T-shirt'),
+    // o rótulo já diz «(optional)»: o «Optional.» da pista sai, como o «Opcional.» em português
+    'personalizacao.pista': tr(o.personalizacao.pista, 'Optional. For example: est. 2026, T-shirt L'),
+  } }; });
+  mexer('produtos/box-franja.json', (o) => { o.i18n = { en: { 'detalhes.0': tr(o.detalhes[0], 'Booties, blanket and hairbrush') } }; });
+  mexer('loja.json', (o) => {
+    o.entrega.zonas[0].portes = 3.5;
+    o.i18n = { en: {
+      slogan: tr(o.slogan, 'We personalise special moments.'),
+      producao: tr(o.producao, '1 to 2 weeks'), preparacao: tr(o.preparacao, '2 to 3 working days'),
+      'entrega.prazoContinente': tr(o.entrega.prazoContinente, '2 working days'),
+      'entrega.ue.nome': tr('União Europeia', 'European Union'),
+    } };
+  });
+  mexer('fotos.json', (o) => { o['babygrow-com-nome-1'].i18n = { en: { alt: tr(o['babygrow-com-nome-1'].alt, 'White babygrow with a pink collar') } }; });
+  const r = construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']);
+  assert.equal(r.status, 0, r.stderr);
+  // a página da categoria: o título, a frase, as migalhas, as pastilhas e a contagem
+  const l = pagina('en/presentes/papas/index.html');
+  assert.match(l, /<h1 id="t-linha">Gifts for dads<\/h1>\s*<p>For any day of the year\.<\/p>/);
+  assert.match(l, /<nav aria-label="You are here"><ol class="migalhas"><li><a href="\/franjakids\/en\/">Home<\/a><\/li><li><a href="\/franjakids\/en\/presentes\/">Gifts<\/a><\/li><li aria-current="page">Gifts for dads<\/li><\/ol><\/nav>/);
+  assert.match(l, /role="group" aria-label="Categories in Gifts">/);
+  assert.match(l, /<a class="pastilha" href="\/franjakids\/en\/presentes\/">All<\/a>/);
+  assert.match(l, /<a class="pastilha" href="\/franjakids\/en\/presentes\/papas\/" aria-current="page">Gifts for dads<\/a>/);
+  assert.match(l, /<h2 class="contagem">1 item<\/h2>/);
+  // o menu (os dois nomes da secção com a mesma tradução) e o rodapé
+  const menu = l.match(/<ul class="contentor menu" data-menu-principal>([\s\S]*?)<\/ul><\/nav>/)[1];
+  assert.match(menu, /class="menu__ligacao" href="\/franjakids\/en\/presentes\/" aria-current="page">Gifts</);
+  assert.match(menu, /<span class="so-leitor">Categories in Gifts<\/span>/);
+  assert.match(menu, /<li class="menu__tudo"><a href="\/franjakids\/en\/presentes\/">Everything in Gifts<\/a><\/li>/);
+  assert.match(menu, /<a href="\/franjakids\/en\/presentes\/papas\/" aria-current="page">Gifts for dads<\/a>/);
+  assert.match(l, /<li><details open><summary>Gifts/);
+  assert.match(l, /<li><a href="\/franjakids\/en\/presentes\/">Everything in Gifts<\/a><\/li>/);
+  const rod = l.match(/<footer class="rodape">([\s\S]*?)<\/footer>/)[1];
+  assert.match(rod, /<p>We personalise special moments\.<\/p>/);
+  assert.match(rod, /<a href="\/franjakids\/en\/presentes\/">Gifts<\/a>/);
+  // a página inicial: o nome curto em «Para quem é?» («Gifts for dads» → «Dads») e a montra
+  const ini = pagina('en/index.html');
+  assert.match(ini, /href="\/franjakids\/en\/presentes\/papas\/"><span class="ocasioes__nome">Dads<\/span>/);
+  assert.match(ini, /<span class="montra__nome">Gifts</);
+  // uma tradução de um português antigo não vale (a frase do Bebé); o francês, sem traduções, fica em português
+  assert.match(pagina('en/bebe/index.html'), /<h1 id="t-linha">Baby<\/h1>\s*<p>Babygrows, conjuntos de malha/);
+  assert.match(pagina('fr/presentes/papas/index.html'), /<h1 id="t-linha">Presentes para papás<\/h1>/);
+  assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome">Papás<\/span>/);
+  assert.match(pagina('presentes/papas/index.html'), /<h1 id="t-linha">Presentes para papás<\/h1>/);
+});
+teste('línguas: na ficha em inglês, as escolhas, a personalização, os prazos e a fotografia vêm traduzidos, e o que se guarda fica em português', () => {
+  // (a construção do teste anterior)
+  const bg = pagina('en/produtos/babygrow-com-nome/index.html');
+  assert.match(bg, /<ol class="migalhas"><li><a href="\/franjakids\/en\/">Home<\/a><\/li><li><a href="\/franjakids\/en\/bebe\/">Baby<\/a><\/li><li><a href="\/franjakids\/en\/bebe\/bodies-e-babygrows\/">Bodies and babygrows<\/a><\/li><\/ol>/);
+  assert.match(bg, /<p class="ficha__etiqueta">Bodies and babygrows · Personalisable<\/p>/);
+  assert.match(bg, /<fieldset class="opcao" data-opcao="Cor" data-campo="cor"[^>]*>\s*<legend><span class="opcao__nome">Colour<\/span> <span data-escolhido><\/span><\/legend>/);
+  assert.match(bg, /name="Cor" value="Rosa"[^>]*><span><i [^>]*><\/i>Pink<\/span>/);
+  assert.match(bg, /name="Cor" value="Azul"[^>]*><span><i [^>]*><\/i>Azul<\/span>/, 'sem tradução: o português');
+  assert.match(bg, /<legend><span class="opcao__nome">Size<\/span> <span data-escolhido><\/span><\/legend>/);
+  assert.match(bg, /name="Tamanho" value="1 mês"[^>]*><span>1 month<\/span>/);
+  assert.match(bg, /<span>Embroider a name <small>\+3,00 €<\/small><\/span>/);
+  assert.match(bg, /<label for="texto">Name to embroider<\/label>/);
+  assert.match(bg, /id="texto-pista">Up to 15 letters\. It will be made exactly as you write it\.<\/p>/);
+  assert.match(bg, /Without personalisation, it ships in 2 to 3 working days; with personalisation, in 1 to 2 weeks\. Then up to 2 working days by CTT to mainland Portugal, or free collection in person in Valongo\./);
+  assert.match(bg, /<img [^>]*alt="White babygrow with a pink collar"/);
+  assert.match(bg, /<meta property="og:image:alt" content="White babygrow with a pink collar">/);
+  assert.match(bg, /<button class="botao botao--cheio" type="submit">Add to cart<\/button>/);
+  // o nome do produto no carrinho é o da página; o resto (o slug, o preço) não muda
+  assert.match(bg, /<script type="application\/json" data-produto>\{"slug":"babygrow-com-nome","nome":"Babygrow","preco":16\.9\}<\/script>/);
+  const dad = pagina('en/produtos/body-dad-mini/index.html');
+  assert.match(dad, /<fieldset class="opcao" data-opcao="Peças"[^>]*>\s*<legend><span class="opcao__nome">Pieces<\/span> /);
+  assert.match(dad, /name="Peças" value="Body e t-shirt Dad" data-suplemento="15"><span>Body and Dad T-shirt <small>\+15,00 €<\/small><\/span>/);
+  assert.match(dad, /<legend><span class="opcao__nome">Manga<\/span> /, 'sem tradução: o português');
+  assert.match(dad, /<label for="texto">Ano e tamanho da t-shirt do pai <span class="campo__pista">\(optional\)<\/span><\/label>/);
+  assert.match(dad, /id="texto-pista">For example: est\. 2026, T-shirt L\. It will be made exactly as you write it\.<\/p>/);
+  assert.match(pagina('en/produtos/box-franja/index.html'), /<ul class="ficha__detalhes"><li>Booties, blanket and hairbrush<\/li><\/ul>/);
+  // o finalizar: a zona traduzida (as outras em português), o prazo, e o que se envia é o id
+  const fin = pagina('en/finalizar/index.html');
+  assert.match(fin, /name="envio" value="ue" data-preco="8"><span>European Union<small>/);
+  assert.match(fin, /name="envio" value="ilhas"[^>]*><span>Açores e Madeira<small>/);
+  assert.match(fin, /<small>CTT registered post; arrives within 2 working days of dispatch\. Free from 50 €<\/small>/);
+  // e o português fica como estava
+  const pt = pagina('produtos/babygrow-com-nome/index.html');
+  assert.match(pt, /<legend><span class="opcao__nome">Cor<\/span> <span data-escolhido><\/span><\/legend>/);
+  assert.match(pt, /name="Cor" value="Rosa"[^>]*><span><i [^>]*><\/i>Rosa<\/span>/);
+  assert.match(pt, /<p class="ficha__etiqueta">Bodies e babygrows · Personalizável<\/p>/);
+});
+teste('línguas: os botões e os títulos de cada página, em inglês e em francês', () => {
+  repor();
+  assert.equal(construir(['--base=/franjakids', '--site=https://renatovalente5.github.io']).status, 0);
+  const casos = [['produtos/babygrow-com-nome', 'Add to cart', 'Ajouter au panier'], ['carrinho', 'Go to checkout', 'Finaliser la commande'],
+    ['obrigado', 'Thank you!', 'Merci\u00a0!'], ['procurar', 'Search the shop', 'Rechercher dans la boutique']];
+  for (const [p, en, fr] of casos) { assert.ok(pagina(`en/${p}/index.html`).includes(en), `en/${p}`); assert.ok(pagina(`fr/${p}/index.html`).includes(fr), `fr/${p}`); }
+  assert.ok(pagina('en/404.html').includes('Page not found'));
+});
+teste('línguas: «A nossa história» em inglês e em francês: a página /sobre/ e a da página inicial', () => {
+  // (a construção limpa do teste anterior)
+  const en = pagina('en/sobre/index.html');
+  assert.match(en, /<a href="\/franjakids\/en\/sobre\/" aria-current="page">Our story<\/a>/);
+  assert.match(en, /<h1 id="t-sobre" class="pagina__titulo">A dream, many hands and lots of love\.<\/h1>/);
+  assert.match(en, /<p>Franja Kids was born on 10 September 2025, with baby clothes chosen with love\./);
+  assert.match(en, /More than 7,000 people follow us on Instagram/);
+  // (no corpo: a descrição para o Google, no <head>, ainda é a portuguesa)
+  const corpo = en.slice(en.indexOf('<main'), en.indexOf('</main>'));
+  for (const pt of ['Um sonho', 'nasceu a 10 de setembro', 'Cada peça', 'acompanham-nos', 'Enviamos para', 'Ver os personalizados']) assert.ok(!corpo.includes(pt), `en: ${pt}`);
+  const fr = pagina('fr/sobre/index.html');
+  assert.match(fr, /<h1 id="t-sobre" class="pagina__titulo">Un rêve, beaucoup de mains et beaucoup d’amour\.<\/h1>/);
+  assert.match(fr, /Plus de 7 000 personnes nous suivent sur Instagram/);
+  // a história da página inicial
+  const ini = pagina('en/index.html');
+  assert.match(ini, /<h2 id="t-historia">Our story<\/h2>\s*<p class="sobre__abertura">A brand born from a family’s love, grown by the strength of friendship\.<\/p>/);
+  assert.match(ini, /<p class="sobre__fecho">Welcome to our family\. Welcome to Franja Kids!<\/p>/);
+  assert.match(pagina('fr/index.html'), /<p class="sobre__fecho">Bienvenue dans notre famille\. Bienvenue chez Franja Kids !<\/p>/);
+});
+teste('línguas: o carrinho e o finalizar em inglês e francês: o botão e o título, os países pelo alfabeto da língua, e o que se envia em português', () => {
+  // (a construção limpa do teste anterior)
+  const car = pagina('en/carrinho/index.html'), fin = pagina('en/finalizar/index.html');
+  assert.match(car, /<h1 id="t-carrinho">Cart<\/h1>/);
+  assert.match(car, /<a class="botao botao--cheio" href="\/franjakids\/en\/finalizar\/">Go to checkout<\/a>/);
+  assert.match(car, /data-loja-texto="See personalised pieces"/);
+  assert.match(fin, /<h1 id="t-finalizar">Checkout<\/h1>/);
+  assert.match(pagina('fr/finalizar/index.html'), /<h1 id="t-finalizar">Finaliser la commande<\/h1>/);
+  const paises = (h) => [...h.match(/<select id="pais"[^]*?<\/select>/)[0].matchAll(/<option(?: value="([^"]*)")?>([^<]+)<\/option>/g)].map((m) => [m[1] ?? m[2], m[2]]);
+  const en = paises(fin);
+  assert.deepEqual(en.slice(0, 4), [['', 'Choose your country'], ['Áustria', 'Austria'], ['Bélgica', 'Belgium'], ['Bulgária', 'Bulgaria']]);
+  assert.deepEqual(en.slice(1).map(([v]) => v).sort(), [...R.PAISES_UE].sort());
+  assert.ok(en.some(([v, n]) => v === 'Alemanha' && n === 'Germany') && en.some(([v, n]) => v === 'Malta' && n === 'Malta'));
+  assert.deepEqual(paises(pagina('fr/finalizar/index.html')).slice(1, 3), [['Alemanha', 'Allemagne'], ['Áustria', 'Autriche']]);
+  assert.match(fin, /I have read and accept the <a href="\/franjakids\/en\/termos\/">terms and conditions<\/a>/);
+  assert.match(fin, /type="submit" data-enviar>Send order<\/button>/);
+  assert.match(fin, /<h2 id="t-pre">Opening soon<\/h2>/);
+});
 teste('pré-visualização: a cor de um cartão de «Para quem é?» escolhida no painel ganha à automática; uma que não existe fica a automática (30 nov 2026)', () => {
   repor();
   mexer('catalogo.json', (c) => {
@@ -717,6 +932,16 @@ teste('modo online: o botão é «Encomendar e pagar»; as entregas sem portes a
   assert.match(termos, /Paga-se por MB WAY, Multibanco, cartão, Apple Pay ou Google Pay, através da Stripe, no fim da encomenda\. Com Multibanco, a encomenda só avança depois de a referência ser paga/);
   assert.doesNotMatch(termos + fin, /MB WAY ou cartão/);
 });
+teste('línguas: em modo online, o botão da encomenda, os meios de pagamento e o 3.º passo em inglês e em francês', () => {
+  // (a construção do teste anterior: produção, em modo online)
+  const meios = (h) => [...(h.match(/<p class="pagamentos">([\s\S]*?)<\/p>/)?.[1] ?? '').matchAll(/<span>([^<]+)<\/span>/g)].map((m) => m[1]);
+  const en = pagina('en/finalizar/index.html'), fr = pagina('fr/finalizar/index.html');
+  assert.match(en, /type="submit" data-enviar>Order and pay<\/button>/);
+  assert.match(fr, /type="submit" data-enviar>Commander et payer<\/button>/);
+  assert.deepEqual(meios(en), ['MB WAY', 'Multibanco', 'Card', 'Apple Pay', 'Google Pay', 'Secure payment with Stripe']);
+  assert.deepEqual(meios(pagina('fr/carrinho/index.html')), ['MB WAY', 'Multibanco', 'Carte', 'Apple Pay', 'Google Pay']);
+  assert.match(pagina('en/index.html'), /<h3>Place your order<\/h3><p>Confirm your details and pay simply and securely\.<\/p>/);
+});
 teste('neutraliza: categoria que não existe esconde o produto; fotografia em falta só sai da ficha', () => {
   repor();
   mexer('produtos/manta-remalhada.json', (o) => { o.categorias = ['nao/existe']; });
@@ -861,6 +1086,17 @@ await teste('worker/www.js: segurança em todas as respostas; um ano de cache s�
   // a 404 servida pelo nome responde 404, e um 304 não ganha cache nova
   assert.equal(comCabecalhos(new Response('x'), u('/404'), 404).status, 404);
   assert.equal(comCabecalhos(new Response(null, { status: 304 }), u('/assets/img/x-0123456789-360.webp')).headers.get('Cache-Control'), null);
+});
+await teste('worker/www.js: a página 404 de cada língua, pedida pelo nome, responde 404 (e é a da língua)', async () => {
+  const www = (await import('../worker/www.js')).default;
+  // os ficheiros falsos: tudo existe (200)
+  const pedidas = [];
+  const env = { ASSETS: { fetch: async (r) => { pedidas.push(new URL(r.url).pathname); return new Response('<h1>404</h1>', { status: 200, headers: { 'Content-Type': 'text/html' } }); } } };
+  const estado = async (c) => (await www.fetch(new Request('https://franjakids.com' + c), env)).status;
+  for (const c of ['/404', '/404.html', '/en/404', '/en/404.html', '/fr/404', '/fr/404.html']) assert.equal(await estado(c), 404, c);
+  assert.deepEqual(pedidas, ['/404', '/404', '/en/404', '/en/404', '/fr/404', '/fr/404']);
+  // as outras moradas seguem como vêm
+  for (const c of ['/en/', '/fr/produtos/box-franja/', '/de/404', '/en/404/x']) assert.equal(await estado(c), 200, c);
 });
 
 // ---------------------------------------------------------------- o stock (11 nov 2026)

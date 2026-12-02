@@ -12,7 +12,7 @@ import * as R from './lib/regras.mjs';
 import { RAIZ, BASE, SITE_URL, PRODUCAO, lerTexto, absoluto, url, carregarFotos, FOTOS, fotoPequena } from './util.mjs';
 import { pagina, SOBRE_NOS } from './layout.mjs';
 import { VERIFICACOES, INDEXNOW } from './seo.mjs';
-import { inicio, listas, seccoesComProdutos, produto, carrinho, finalizar, obrigado, procurar, sobre, naoEncontrada, feitaPorEncomenda } from './paginas.mjs';
+import { inicio, listas, seccoesComProdutos, produto, carrinho, finalizar, obrigado, procurar, sobre, naoEncontrada, feitaPorEncomenda, doCatalogo } from './paginas.mjs';
 import { paginasDeTexto } from './textos.mjs';
 import { LINGUAS, PREFIXO } from './i18n/frases.mjs';
 import { criarContextoDeLingua } from './i18n/contexto.mjs';
@@ -88,8 +88,9 @@ const seccoes = seccoesComProdutos(cat, produtos);
    o ficheiro vai para PREFIXO[língua] + caminho). */
 const paginasDaLingua = (L) => {
   const ctx = { loja, catalogo, cat, produtos, seccoes, api: API, L };
-  /* O menu principal: as secções com produtos (cada uma com as suas categorias com produtos) e o «Sobre Nós». */
-  const menu = [...seccoes.map((s) => ({ id: s.id, nome: s.nome, href: s.href, itens: s.itens.map((i) => ({ nome: i.nome, href: i.href })) })), SOBRE_NOS];
+  /* O menu principal: as secções com produtos (cada uma com as suas categorias com produtos), com os nomes na língua
+     da página, e o «Sobre Nós». */
+  const menu = [...seccoes.map((s) => ({ id: s.id, nome: doCatalogo(L, catalogo, s.id, 'nome', s.nome), href: s.href, itens: s.itens.map((i) => ({ nome: doCatalogo(L, catalogo, i.chave, 'nome', i.nome), href: i.href })) })), SOBRE_NOS];
   return [
     inicio(ctx),
     ...listas(ctx),
