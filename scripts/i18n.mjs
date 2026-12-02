@@ -114,11 +114,10 @@ function conferir(tudo) {
   for (const { lingua, u, t } of validas) {
     for (const nome of manter) if (nomeNoTexto(u.pt, nome) && !nomeNoTexto(t, nome)) semManter.push({ lingua, ficheiro: u.ficheiro, chave: u.chave, detalhe: `perdeu «${nome}»: ${t}` });
     if (u.tipo === 'produto' && u.local === 'nome') {
-      const pedacos = [...u.pt.matchAll(/«([^»]*)»/g)].map((m) => m[1].trim());
-      const frase = typeof u.alvo.frase === 'string' ? u.alvo.frase.trim() : '';
-      if (frase && u.pt.includes(frase)) pedacos.push(frase);
-      const nelle = normal(t);
-      for (const pedaco of new Set(pedacos.filter(Boolean))) if (!nelle.includes(normal(pedaco))) semFrase.push({ lingua, ficheiro: u.ficheiro, chave: u.chave, detalhe: `perdeu a frase «${pedaco}»: ${t}` });
+      // só a `frase` estampada obriga (as «…» de um nome podem não ser impressas: ver o desenho, §4); sem frase, ou com um
+      // nome que não a tem (uma frase com «…» a marcar o sítio), não há o que conferir
+      const frase = typeof u.alvo.frase === 'string' ? normal(u.alvo.frase.trim()).toLowerCase() : '';
+      if (frase && normal(u.pt).toLowerCase().includes(frase) && !normal(t).toLowerCase().includes(frase)) semFrase.push({ lingua, ficheiro: u.ficheiro, chave: u.chave, detalhe: `perdeu a frase «${u.alvo.frase.trim()}»: ${t}` });
     }
   }
   // 2: as páginas de produção (só se há traduções que valem)
@@ -130,9 +129,11 @@ function conferir(tudo) {
         const html = fs.readdirSync(pasta, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => fs.readFileSync(path.join(pasta, f), 'utf8')).join('\n');
         const dados = path.join(tmp, '_site', 'assets', `catalogo.${lingua}.json`);
         const palheiro = normal(textoDaPagina(html)) + '\n' + (fs.existsSync(dados) ? valoresDe(JSON.parse(fs.readFileSync(dados, 'utf8'))).map(normal).join('\n') : '');
-        for (const { lingua: l, u } of validas) {
+        for (const { lingua: l, u, t } of validas) {
           // a `frase` é o texto estampado: fica em português de propósito nos nomes dos produtos (o que se traduz é o significado)
           if (l !== lingua || u.pt.length < 12 || (u.tipo === 'produto' && u.local === 'frase')) continue;
+          // uma tradução que leva o português dentro (igual a ele, ou «Mamã (Mum)») é de propósito: não é o código a mostrar português
+          if (normal(t).includes(normal(u.pt))) continue;
           const agulha = normal(u.pt);
           if (palheiro.includes(agulha)) emPortugues.push({ lingua, ficheiro: u.ficheiro, chave: u.chave, detalhe: u.pt });
         }
