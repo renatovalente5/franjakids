@@ -1899,6 +1899,18 @@ await teste('traduções: «aplicar» escreve os hashes certos, respeita o auto:
   assert.match(pagina('produtos/manta-remalhada/index.html'), /<h1[^>]*>Manta remalhada<\/h1>/);
   assert.ok(!JSON.parse(i18n('extrair', 'en').stdout).some((x) => x.ficheiro === 'catalogo.json' && x.chave === 'cores.Rosa'));
 });
+await teste('traduções: sem glossário que se leia, as ferramentas param (não oferecem «Body» nem «Dad» para traduzir)', () => {
+  repor();
+  const g = path.join(CONTEUDO, 'i18n/glossario.json');
+  for (const conteudo of [null, '{ não é json', '{ "fixas": {} }']) {
+    if (conteudo === null) fs.rmSync(g); else fs.writeFileSync(g, conteudo);
+    const r = i18n('extrair', 'en');
+    assert.notEqual(r.status, 0, String(conteudo));
+    assert.match(r.stderr, /glossario\.json/);
+    assert.equal(r.stdout, '');
+  }
+  repor();
+});
 await teste('traduções: «conferir» lista as quatro coisas, e sai com 1 só pelas três últimas', async () => {
   const { hashDoTexto } = await import('../src/i18n/conteudo.mjs');
   repor();
@@ -1913,6 +1925,12 @@ await teste('traduções: «conferir» lista as quatro coisas, e sai com 1 só p
   r = i18n('conferir');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   // as três estragadas de propósito
+  // uma frase estampada com tradução válida (o significado), num nome que a guarda em português: não é problema
+  mexer('produtos/body-preparem-o-colinho.json', (o) => { o.frase = 'Preparem o colinho'; o.i18n = { en: { nome: tr(o.nome, 'Body «Preparem o colinho»'), frase: tr(o.frase, 'Get your cuddles ready') } }; });
+  r = i18n('conferir');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /^2\. .*: 0$/m);
+  mexer('produtos/body-preparem-o-colinho.json', (o) => { delete o.i18n; delete o.frase; });
   mexer('produtos/babygrow-com-nome.json', (o) => { o.i18n = { en: { resumo: tr(o.resumo, o.resumo) } }; });  // fica em português
   mexer('produtos/body-preparem-o-colinho.json', (o) => { o.i18n = { fr: { nome: tr(o.nome, 'Body Préparez le câlin') } }; });  // perdeu a frase
   mexer('produtos/body-dad-mini.json', (o) => { o.i18n = { en: { 'opcoes.Peças.Body e t-shirt Dad': tr('Body e t-shirt Dad', 'Bodysuit and tee') } }; });  // perdeu «Body» e «Dad»

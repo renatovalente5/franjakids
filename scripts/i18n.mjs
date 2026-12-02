@@ -131,7 +131,8 @@ function conferir(tudo) {
         const dados = path.join(tmp, '_site', 'assets', `catalogo.${lingua}.json`);
         const palheiro = normal(textoDaPagina(html)) + '\n' + (fs.existsSync(dados) ? valoresDe(JSON.parse(fs.readFileSync(dados, 'utf8'))).map(normal).join('\n') : '');
         for (const { lingua: l, u } of validas) {
-          if (l !== lingua || u.pt.length < 12) continue;
+          // a `frase` é o texto estampado: fica em português de propósito nos nomes dos produtos (o que se traduz é o significado)
+          if (l !== lingua || u.pt.length < 12 || (u.tipo === 'produto' && u.local === 'frase')) continue;
           const agulha = normal(u.pt);
           if (palheiro.includes(agulha)) emPortugues.push({ lingua, ficheiro: u.ficheiro, chave: u.chave, detalhe: u.pt });
         }

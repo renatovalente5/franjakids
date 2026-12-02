@@ -28,9 +28,13 @@ export const emLingua = (obj, chave, pt, lingua) => traducaoDe(obj, chave, pt, l
    Ficam de fora os textos vazios, os sem letras e os que são só nomes do glossário (`manter`: «Body», «Baby 2027»). */
 const GLOSSARIO = new URL('../../content/i18n/glossario.json', import.meta.url);
 let manterDoSite = null;
+/* Sem glossário que se leia, ou sem a lista `manter`, pára: com a lista vazia, «Body» ou «Dad» passavam por texto a traduzir. */
 export const manterDoGlossario = () => {
   if (!manterDoSite) {
-    try { manterDoSite = JSON.parse(fs.readFileSync(GLOSSARIO, 'utf8')).manter ?? []; } catch { manterDoSite = []; }
+    let manter;
+    try { manter = JSON.parse(fs.readFileSync(GLOSSARIO, 'utf8')).manter; } catch (e) { throw new Error(`content/i18n/glossario.json não se lê: ${e.message}`); }
+    if (!Array.isArray(manter)) throw new Error('content/i18n/glossario.json não tem a lista «manter»');
+    manterDoSite = manter;
   }
   return manterDoSite;
 };
