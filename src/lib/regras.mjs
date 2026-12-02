@@ -259,11 +259,13 @@ export function mesmoValor(a, b) {
   return a === b;
 }
 
-/* Os textos de um valor (em profundidade), com o caminho de cada um. */
-function textosDe(v, caminho = '') {
-  if (typeof v === 'string') return [[caminho, v]];
-  const filhos = Array.isArray(v) ? Array.from(v, (x, i) => [i, x]) : eObjecto(v) ? Object.entries(v) : [];
-  return filhos.flatMap(([k, x]) => textosDe(x, caminho ? `${caminho}.${k}` : String(k)));
+/* Os textos de um valor (em profundidade), com o caminho de cada um. Juntam-se numa lista só, sem listas pelo caminho:
+   cada produto leva as traduções, e o painel percorre-os todos a cada gravação. */
+function textosDe(v, caminho = '', fora = []) {
+  if (typeof v === 'string') fora.push([caminho, v]);
+  else if (Array.isArray(v)) for (let i = 0; i < v.length; i++) textosDe(v[i], caminho ? `${caminho}.${i}` : String(i), fora);
+  else if (eObjecto(v)) for (const k of Object.keys(v)) textosDe(v[k], caminho ? `${caminho}.${k}` : String(k), fora);
+  return fora;
 }
 
 /* Lê um ficheiro: o TEXTO (string), o objecto já lido, ou null/undefined. */
@@ -731,56 +733,77 @@ export const coresDosProdutos = (produtos) => [...new Set(produtos.flatMap((p) =
               produto a escreve assim. */
 export function textosDoConteudo(tipo, obj, coresExtra = []) {
   const fora = [];
-  const vistas = new Set();
-  const mete = (chave, pt, campo, caminho, modo = 'texto') => {
-    if (!temTexto(pt) || vistas.has(chave)) return;
-    vistas.add(chave);
-    fora.push({ chave, pt: pt.trim(), campo, modo, caminho });
-  };
   if (!eObjecto(obj)) return fora;
+  /* Com ciclos simples: o painel percorre todos os textos a cada gravação, a frio, num Worker com 10 ms de CPU. */
+  const vistas = new Set();
+  const mete = (chave, pt, campo, caminho, modo) => {
+    if (typeof pt !== 'string' || vistas.has(chave)) return;
+    const limpo = pt.trim();
+    if (limpo === '') return;
+    vistas.add(chave);
+    fora.push({ chave, pt: limpo, campo, modo, caminho });
+  };
   if (tipo === 'produto') {
-    mete('nome', obj.nome, 'nome', 'nome');
-    mete('resumo', obj.resumo, 'resumo', 'resumo');
+    mete('nome', obj.nome, 'nome', 'nome', 'texto');
+    mete('resumo', obj.resumo, 'resumo', 'resumo', 'texto');
     mete('frase', obj.frase, 'fraseEstampada', 'frase', 'frase');
-    let n = 0;
-    (Array.isArray(obj.detalhes) ? obj.detalhes : []).forEach((d, i) => { if (temTexto(d)) mete(`detalhes.${n++}`, d, 'detalhe', `detalhes.${i}`); });
+    const detalhes = Array.isArray(obj.detalhes) ? obj.detalhes : [];
+    for (let i = 0, n = 0; i < detalhes.length; i++) if (temTexto(detalhes[i])) mete(`detalhes.${n++}`, detalhes[i], 'detalhe', `detalhes.${i}`, 'texto');
     const ps = personalizacaoDe(obj);
-    if (ps) for (const k of ['rotulo', 'pista', 'opcional']) mete(`personalizacao.${k}`, ps[k], k, `personalizacao.${k}`);
-    // os grupos do opcoesDe (com nome e dois valores ou mais), pelas mesmas regras, com os índices do ficheiro
-    (Array.isArray(obj.opcoes) ? obj.opcoes : []).forEach((g, i) => {
-      if (!grupoComNome(g)) return;
-      const grupo = g.nome.trim();
-      const js = g.valores.flatMap((v, j) => (valorComNome(v) ? [j] : []));
-      if (js.length < 2 || grupo === GRUPO_LINGUA_DA_FRASE) return;
-      mete(`opcoes.${grupo}`, grupo, 'opcaoNome', `opcoes.${i}.nome`);
-      for (const j of js) {
-        const valor = g.valores[j].nome.trim();
-        mete(`opcoes.${grupo}.${valor}`, valor, 'valorNome', `opcoes.${i}.valores.${j}.nome`, g.estampado === true ? 'estampado' : 'texto');
-      }
-    });
-  } else if (tipo === 'catalogo') {
-    (Array.isArray(obj.seccoes) ? obj.seccoes : []).forEach((s, i) => {
-      if (!eObjecto(s)) return;
-      mete(`seccoes.${s.id}.nome`, s.nome, 'seccaoNome', `seccoes.${i}.nome`);
-      mete(`seccoes.${s.id}.frase`, s.frase, 'frase', `seccoes.${i}.frase`);
-      (Array.isArray(s.itens) ? s.itens : []).forEach((it, j) => {
-        if (!eObjecto(it)) return;
-        mete(`seccoes.${s.id}.${it.id}.nome`, it.nome, 'itemNome', `seccoes.${i}.itens.${j}.nome`);
-        mete(`seccoes.${s.id}.${it.id}.frase`, it.frase, 'frase', `seccoes.${i}.itens.${j}.frase`);
-      });
-    });
-    for (const [id, g] of Object.entries(eObjecto(obj.tamanhos) ? obj.tamanhos : {})) {
-      (Array.isArray(g?.valores) ? g.valores : []).forEach((v, j) => mete(`tamanhos.${id}.${v}`, v, 'tamanhoValor', `tamanhos.${id}.valores.${j}`));
+    if (ps) {
+      mete('personalizacao.rotulo', ps.rotulo, 'rotulo', 'personalizacao.rotulo', 'texto');
+      mete('personalizacao.pista', ps.pista, 'pista', 'personalizacao.pista', 'texto');
+      mete('personalizacao.opcional', ps.opcional, 'opcional', 'personalizacao.opcional', 'texto');
     }
-    for (const nome of Object.keys(eObjecto(obj.cores) ? obj.cores : {})) mete(`cores.${nome}`, nome, 'corNome', 'cores');
-    for (const nome of Array.isArray(coresExtra) ? coresExtra : []) mete(`cores.${nome}`, nome, 'corNome', null);
+    // os grupos do opcoesDe (com nome e dois valores ou mais), pelas mesmas regras, com os índices do ficheiro
+    const opcoes = Array.isArray(obj.opcoes) ? obj.opcoes : [];
+    for (let i = 0; i < opcoes.length; i++) {
+      const g = opcoes[i];
+      if (!grupoComNome(g)) continue;
+      const grupo = g.nome.trim();
+      if (grupo === GRUPO_LINGUA_DA_FRASE) continue;
+      let comNome = 0;
+      for (let j = 0; j < g.valores.length; j++) if (valorComNome(g.valores[j])) comNome++;
+      if (comNome < 2) continue;
+      mete(`opcoes.${grupo}`, grupo, 'opcaoNome', `opcoes.${i}.nome`, 'texto');
+      const modo = g.estampado === true ? 'estampado' : 'texto';
+      for (let j = 0; j < g.valores.length; j++) {
+        if (!valorComNome(g.valores[j])) continue;
+        const valor = g.valores[j].nome.trim();
+        mete(`opcoes.${grupo}.${valor}`, valor, 'valorNome', `opcoes.${i}.valores.${j}.nome`, modo);
+      }
+    }
+  } else if (tipo === 'catalogo') {
+    const seccoes = Array.isArray(obj.seccoes) ? obj.seccoes : [];
+    for (let i = 0; i < seccoes.length; i++) {
+      const s = seccoes[i];
+      if (!eObjecto(s)) continue;
+      mete(`seccoes.${s.id}.nome`, s.nome, 'seccaoNome', `seccoes.${i}.nome`, 'texto');
+      mete(`seccoes.${s.id}.frase`, s.frase, 'frase', `seccoes.${i}.frase`, 'texto');
+      const itens = Array.isArray(s.itens) ? s.itens : [];
+      for (let j = 0; j < itens.length; j++) {
+        const it = itens[j];
+        if (!eObjecto(it)) continue;
+        mete(`seccoes.${s.id}.${it.id}.nome`, it.nome, 'itemNome', `seccoes.${i}.itens.${j}.nome`, 'texto');
+        mete(`seccoes.${s.id}.${it.id}.frase`, it.frase, 'frase', `seccoes.${i}.itens.${j}.frase`, 'texto');
+      }
+    }
+    const tamanhos = eObjecto(obj.tamanhos) ? obj.tamanhos : {};
+    for (const id of Object.keys(tamanhos)) {
+      const valores = tamanhos[id]?.valores;
+      if (!Array.isArray(valores)) continue;
+      for (let j = 0; j < valores.length; j++) mete(`tamanhos.${id}.${valores[j]}`, valores[j], 'tamanhoValor', `tamanhos.${id}.valores.${j}`, 'texto');
+    }
+    for (const nome of Object.keys(eObjecto(obj.cores) ? obj.cores : {})) mete(`cores.${nome}`, nome, 'corNome', 'cores', 'texto');
+    for (const nome of Array.isArray(coresExtra) ? coresExtra : []) mete(`cores.${nome}`, nome, 'corNome', null, 'texto');
   } else if (tipo === 'loja') {
-    for (const k of ['slogan', 'descricao', 'producao', 'preparacao']) mete(k, obj[k], k, k);
+    for (const k of ['slogan', 'descricao', 'producao', 'preparacao']) mete(k, obj[k], k, k, 'texto');
     const e = eObjecto(obj.entrega) ? obj.entrega : {};
-    mete('entrega.prazoContinente', e.prazoContinente, 'prazo', 'entrega.prazoContinente');
-    (Array.isArray(e.zonas) ? e.zonas : []).forEach((z, i) => { if (eObjecto(z) && temTexto(z.id)) mete(`entrega.${z.id}.nome`, z.nome, 'zonaNome', `entrega.zonas.${i}.nome`); });
+    mete('entrega.prazoContinente', e.prazoContinente, 'prazo', 'entrega.prazoContinente', 'texto');
+    const zonas = Array.isArray(e.zonas) ? e.zonas : [];
+    for (let i = 0; i < zonas.length; i++) if (eObjecto(zonas[i]) && temTexto(zonas[i].id)) mete(`entrega.${zonas[i].id}.nome`, zonas[i].nome, 'zonaNome', `entrega.zonas.${i}.nome`, 'texto');
   } else if (tipo === 'foto') {
-    mete('alt', obj.alt, 'alt', 'alt');
+    mete('alt', obj.alt, 'alt', 'alt', 'texto');
   }
   return fora;
 }
@@ -916,22 +939,31 @@ export function problemasDasTraducoes(tipo, obj, { coresExtra = [] } = {}) {
   const forma = (lingua, u) => out.push({ regra: 'forma', lingua, chave: u ? u.chave : null, caminho: u ? u.caminho : null,
     mensagem: `As traduções ${TRADUCOES_DE[tipo] || 'deste ficheiro'} não estão gravadas como deve ser. Só o Renato as pode corrigir.` });
   if (!eObjecto(i18n)) { forma(null, null); return out; }
-  const textos = textosDoConteudo(tipo, obj, coresExtra);
+  let textos = null;   // procuram-se só quando há entradas para conferir
   for (const lingua of LINGUAS_DAS_TRADUCOES) {
     const entradas = i18n[lingua];
     if (ausente(entradas)) continue;
     if (!eObjecto(entradas)) { forma(lingua, null); continue; }
-    for (const u of textos) {
-      const e = tem(entradas, u.chave) ? entradas[u.chave] : null;
-      if (ausente(e)) continue;
-      if (!eObjecto(e) || typeof e.t !== 'string' || typeof e.h !== 'string' || !RE_HASH_DO_TEXTO.test(e.h) || typeof e.auto !== 'boolean') { forma(lingua, u); continue; }
+    textos ??= textosDoConteudo(tipo, obj, coresExtra);
+    /* O painel confere todas as entradas a cada gravação, num Worker com 10 ms de CPU: uma entrada boa só passa pelas
+       contas abaixo, e as mensagens escrevem-se só quando há problema. */
+    for (let i = 0; i < textos.length; i++) {
+      const u = textos[i];
+      if (!Object.hasOwn(entradas, u.chave)) continue;
+      const e = entradas[u.chave];
+      if (e === null || e === undefined) continue;
+      if (typeof e !== 'object' || Array.isArray(e) || typeof e.t !== 'string' || typeof e.h !== 'string' || !RE_HASH_DO_TEXTO.test(e.h) || typeof e.auto !== 'boolean') { forma(lingua, u); continue; }
+      const max = limiteDaTraducao(u.campo);
+      const linha = u.campo !== 'resumo';
+      const comprida = e.t.length > max;
+      const invisiveis = (linha ? RE_CONTROLO_LINHA : RE_CONTROLO_TEXTO).test(e.t);
+      const desatualizada = e.auto === false && temTexto(e.t) && e.h !== hashDoTexto(u.pt);
+      if (!comprida && !invisiveis && !desatualizada) continue;
       const base = { lingua, chave: u.chave, caminho: u.caminho };
       const de = `A tradução em ${NOME_DA_LINGUA[lingua]} de «${citar(u.pt)}»`;
-      const max = limiteDaTraducao(u.campo);
-      if (e.t.length > max) out.push({ regra: 'tamanho', ...base, mensagem: `${de} tem mais de ${max} caracteres.` });
-      const linha = u.campo !== 'resumo';
-      if ((linha ? RE_CONTROLO_LINHA : RE_CONTROLO_TEXTO).test(e.t)) out.push({ regra: 'controlo', ...base, mensagem: `${de} tem caracteres invisíveis${linha ? ' (ex.: uma mudança de linha)' : ''}. Escreva-a outra vez.` });
-      if (e.auto === false && temTexto(e.t) && e.h !== hashDoTexto(u.pt)) out.push({ regra: 'desatualizada', ...base, mensagem: `${de} foi escrita para outro português: veja se ainda está certa. Até lá, o site mostra o português.`, lembrete: true });
+      if (comprida) out.push({ regra: 'tamanho', ...base, mensagem: `${de} tem mais de ${max} caracteres.` });
+      if (invisiveis) out.push({ regra: 'controlo', ...base, mensagem: `${de} tem caracteres invisíveis${linha ? ' (ex.: uma mudança de linha)' : ''}. Escreva-a outra vez.` });
+      if (desatualizada) out.push({ regra: 'desatualizada', ...base, mensagem: `${de} foi escrita para outro português: veja se ainda está certa. Até lá, o site mostra o português.`, lembrete: true });
     }
   }
   return out;
@@ -994,14 +1026,18 @@ export function problemasDoArtigo(a, ctx = {}) {
     neutraliza('preco', 'esconder', 'preco', 'O preço é só o número, sem € (ex.: 12 ou 16,90): o produto fica escondido do site até ser corrigido.');
   }
 
+  // uma passagem pelos textos serve às duas regras (o «</script» e as alegações)
   const partem = [];
-  for (const [caminho, t] of textosDe(a)) if (RE_PARTE_A_PAGINA.test(t)) partem.push(caminho.split('.')[0]);
+  const alegam = [];
+  for (const [caminho, t] of textosDe(a)) {
+    if (RE_PARTE_A_PAGINA.test(t)) partem.push(caminho.split('.')[0]);
+    const m = t.match(RE_ALEGACOES);
+    if (m) alegam.push([caminho.split('.')[0], m[0]]);
+  }
   if (partem.length) {
     const campos = [...new Set(partem)];
     neutraliza('partia-a-pagina', 'esconder', campos[0], `${campos.map((c) => `«${NOMES_CAMPOS[c] || c}»`).join(', ')}: tem «</script» ou «<!--», que não podem ir para o site. O produto fica escondido do site até isso ser corrigido.`, { campos });
   }
-  const alegam = [];
-  for (const [caminho, t] of textosDe(a)) { const m = t.match(RE_ALEGACOES); if (m) alegam.push([caminho.split('.')[0], m[0]]); }
   if (alegam.length) {
     neutraliza('alegacoes', 'esconder', alegam[0][0], `«${alegam[0][1]}» é uma palavra que a lei só deixa usar com prova (ou uma certificação que não temos): o produto fica escondido do site até a tirar.`, { campos: [...new Set(alegam.map((x) => x[0]))] });
   }
@@ -1424,12 +1460,15 @@ export function problemasDasFotos(valor, ficheirosFotos = null) {
 export function problemas(dados = {}, opcoes = {}) {
   const lista = [];
   const d = eObjecto(dados) ? dados : {};
-  const fotos = fotosQueExistem(d);
-  const catalogo = tem(d, 'catalogo') ? catalogoDe(d.catalogo) : null;
+  // cada documento lê-se uma vez (as fotografias e o catálogo servem a mais de uma regra)
+  const documentos = {};
+  const ler = (k) => (documentos[k] ??= lerJson(d[k]));
+  const fotos = fotosQueExistem({ ficheirosFotos: d.ficheirosFotos, fotos: ler('fotos').obj });
+  const catalogo = tem(d, 'catalogo') ? catalogoDe(ler('catalogo').obj) : null;
 
   const umFicheiro = (k, rotulo, fn) => {
     if (!tem(d, k)) return;
-    const l = lerJson(d[k]);
+    const l = ler(k);
     const ficheiro = FICHEIROS[k];
     if (l.ausente) lista.push({ classe: 'bloqueia', chave: `${k}:ausente`, ficheiro, ecra: rotulo, mensagem: `Falta o ficheiro ${ficheiro}: sem ele o site não se consegue gerar. Só o Renato o pode repor.` });
     else if (l.ilegivel) lista.push({ classe: 'bloqueia', chave: `${k}:ilegivel`, ficheiro, ecra: rotulo, mensagem: `${rotulo}: o ficheiro não se consegue ler (JSON inválido: ${l.ilegivel}). Só o Renato o pode corrigir.` });
@@ -1437,27 +1476,24 @@ export function problemas(dados = {}, opcoes = {}) {
   };
   umFicheiro('loja', 'Dados da loja', (o) => problemasDaLoja(o, { producao: Boolean(opcoes.producao) }));
   umFicheiro('fotos', 'Fotografias', (o) => problemasDasFotos(o, Array.isArray(d.ficheirosFotos) ? d.ficheirosFotos : null));
-  // as cores que os produtos usam: as traduções delas estão no catálogo
-  const produtos = eObjecto(d.artigos) ? Object.keys(d.artigos).sort().map((n) => lerJson(d.artigos[n]).obj).filter(eObjecto) : [];
-  umFicheiro('catalogo', 'Categorias', (o) => problemasDoCatalogo(o, { fotos, coresExtra: coresDosProdutos(produtos) }));
+  /* Cada produto lê-se uma vez. As cores que os produtos usam vão para o catálogo (as traduções delas estão lá), mas só
+     quando o catálogo tem traduções: sem elas não há o que conferir. */
+  const mapa = eObjecto(d.artigos) ? d.artigos : {};
+  const lidos = Object.keys(mapa).sort().filter((nome) => !ausente(mapa[nome])).map((nome) => [nome, lerJson(mapa[nome])]);
+  const comTraducoes = (o) => eObjecto(o) && eObjecto(o[CHAVE_DAS_TRADUCOES]);
+  umFicheiro('catalogo', 'Categorias', (o) => problemasDoCatalogo(o, { fotos, coresExtra: comTraducoes(o) ? coresDosProdutos(lidos.map(([, l]) => l.obj).filter(eObjecto)) : [] }));
 
-  const mapa = d.artigos;
-  if (eObjecto(mapa)) {
-    for (const nome of Object.keys(mapa).sort()) {
-      const valor = mapa[nome];
-      if (ausente(valor)) continue;
-      const slug = slugDoFicheiro(nome);
-      const ficheiro = ficheiroDoArtigo(nome);
-      const ecra = `Produtos › ${slug}`;
-      const base = { ficheiro, slug };
-      const l = lerJson(valor);
-      if (l.ilegivel) { lista.push({ classe: 'bloqueia', chave: `artigo:${slug}:ilegivel`, ecra, ...base, mensagem: `O ficheiro deste produto não se consegue ler (JSON inválido: ${l.ilegivel}). Só o Renato o pode corrigir.` }); continue; }
-      if (!eObjecto(l.obj)) { lista.push({ classe: 'bloqueia', chave: `artigo:${slug}:forma`, ecra, ...base, mensagem: 'O ficheiro deste produto não tem a forma de um produto. Só o Renato o pode corrigir.' }); continue; }
-      if (!slugValido(slug)) { lista.push({ classe: 'bloqueia', chave: `artigo:${slug}:endereco`, ecra, ...base, mensagem: `O nome do ficheiro («${nome}») não é um endereço válido (só minúsculas, algarismos e hífenes). Só o Renato o pode corrigir.` }); continue; }
-      lista.push(...problemasDoArtigo(l.obj, { nome, catalogo, fotos, producao: Boolean(opcoes.producao) }));
-      const bytes = l.texto !== null ? bytesDe(l.texto) : bytesDe(serializar(l.obj));
-      if (bytes > TECTOS.artigoBytes * TECTOS.aviso) lista.push({ classe: 'avisa', lembrete: true, chave: `artigo:${slug}:tecto`, ecra: ecraDoArtigo(l.obj, slug), ...base, mensagem: `Este produto está a chegar ao limite do painel (${Math.round(bytes / 1024)} de ${TECTOS.artigoBytes / 1024} KB): encurte os textos.` });
-    }
+  for (const [nome, l] of lidos) {
+    const slug = slugDoFicheiro(nome);
+    const ficheiro = ficheiroDoArtigo(nome);
+    const ecra = `Produtos › ${slug}`;
+    const base = { ficheiro, slug };
+    if (l.ilegivel) { lista.push({ classe: 'bloqueia', chave: `artigo:${slug}:ilegivel`, ecra, ...base, mensagem: `O ficheiro deste produto não se consegue ler (JSON inválido: ${l.ilegivel}). Só o Renato o pode corrigir.` }); continue; }
+    if (!eObjecto(l.obj)) { lista.push({ classe: 'bloqueia', chave: `artigo:${slug}:forma`, ecra, ...base, mensagem: 'O ficheiro deste produto não tem a forma de um produto. Só o Renato o pode corrigir.' }); continue; }
+    if (!slugValido(slug)) { lista.push({ classe: 'bloqueia', chave: `artigo:${slug}:endereco`, ecra, ...base, mensagem: `O nome do ficheiro («${nome}») não é um endereço válido (só minúsculas, algarismos e hífenes). Só o Renato o pode corrigir.` }); continue; }
+    lista.push(...problemasDoArtigo(l.obj, { nome, catalogo, fotos, producao: Boolean(opcoes.producao) }));
+    const bytes = l.texto !== null ? bytesDe(l.texto) : bytesDe(serializar(l.obj));
+    if (bytes > TECTOS.artigoBytes * TECTOS.aviso) lista.push({ classe: 'avisa', lembrete: true, chave: `artigo:${slug}:tecto`, ecra: ecraDoArtigo(l.obj, slug), ...base, mensagem: `Este produto está a chegar ao limite do painel (${Math.round(bytes / 1024)} de ${TECTOS.artigoBytes / 1024} KB): encurte os textos.` });
   }
   return lista;
 }

@@ -256,6 +256,14 @@ teste('problemas do produto: escolha sem valor de base, personalização opciona
   assert.ok(chaves({ ...produto('manta-remalhada'), cores: [{ nome: 'Areia', foto: 'outra-foto' }] }).includes('artigo:x:cores.0.foto'));
   assert.ok(chaves({ ...produto('manta-remalhada'), tamanhos: 'nao-existe' }).includes('artigo:x:tamanhos'));
 });
+teste('problemas do produto: «</script» ou «<!--», e uma palavra que a lei só deixa usar com prova, escondem o produto (uma só passagem pelos textos)', () => {
+  const m = produto('manta-remalhada');
+  const destes = (a) => R.problemasDoArtigo(a, { nome: 'x', catalogo: cat }).filter((p) => /:(partia-a-pagina|alegacoes)$/.test(p.chave)).map((p) => [p.chave, p.classe, p.efeito, p.campos]);
+  assert.deepEqual(destes(m), []);
+  assert.deepEqual(destes({ ...m, nome: 'Manta </script>' }), [['artigo:x:partia-a-pagina', 'neutraliza', 'esconder', ['nome']]]);
+  assert.deepEqual(destes({ ...m, detalhes: ['90 × 90 cm', 'Algodão sustentável'] }), [['artigo:x:alegacoes', 'neutraliza', 'esconder', ['detalhes']]]);
+  assert.deepEqual(destes({ ...m, resumo: 'Algodão ecológico <!-- x' }), [['artigo:x:partia-a-pagina', 'neutraliza', 'esconder', ['resumo']], ['artigo:x:alegacoes', 'neutraliza', 'esconder', ['resumo']]]);
+});
 
 // ---------------------------------------------------------------- construções de ensaio, numa cópia
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'franjakids-testes-'));
