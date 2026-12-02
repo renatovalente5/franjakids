@@ -184,8 +184,7 @@ h1, h2, h3 { font-weight: 400; }
 @media (max-width: 359px) { .ocasioes a { min-height: 156px; } .ocasioes__foto { width: 80px; height: 80px; } }
 /* nomes compridos (inglês e francês): letra mais pequena, parte com hífen, e o cartão mais alto para as 3 linhas não
    chegarem à fotografia (classe posta por classeDoNome, src/paginas.mjs); a partir de 768 px cabem sem isto */
-.ocasioes__nome--longo, .ocasioes__nome--muito-longo { font-size: 1.0625rem; hyphens: auto; overflow-wrap: break-word; }
-.ocasioes__nome--muito-longo { font-size: .9375rem; }
+@media (max-width: 767px) { .ocasioes__nome--longo, .ocasioes__nome--muito-longo { font-size: 1.0625rem; hyphens: auto; overflow-wrap: break-word; } .ocasioes__nome--muito-longo { font-size: .9375rem; } }
 .ocasioes a:has(.ocasioes__nome--longo, .ocasioes__nome--muito-longo) { min-height: 156px; }
 /* os dois cartões de uma fila têm a mesma altura (o da fila mais alto manda); a fotografia e a seta ficam no fundo */
 @media (max-width: 767px) { .ocasioes li { display: flex; } .ocasioes a { flex: 1; } }

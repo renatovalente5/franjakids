@@ -132,9 +132,8 @@ const PARA_QUEM = {
 };
 /* Um nome comprido (os das outras línguas: «Grandparents and great-grandparents») não cabe ao lado da fotografia do
    cartão no telemóvel: ganha uma classe que baixa a letra e alteia o cartão (css). Em português não se põe classe
-   nenhuma (a página tem de ficar igual): lá o limite é 99; nas outras línguas, 2 linhas já tocavam na fotografia. */
-const LIMITE_NOME_LONGO = { pt: 99 };
-export const classeDoNome = (L, n) => (n.length > 30 ? ' ocasioes__nome--muito-longo' : n.length > (LIMITE_NOME_LONGO[L.lingua] ?? 12) ? ' ocasioes__nome--longo' : '');
+   nenhuma (a página tem de ficar igual): lá nunca; nas outras línguas, 2 linhas já tocavam na fotografia. */
+export const classeDoNome = (L, n) => (L.lingua === 'pt' || n.length <= 12 ? '' : n.length > 30 ? ' ocasioes__nome--muito-longo' : ' ocasioes__nome--longo');
 const nomeParaQuem = (L, n) => {
   const c = n.replace(PARA_QUEM[L.lingua].test(n) ? PARA_QUEM[L.lingua] : PARA_QUEM.pt, '');
   return c ? c.charAt(0).toUpperCase() + c.slice(1) : n;

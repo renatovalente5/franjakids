@@ -668,6 +668,7 @@ await teste('línguas: os nomes do catálogo nas listas, nas migalhas, no menu e
       'seccoes.bebe.bodies-e-babygrows.nome': tr('Bodies e babygrows', 'Bodies and babygrows'),
       'seccoes.presentes.nome': tr('Presentes', 'Gifts'),
       'seccoes.presentes.papas.nome': tr(papas.nome, 'Gifts for dads'),
+      'seccoes.presentes.anunciar-gravidez.nome': tr('Anunciar uma gravidez', 'Pregnancy announcement'),
       'seccoes.presentes.papas.frase': tr(papas.frase, 'For any day of the year.'),
       'cores.Rosa': tr('Rosa', 'Pink'),
       'tamanhos.babygrow.1 mês': tr('1 mês', '1 month'),
@@ -726,11 +727,19 @@ await teste('línguas: os nomes do catálogo nas listas, nas migalhas, no menu e
   // nomes compridos: classe só nas outras línguas (o português fica igual), em dois níveis; os curtos não a têm
   const P = await import('../src/paginas.mjs');
   const en = { lingua: 'en' }, pt = { lingua: 'pt' };
+  const x = (n) => 'x'.repeat(n);
   assert.equal(P.classeDoNome(en, 'Grandparents and great-grandparents'), ' ocasioes__nome--muito-longo');
   assert.equal(P.classeDoNome(en, 'Pregnancy announcement'), ' ocasioes__nome--longo');
   assert.equal(P.classeDoNome(en, 'Dads'), '');
+  for (const [n, c] of [[12, ''], [13, ' ocasioes__nome--longo'], [30, ' ocasioes__nome--longo'], [31, ' ocasioes__nome--muito-longo']]) assert.equal(P.classeDoNome(en, x(n)), c, `${n} letras`);
   assert.equal(P.classeDoNome(pt, 'Anunciar uma gravidez'), '', 'o português nunca leva a classe');
+  assert.equal(P.classeDoNome(pt, x(40)), '', 'nem um nome português com mais de 30 letras');
+  // nas páginas construídas: o nome comprido leva a classe em inglês e em francês (aqui com o nome em português), o curto não, e o português não leva nenhuma
+  assert.match(pagina('en/index.html'), /<span class="ocasioes__nome ocasioes__nome--longo">Pregnancy announcement<\/span>/);
+  assert.match(pagina('en/index.html'), /<span class="ocasioes__nome">Dads<\/span>/);
+  assert.match(pagina('fr/index.html'), /<span class="ocasioes__nome ocasioes__nome--longo">Anunciar uma gravidez<\/span>/);
   assert.ok(!/ocasioes__nome--/.test(pagina('index.html')), 'a página inicial em português sem classe de nome comprido');
+  assert.match(pagina('index.html'), /<span class="ocasioes__nome">Anunciar uma gravidez<\/span>/);
   assert.match(pagina('presentes/papas/index.html'), /<h1 id="t-linha">Presentes para papás<\/h1>/);
 });
 teste('línguas: na ficha em inglês, as escolhas, a personalização, os prazos e a fotografia vêm traduzidos, e o que se guarda fica em português', () => {
