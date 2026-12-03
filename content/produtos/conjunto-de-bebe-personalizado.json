@@ -1,0 +1,19 @@
+{
+  "nome": "Conjunto de Bebé Personalizado",
+  "categorias": [
+    "bebe/bodies-e-babygrows",
+    "bebe/primeira-roupinha",
+    "personalizados/bodies",
+    "personalizados/babygrows",
+    "presentes/nascimento"
+  ],
+  "preco": 13,
+  "resumo": "Conjunto de bebé com nome, pensado para tornar os primeiros dias de vida ainda mais especiais.",
+  "fotos": [
+    "conjunto-de-bebe-personalizado-84c48d15"
+  ],
+  "tamanhos": "babygrow-franja",
+  "destaque": false,
+  "publicado": true,
+  "ordem": 500
+}

@@ -307,6 +307,13 @@
         "12 meses",
         "18 meses"
       ]
+    },
+    "babygrow-franja-body-e-calca": {
+      "nome": "Babygrow Franja + Body e Calça",
+      "valores": [
+        "Babygrow 0 e 1M",
+        "Body + Calça 0, 1 e 3M"
+      ]
     }
   },
   "cores": {
