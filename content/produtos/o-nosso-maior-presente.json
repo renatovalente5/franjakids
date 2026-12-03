@@ -10,7 +10,21 @@
     "o-nosso-maior-presente-5579d758"
   ],
   "tamanhos": "body",
-  "opcoes": [],
+  "opcoes": [
+    {
+      "nome": "Manga",
+      "valores": [
+        {
+          "nome": "Manga curta",
+          "suplemento": 0
+        },
+        {
+          "nome": "Manga comprida",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
   "detalhes": [
     "100% Algodão"
   ],
