@@ -1,0 +1,20 @@
+{
+  "nome": "O Nosso Maior Presente",
+  "categorias": [
+    "personalizados/bodies",
+    "presentes/anunciar-gravidez"
+  ],
+  "preco": 12,
+  "resumo": "A forma mais amorosa de anunciar a chegada do vosso maior presente.",
+  "fotos": [
+    "o-nosso-maior-presente-5579d758"
+  ],
+  "tamanhos": "body",
+  "opcoes": [],
+  "detalhes": [
+    "100% Algodão"
+  ],
+  "destaque": false,
+  "publicado": true,
+  "ordem": 500
+}
