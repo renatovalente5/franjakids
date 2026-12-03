@@ -12,10 +12,8 @@
   "fotos": [
     "conjunto-de-bebe-personalizado-84c48d15"
   ],
-  "tamanhos": "babygrow-franja-body-e-calca",
-  "suplementosTamanho": {
-    "Babygrow 0 e 1M": 6.9
-  },
+  "tamanhos": "babygrow-franja",
+  "suplementosTamanho": {},
   "cores": [
     {
       "nome": "Branco e azul"
@@ -25,6 +23,25 @@
     },
     {
       "nome": "Branco e areia"
+    }
+  ],
+  "opcoes": [
+    {
+      "nome": "Artigo pretendido",
+      "valores": [
+        {
+          "nome": "Body + Calça personalizada",
+          "suplemento": 0
+        },
+        {
+          "nome": "Babygrow personalizado",
+          "suplemento": 6.9
+        },
+        {
+          "nome": "Conjunto completo personalizado",
+          "suplemento": 32.9
+        }
+      ]
     }
   ],
   "personalizacao": {
