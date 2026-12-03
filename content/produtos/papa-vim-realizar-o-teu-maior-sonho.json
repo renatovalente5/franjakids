@@ -1,0 +1,40 @@
+{
+  "nome": "«Papá, vim realizar o teu maior sonho.»",
+  "categorias": [
+    "personalizados/bodies",
+    "presentes/papas",
+    "presentes/anunciar-gravidez",
+    "colecoes/dia-do-pai"
+  ],
+  "preco": 12,
+  "resumo": "Uma forma especial e emocionante de anunciar a chegada de um bebé ao futuro papá.",
+  "fotos": [
+    "papa-vim-realizar-o-teu-maior-sonho-b149742c"
+  ],
+  "tamanhos": "body",
+  "opcoes": [
+    {
+      "nome": "Cor das letras e coração",
+      "valores": [
+        {
+          "nome": "Rosa e preto",
+          "suplemento": 0
+        },
+        {
+          "nome": "Azul e preto",
+          "suplemento": 0
+        },
+        {
+          "nome": "Totalmente preto",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
+  "detalhes": [
+    "100% Algodão"
+  ],
+  "destaque": false,
+  "publicado": true,
+  "ordem": 500
+}
