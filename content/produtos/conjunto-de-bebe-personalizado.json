@@ -12,7 +12,31 @@
   "fotos": [
     "conjunto-de-bebe-personalizado-84c48d15"
   ],
-  "tamanhos": "babygrow-franja",
+  "tamanhos": "babygrow-franja-body-e-calca",
+  "suplementosTamanho": {
+    "Babygrow 0 e 1M": 6.9
+  },
+  "cores": [
+    {
+      "nome": "Branco e azul"
+    },
+    {
+      "nome": "Branco e Rosa"
+    },
+    {
+      "nome": "Branco e areia"
+    }
+  ],
+  "personalizacao": {
+    "rotulo": "Nome",
+    "obrigatoria": true,
+    "pista": "Ex: Santiago",
+    "max": 20
+  },
+  "detalhes": [
+    "Babygrow: 80% Algodão / 20% Poliéster",
+    "Body e Calça: 100% Algodão"
+  ],
   "destaque": false,
   "publicado": true,
   "ordem": 500
