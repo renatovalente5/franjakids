@@ -29,6 +29,19 @@
           "suplemento": 0
         }
       ]
+    },
+    {
+      "nome": "Manga",
+      "valores": [
+        {
+          "nome": "Manga curta",
+          "suplemento": 0
+        },
+        {
+          "nome": "Manga comprida",
+          "suplemento": 0
+        }
+      ]
     }
   ],
   "detalhes": [
