@@ -1,0 +1,142 @@
+{
+  "nome": "Sweatshirt de Natal - A nossa Família",
+  "categorias": [
+    "crianca-e-familia/sweatshirts-de-adulto"
+  ],
+  "preco": 16,
+  "resumo": "Sweatshirt de Natal personalizada para toda a família. Celebrem juntos a época mais mágica do ano com um design cheio de amor.",
+  "fotos": [
+    "sweatshirt-de-natal-a-nossa-familia-12536376",
+    "sweatshirt-de-natal-a-nossa-familia-ccfe14d4",
+    "sweatshirt-de-natal-a-nossa-familia-694b0aad",
+    "sweatshirt-de-natal-a-nossa-familia-b2d92c4a",
+    "sweatshirt-de-natal-a-nossa-familia-edd205ef",
+    "sweatshirt-de-natal-a-nossa-familia-dbafe402",
+    "sweatshirt-de-natal-a-nossa-familia-9e9f7cec",
+    "sweatshirt-de-natal-a-nossa-familia-9ec4c38e",
+    "sweatshirt-de-natal-a-nossa-familia-d60c5d71"
+  ],
+  "tamanhos": "camisola",
+  "suplementosTamanho": {
+    "S": 2,
+    "M": 2,
+    "L": 2,
+    "XL": 2
+  },
+  "cores": [
+    {
+      "nome": "Branco"
+    },
+    {
+      "nome": "Rosa Bebé"
+    },
+    {
+      "nome": "Fúcsia"
+    },
+    {
+      "nome": "Vermelho"
+    },
+    {
+      "nome": "Azul marinho"
+    },
+    {
+      "nome": "Azul Bebé"
+    },
+    {
+      "nome": "Azul Royal"
+    },
+    {
+      "nome": "Preto"
+    }
+  ],
+  "opcoes": [
+    {
+      "nome": "Escolha 1 - Composição Familiar",
+      "valores": [
+        {
+          "nome": "Mamã e Papá",
+          "suplemento": 0
+        },
+        {
+          "nome": "2 Mamãs",
+          "suplemento": 0
+        },
+        {
+          "nome": "2 Papás",
+          "suplemento": 0
+        },
+        {
+          "nome": "Só Mamã",
+          "suplemento": 0
+        },
+        {
+          "nome": "Só Papá",
+          "suplemento": 0
+        },
+        {
+          "nome": "Outra composição familiar",
+          "suplemento": 0
+        }
+      ]
+    },
+    {
+      "nome": "Escolha 2 - Gravidez",
+      "valores": [
+        {
+          "nome": "Sem gravidez",
+          "suplemento": 0
+        },
+        {
+          "nome": "Com gravidez",
+          "suplemento": 0
+        }
+      ]
+    },
+    {
+      "nome": "Escolha 3 - Filhos",
+      "valores": [
+        {
+          "nome": "Sem filhos",
+          "suplemento": 0
+        },
+        {
+          "nome": "1 menina",
+          "suplemento": 0
+        },
+        {
+          "nome": "1 menino",
+          "suplemento": 0
+        },
+        {
+          "nome": "2 meninas",
+          "suplemento": 0
+        },
+        {
+          "nome": "2 meninos",
+          "suplemento": 0
+        },
+        {
+          "nome": "1 menina e 1 menino",
+          "suplemento": 0
+        },
+        {
+          "nome": "Outra composição",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "rotulo": "Detalhes da família",
+    "pista": "Indique as idades dos filhos, a cor do cabelo dos familiares ou outros detalhes.",
+    "max": 200
+  },
+  "detalhes": [
+    "100% Poliéster",
+    "Interior cardado",
+    "Carapuço e bolso frontal"
+  ],
+  "destaque": false,
+  "publicado": true,
+  "ordem": 500
+}
