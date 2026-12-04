@@ -1,0 +1,19 @@
+{
+  "nome": "Body Personalizado",
+  "categorias": [
+    "personalizados/bodies",
+    "presentes/anunciar-gravidez"
+  ],
+  "preco": 12,
+  "resumo": "Com um ursinho amoroso e pequenos corações, este body é perfeito para anunciar uma gravidez e surpreender quem mais amamos. 🤍",
+  "fotos": [
+    "body-personalizado-336274ea"
+  ],
+  "tamanhos": "body",
+  "detalhes": [
+    "100% Algodão"
+  ],
+  "destaque": false,
+  "publicado": true,
+  "ordem": 500
+}
