@@ -1,0 +1,25 @@
+{
+  "nome": "Body Personalizado",
+  "categorias": [
+    "personalizados/bodies",
+    "presentes/anunciar-gravidez"
+  ],
+  "preco": 12,
+  "resumo": "Um ursinho amoroso, muitos corações e uma mensagem especial para surpreender a tia (ou outra pessoa à escolha) e eternizar este momento tão bonito. 🤍",
+  "fotos": [
+    "body-personalizado-2-f4279742"
+  ],
+  "tamanhos": "body",
+  "personalizacao": {
+    "rotulo": "A quem vamos surpreender?",
+    "obrigatoria": true,
+    "pista": "Ex: Tia, Tio, Tios, Prima, Madrinha...",
+    "max": 20
+  },
+  "detalhes": [
+    "100% Algodão"
+  ],
+  "destaque": false,
+  "publicado": true,
+  "ordem": 500
+}

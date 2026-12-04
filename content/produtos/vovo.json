@@ -1,0 +1,43 @@
+{
+  "nome": "Body Personalizado",
+  "categorias": [
+    "personalizados/bodies",
+    "presentes/anunciar-gravidez",
+    "presentes/avos-e-bisavos"
+  ],
+  "preco": 12,
+  "resumo": "Um body especial para surpreender a vovó com muito amor. Possibilidade de alterar «Vovó» para «Avó», conforme a preferência.",
+  "fotos": [
+    "vovo-45798155"
+  ],
+  "tamanhos": "body",
+  "opcoes": [
+    {
+      "nome": "Escolhe a designação",
+      "valores": [
+        {
+          "nome": "Vovó",
+          "suplemento": 0
+        },
+        {
+          "nome": "Avó",
+          "suplemento": 0
+        },
+        {
+          "nome": "Bisavó",
+          "suplemento": 0
+        },
+        {
+          "nome": "Bisa",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
+  "detalhes": [
+    "100% Algodão"
+  ],
+  "destaque": false,
+  "publicado": true,
+  "ordem": 500
+}

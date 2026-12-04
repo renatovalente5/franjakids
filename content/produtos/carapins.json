@@ -1,0 +1,37 @@
+{
+  "nome": "Carapins",
+  "categorias": [
+    "bebe/outros"
+  ],
+  "preco": 3,
+  "resumo": "Um essencial para os primeiros dias de vida do bebé, perfeito para complementar a primeira roupinha com conforto e delicadeza. 🤍",
+  "fotos": [
+    "carapins-397e7114"
+  ],
+  "cores": [
+    {
+      "nome": "Rosa Bebé"
+    },
+    {
+      "nome": "Rosa Velho"
+    },
+    {
+      "nome": "Azul Bebé"
+    },
+    {
+      "nome": "Azul"
+    },
+    {
+      "nome": "Verde"
+    },
+    {
+      "nome": "Cinzento"
+    },
+    {
+      "nome": "Pérola"
+    }
+  ],
+  "destaque": false,
+  "publicado": true,
+  "ordem": 500
+}
