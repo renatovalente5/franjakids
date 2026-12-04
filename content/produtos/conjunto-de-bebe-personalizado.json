@@ -1,0 +1,60 @@
+{
+  "nome": "Conjunto de Bebé Personalizado",
+  "categorias": [
+    "bebe/bodies-e-babygrows",
+    "bebe/primeira-roupinha",
+    "personalizados/bodies",
+    "personalizados/babygrows",
+    "presentes/nascimento"
+  ],
+  "preco": 13,
+  "resumo": "Conjunto de bebé com nome, pensado para tornar os primeiros dias de vida ainda mais especiais.",
+  "fotos": [
+    "conjunto-de-bebe-personalizado-84c48d15"
+  ],
+  "tamanhos": "babygrow-franja",
+  "suplementosTamanho": {},
+  "cores": [
+    {
+      "nome": "Branco e azul"
+    },
+    {
+      "nome": "Branco e Rosa"
+    },
+    {
+      "nome": "Branco e areia"
+    }
+  ],
+  "opcoes": [
+    {
+      "nome": "Artigo pretendido",
+      "valores": [
+        {
+          "nome": "Body + Calça personalizada",
+          "suplemento": 0
+        },
+        {
+          "nome": "Babygrow personalizado",
+          "suplemento": 6.9
+        },
+        {
+          "nome": "Conjunto completo personalizado",
+          "suplemento": 19.9
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "rotulo": "Nome",
+    "obrigatoria": true,
+    "pista": "Ex: Santiago",
+    "max": 20
+  },
+  "detalhes": [
+    "Babygrow: 80% Algodão / 20% Poliéster",
+    "Body e Calça: 100% Algodão"
+  ],
+  "destaque": false,
+  "publicado": true,
+  "ordem": 500
+}
