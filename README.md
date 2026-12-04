@@ -30,6 +30,23 @@ a byte) e o Worker das encomendas usam. O CI (`.github/workflows/pre-visualizaca
 corre os testes sobre um conteúdo de ensaio próprio (`scripts/testes/conteudo`) e publica no GitHub
 Pages; as razões de uma publicação parada vão em anotações, que o painel mostra.
 
+## As línguas
+
+O site sai também em inglês (`/en/`) e em francês (`/fr/`). As traduções do conteúdo ficam em cada
+ficheiro, em `i18n.<língua>.<chave>` = `{ t, h, auto }`: `h` é o hash do português de onde saiu (se o
+português mudar, o site mostra o português até haver tradução nova) e `auto: false` marca a que a
+dona escreveu. O painel traduz ao gravar (a IA da Cloudflare, só o que falta) e deixa a dona mudar
+qualquer tradução. Para traduzir no Claude:
+
+```bash
+node scripts/i18n.mjs extrair en > falta.json      # o que falta (e o mesmo com fr)
+node scripts/i18n.mjs aplicar en traducoes.json    # escreve-as no content/
+node scripts/i18n.mjs conferir                     # tem de dar 0/0/0/0
+```
+
+O glossário (`content/i18n/glossario.json`) diz os nomes que nunca se traduzem e as traduções fixas;
+o painel só o lê.
+
 ## As encomendas
 
 O contrato entre o site, o Worker `franjakids-encomendas` (`worker/encomendas/`) e o painel
