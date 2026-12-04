@@ -56,5 +56,111 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 500
+  "ordem": 500,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Personalised Baby Set",
+        "h": "bf78e08f7e71",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A baby set with a name, designed to make the first days of life even more special.",
+        "h": "4d30c1d41f09",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "Babygrow: 80% cotton / 20% polyester",
+        "h": "f9aba156f204",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "Body and trousers: 100% cotton",
+        "h": "adef5e3b5cf6",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Name",
+        "h": "5086900635fe",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "E.g. Santiago",
+        "h": "318499148e11",
+        "auto": true
+      },
+      "opcoes.Artigo pretendido": {
+        "t": "Item",
+        "h": "79f8cb36fac3",
+        "auto": true
+      },
+      "opcoes.Artigo pretendido.Body + Calça personalizada": {
+        "t": "Personalised Body + trousers",
+        "h": "cb20cd8e55e3",
+        "auto": true
+      },
+      "opcoes.Artigo pretendido.Babygrow personalizado": {
+        "t": "Personalised Babygrow",
+        "h": "e453e1e61de0",
+        "auto": true
+      },
+      "opcoes.Artigo pretendido.Conjunto completo personalizado": {
+        "t": "Personalised full set",
+        "h": "4250f3d38a7f",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Ensemble bébé personnalisé",
+        "h": "bf78e08f7e71",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Un ensemble bébé avec prénom, pensé pour rendre les premiers jours de vie encore plus spéciaux.",
+        "h": "4d30c1d41f09",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "Babygrow : 80 % coton / 20 % polyester",
+        "h": "f9aba156f204",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "Body et pantalon : 100 % coton",
+        "h": "adef5e3b5cf6",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Prénom",
+        "h": "5086900635fe",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Ex. : Santiago",
+        "h": "318499148e11",
+        "auto": true
+      },
+      "opcoes.Artigo pretendido": {
+        "t": "Article",
+        "h": "79f8cb36fac3",
+        "auto": true
+      },
+      "opcoes.Artigo pretendido.Body + Calça personalizada": {
+        "t": "Body + pantalon personnalisés",
+        "h": "cb20cd8e55e3",
+        "auto": true
+      },
+      "opcoes.Artigo pretendido.Babygrow personalizado": {
+        "t": "Babygrow personnalisé",
+        "h": "e453e1e61de0",
+        "auto": true
+      },
+      "opcoes.Artigo pretendido.Conjunto completo personalizado": {
+        "t": "Ensemble complet personnalisé",
+        "h": "4250f3d38a7f",
+        "auto": true
+      }
+    }
+  }
 }

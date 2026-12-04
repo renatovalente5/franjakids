@@ -138,5 +138,261 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 500
+  "ordem": 500,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Christmas Sweatshirt - A nossa Família",
+        "h": "54d8c48827a0",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Personalised Christmas Sweatshirt for the whole family. Celebrate the most magical time of the year together with a design full of love.",
+        "h": "1e9cc490f82e",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% polyester",
+        "h": "97acc97aec95",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "Brushed fleece inside",
+        "h": "d7ab675e5086",
+        "auto": true
+      },
+      "detalhes.2": {
+        "t": "Hood and front pocket",
+        "h": "74944890ac64",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Family details",
+        "h": "706b67f2a33d",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Tell us the children’s ages, the family members’ hair colour or any other details.",
+        "h": "bdb65f1ea596",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar": {
+        "t": "Choice 1 - Family set-up",
+        "h": "e13a34a1d1e0",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar.Mamã e Papá": {
+        "t": "Mum and Dad",
+        "h": "496dcacabad3",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar.2 Mamãs": {
+        "t": "2 Mums",
+        "h": "16d6e9bcbb2b",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar.2 Papás": {
+        "t": "2 Dads",
+        "h": "10d3957eea19",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar.Só Mamã": {
+        "t": "Mum only",
+        "h": "c102f7ce2a09",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar.Só Papá": {
+        "t": "Dad only",
+        "h": "36e006d2f0b4",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar.Outra composição familiar": {
+        "t": "Another family set-up",
+        "h": "ce1eabd6a839",
+        "auto": true
+      },
+      "opcoes.Escolha 2 - Gravidez": {
+        "t": "Choice 2 - Pregnancy",
+        "h": "df8965e97ff0",
+        "auto": true
+      },
+      "opcoes.Escolha 2 - Gravidez.Sem gravidez": {
+        "t": "Without pregnancy",
+        "h": "b1358dd7b729",
+        "auto": true
+      },
+      "opcoes.Escolha 2 - Gravidez.Com gravidez": {
+        "t": "With pregnancy",
+        "h": "e7e8c931876b",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos": {
+        "t": "Choice 3 - Children",
+        "h": "e19a1d3accbe",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.Sem filhos": {
+        "t": "No children",
+        "h": "18e4deb67fd9",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.1 menina": {
+        "t": "1 girl",
+        "h": "8ace63a1f0a1",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.1 menino": {
+        "t": "1 boy",
+        "h": "f723855ee9fd",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.2 meninas": {
+        "t": "2 girls",
+        "h": "c9acee08d689",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.2 meninos": {
+        "t": "2 boys",
+        "h": "86bc7129852d",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.1 menina e 1 menino": {
+        "t": "1 girl and 1 boy",
+        "h": "d4dfb610fd39",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.Outra composição": {
+        "t": "Another combination",
+        "h": "150af7c05ce6",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Sweatshirt de Noël - A nossa Família",
+        "h": "54d8c48827a0",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Sweatshirt de Noël personnalisé pour toute la famille. Célébrez ensemble la période la plus magique de l’année avec un motif plein d’amour.",
+        "h": "1e9cc490f82e",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % polyester",
+        "h": "97acc97aec95",
+        "auto": true
+      },
+      "detalhes.1": {
+        "t": "Intérieur molletonné",
+        "h": "d7ab675e5086",
+        "auto": true
+      },
+      "detalhes.2": {
+        "t": "Capuche et poche avant",
+        "h": "74944890ac64",
+        "auto": true
+      },
+      "personalizacao.rotulo": {
+        "t": "Détails de la famille",
+        "h": "706b67f2a33d",
+        "auto": true
+      },
+      "personalizacao.pista": {
+        "t": "Indiquez l’âge des enfants, la couleur de cheveux des membres de la famille ou d’autres détails.",
+        "h": "bdb65f1ea596",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar": {
+        "t": "Choix 1 - Composition familiale",
+        "h": "e13a34a1d1e0",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar.Mamã e Papá": {
+        "t": "Maman et Papa",
+        "h": "496dcacabad3",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar.2 Mamãs": {
+        "t": "2 Mamans",
+        "h": "16d6e9bcbb2b",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar.2 Papás": {
+        "t": "2 Papas",
+        "h": "10d3957eea19",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar.Só Mamã": {
+        "t": "Maman seule",
+        "h": "c102f7ce2a09",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar.Só Papá": {
+        "t": "Papa seul",
+        "h": "36e006d2f0b4",
+        "auto": true
+      },
+      "opcoes.Escolha 1 - Composição Familiar.Outra composição familiar": {
+        "t": "Autre composition familiale",
+        "h": "ce1eabd6a839",
+        "auto": true
+      },
+      "opcoes.Escolha 2 - Gravidez": {
+        "t": "Choix 2 - Grossesse",
+        "h": "df8965e97ff0",
+        "auto": true
+      },
+      "opcoes.Escolha 2 - Gravidez.Sem gravidez": {
+        "t": "Sans grossesse",
+        "h": "b1358dd7b729",
+        "auto": true
+      },
+      "opcoes.Escolha 2 - Gravidez.Com gravidez": {
+        "t": "Avec grossesse",
+        "h": "e7e8c931876b",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos": {
+        "t": "Choix 3 - Enfants",
+        "h": "e19a1d3accbe",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.Sem filhos": {
+        "t": "Sans enfants",
+        "h": "18e4deb67fd9",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.1 menina": {
+        "t": "1 fille",
+        "h": "8ace63a1f0a1",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.1 menino": {
+        "t": "1 garçon",
+        "h": "f723855ee9fd",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.2 meninas": {
+        "t": "2 filles",
+        "h": "c9acee08d689",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.2 meninos": {
+        "t": "2 garçons",
+        "h": "86bc7129852d",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.1 menina e 1 menino": {
+        "t": "1 fille et 1 garçon",
+        "h": "d4dfb610fd39",
+        "auto": true
+      },
+      "opcoes.Escolha 3 - Filhos.Outra composição": {
+        "t": "Autre composition",
+        "h": "150af7c05ce6",
+        "auto": true
+      }
+    }
+  }
 }

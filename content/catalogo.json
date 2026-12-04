@@ -1038,6 +1038,16 @@
         "t": "Dusty pink",
         "h": "b95b33980777",
         "auto": true
+      },
+      "tamanhos.babygrow-franja-body-e-calca.Babygrow 0 e 1M": {
+        "t": "Babygrow 0 and 1M",
+        "h": "a4cfef1cc29e",
+        "auto": true
+      },
+      "tamanhos.babygrow-franja-body-e-calca.Body + Calça 0, 1 e 3M": {
+        "t": "Body + trousers 0, 1 and 3M",
+        "h": "c98f6933a933",
+        "auto": true
       }
     },
     "fr": {
@@ -1734,6 +1744,16 @@
       "cores.Rosa seco": {
         "t": "Rose cendré",
         "h": "b95b33980777",
+        "auto": true
+      },
+      "tamanhos.babygrow-franja-body-e-calca.Babygrow 0 e 1M": {
+        "t": "Babygrow 0 et 1M",
+        "h": "a4cfef1cc29e",
+        "auto": true
+      },
+      "tamanhos.babygrow-franja-body-e-calca.Body + Calça 0, 1 e 3M": {
+        "t": "Body + pantalon 0, 1 et 3M",
+        "h": "c98f6933a933",
         "auto": true
       }
     }
