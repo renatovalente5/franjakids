@@ -109,7 +109,7 @@ export const NOMES_CAMPOS = Object.freeze({
   nome: 'Nome do produto', categorias: 'Categorias', preco: 'Preço', resumo: 'Frase curta', frase: 'Frase estampada', fotos: 'Fotografias',
   tamanhos: 'Tamanhos', suplementosTamanho: 'Acréscimos por tamanho', cores: 'Cores', opcoes: 'Escolhas', personalizacao: 'Personalização', detalhes: 'Detalhes',
   destaque: 'Em «Mais pedidos» na página inicial', publicado: 'Publicado no site', ordem: 'Posição na lista',
-  esgotado: 'Esgotado', tamanhosEsgotados: 'Tamanhos esgotados',
+  esgotado: 'Esgotado', tamanhosEsgotados: 'Tamanhos esgotados', i18n: 'Traduções (EN · FR)',
 });
 
 /* ------------------------------------------------------------------ */
@@ -1039,7 +1039,8 @@ export function problemasDoArtigo(a, ctx = {}) {
     neutraliza('partia-a-pagina', 'esconder', campos[0], `${campos.map((c) => `«${NOMES_CAMPOS[c] || c}»`).join(', ')}: tem «</script» ou «<!--», que não podem ir para o site. O produto fica escondido do site até isso ser corrigido.`, { campos });
   }
   if (alegam.length) {
-    neutraliza('alegacoes', 'esconder', alegam[0][0], `«${alegam[0][1]}» é uma palavra que a lei só deixa usar com prova (ou uma certificação que não temos): o produto fica escondido do site até a tirar.`, { campos: [...new Set(alegam.map((x) => x[0]))] });
+    const naTraducao = alegam[0][0] === 'i18n';
+    neutraliza('alegacoes', 'esconder', alegam[0][0], `«${alegam[0][1]}»${naTraducao ? ', numa tradução (EN · FR),' : ''} é uma palavra que a lei só deixa usar com prova (ou uma certificação que não temos): o produto fica escondido do site até a tirar.`, { campos: [...new Set(alegam.map((x) => x[0]))] });
   }
 
   // --- fotografias ---------------------------------------------------------

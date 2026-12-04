@@ -264,6 +264,19 @@ teste('problemas do produto: «</script» ou «<!--», e uma palavra que a lei s
   assert.deepEqual(destes({ ...m, detalhes: ['90 × 90 cm', 'Algodão sustentável'] }), [['artigo:x:alegacoes', 'neutraliza', 'esconder', ['detalhes']]]);
   assert.deepEqual(destes({ ...m, resumo: 'Algodão ecológico <!-- x' }), [['artigo:x:partia-a-pagina', 'neutraliza', 'esconder', ['resumo']], ['artigo:x:alegacoes', 'neutraliza', 'esconder', ['resumo']]]);
 });
+teste('problemas do produto: numa tradução (EN · FR) as mensagens dizem-no, e o campo tem nome', () => {
+  const m = produto('manta-remalhada');
+  const msgs = (a, fim) => R.problemasDoArtigo(a, { nome: 'x', catalogo: cat }).filter((p) => p.chave.endsWith(fim)).map((p) => p.mensagem);
+  const trad = (t) => ({ en: { nome: { t, h: R.hashDoTexto(m.nome), auto: false } } });
+  assert.equal(R.NOMES_CAMPOS.i18n, 'Traduções (EN · FR)');
+  assert.deepEqual(msgs({ ...m, i18n: trad('Eco-friendly blanket') }, ':alegacoes'),
+    ['«Eco-friendly», numa tradução (EN · FR), é uma palavra que a lei só deixa usar com prova (ou uma certificação que não temos): o produto fica escondido do site até a tirar.']);
+  const script = msgs({ ...m, i18n: trad('Blanket </script>') }, ':partia-a-pagina');
+  assert.equal(script.length, 1);
+  assert.ok(script[0].startsWith('«Traduções (EN · FR)»: tem «</script»') && !script[0].includes('i18n'), script[0]);
+  assert.deepEqual(msgs({ ...m, detalhes: ['90 × 90 cm', 'Algodão sustentável'] }, ':alegacoes'),
+    ['«sustentável» é uma palavra que a lei só deixa usar com prova (ou uma certificação que não temos): o produto fica escondido do site até a tirar.']);
+});
 
 // ---------------------------------------------------------------- construções de ensaio, numa cópia
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'franjakids-testes-'));
