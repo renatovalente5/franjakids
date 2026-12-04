@@ -21,5 +21,31 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 500
+  "ordem": 500,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Knitted baby blanket | Pom-poms",
+        "h": "292db836542f",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Perfect for keeping baby snug from the very first days. An essential for the hospital bag, walks and cuddle time. Size 90 × 90 cm. 🤍",
+        "h": "843dd78e0937",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Couverture bébé en tricot | Pompons",
+        "h": "292db836542f",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Parfaite pour emmitoufler bébé dès ses premiers jours. Un essentiel pour la maternité, les promenades et les câlins. Taille 90 × 90 cm. 🤍",
+        "h": "843dd78e0937",
+        "auto": true
+      }
+    }
+  }
 }

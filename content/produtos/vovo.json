@@ -39,5 +39,91 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 500
+  "ordem": 500,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Personalised Body",
+        "h": "609e5f86c1ac",
+        "auto": true
+      },
+      "resumo": {
+        "t": "A special body to surprise granny with lots of love. “Vovó” can be changed to “Avó” (both mean grandma), as you prefer.",
+        "h": "be4d7815202b",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% cotton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "opcoes.Escolhe a designação": {
+        "t": "Choose the wording",
+        "h": "bd9daacd9342",
+        "auto": true
+      },
+      "opcoes.Escolhe a designação.Vovó": {
+        "t": "Vovó (Granny)",
+        "h": "915af033c121",
+        "auto": true
+      },
+      "opcoes.Escolhe a designação.Avó": {
+        "t": "Avó (Grandma)",
+        "h": "9e27987294ec",
+        "auto": true
+      },
+      "opcoes.Escolhe a designação.Bisavó": {
+        "t": "Bisavó (Great-grandma)",
+        "h": "35211ef67bb7",
+        "auto": true
+      },
+      "opcoes.Escolhe a designação.Bisa": {
+        "t": "Bisa (Great-granny)",
+        "h": "7e55b8ade730",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Body personnalisé",
+        "h": "609e5f86c1ac",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Un body spécial pour surprendre mamie avec beaucoup d’amour. Possibilité de remplacer « Vovó » par « Avó » (les deux veulent dire mamie), selon votre préférence.",
+        "h": "be4d7815202b",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % coton",
+        "h": "4b0de2ece147",
+        "auto": true
+      },
+      "opcoes.Escolhe a designação": {
+        "t": "Choisissez la mention",
+        "h": "bd9daacd9342",
+        "auto": true
+      },
+      "opcoes.Escolhe a designação.Vovó": {
+        "t": "Vovó (Mamie)",
+        "h": "915af033c121",
+        "auto": true
+      },
+      "opcoes.Escolhe a designação.Avó": {
+        "t": "Avó (Grand-mère)",
+        "h": "9e27987294ec",
+        "auto": true
+      },
+      "opcoes.Escolhe a designação.Bisavó": {
+        "t": "Bisavó (Arrière-grand-mère)",
+        "h": "35211ef67bb7",
+        "auto": true
+      },
+      "opcoes.Escolhe a designação.Bisa": {
+        "t": "Bisa (Arrière-mamie)",
+        "h": "7e55b8ade730",
+        "auto": true
+      }
+    }
+  }
 }

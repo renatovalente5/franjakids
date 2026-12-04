@@ -33,5 +33,31 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 500
+  "ordem": 500,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Booties",
+        "h": "3425d68d46dd",
+        "auto": true
+      },
+      "resumo": {
+        "t": "An essential for baby’s first days, perfect for completing the first outfit with comfort and softness. 🤍",
+        "h": "12c4e7d42ed5",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Chaussons",
+        "h": "3425d68d46dd",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Un essentiel pour les premiers jours de bébé, parfait pour compléter sa première tenue avec confort et douceur. 🤍",
+        "h": "12c4e7d42ed5",
+        "auto": true
+      }
+    }
+  }
 }

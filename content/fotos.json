@@ -2221,22 +2221,102 @@
   },
   "carapins-397e7114": {
     "alt": "Carapins",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Booties",
+          "h": "3425d68d46dd",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Chaussons",
+          "h": "3425d68d46dd",
+          "auto": true
+        }
+      }
+    }
   },
   "vovo-45798155": {
     "alt": "Vovó",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Vovó (Granny)",
+          "h": "915af033c121",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Vovó (Mamie)",
+          "h": "915af033c121",
+          "auto": true
+        }
+      }
+    }
   },
   "body-personalizado-336274ea": {
     "alt": "Body Personalizado",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Personalised Body",
+          "h": "609e5f86c1ac",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body personnalisé",
+          "h": "609e5f86c1ac",
+          "auto": true
+        }
+      }
+    }
   },
   "body-personalizado-2-f4279742": {
     "alt": "Body Personalizado",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Personalised Body",
+          "h": "609e5f86c1ac",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Body personnalisé",
+          "h": "609e5f86c1ac",
+          "auto": true
+        }
+      }
+    }
   },
   "manta-de-bebe-em-malha-pompons-071a48ac": {
     "alt": "Manta de bebé em malha | Pompons",
-    "foco": "50% 50%"
+    "foco": "50% 50%",
+    "i18n": {
+      "en": {
+        "alt": {
+          "t": "Knitted baby blanket | Pom-poms",
+          "h": "292db836542f",
+          "auto": true
+        }
+      },
+      "fr": {
+        "alt": {
+          "t": "Couverture bébé en tricot | Pompons",
+          "h": "292db836542f",
+          "auto": true
+        }
+      }
+    }
   }
 }

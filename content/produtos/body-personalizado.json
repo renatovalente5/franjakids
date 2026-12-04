@@ -15,5 +15,41 @@
   ],
   "destaque": false,
   "publicado": true,
-  "ordem": 500
+  "ordem": 500,
+  "i18n": {
+    "en": {
+      "nome": {
+        "t": "Personalised Body",
+        "h": "609e5f86c1ac",
+        "auto": true
+      },
+      "resumo": {
+        "t": "With a loving little bear and tiny hearts, this body is perfect for announcing a pregnancy and surprising the people we love most. 🤍",
+        "h": "f02b8cd003fb",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100% cotton",
+        "h": "4b0de2ece147",
+        "auto": true
+      }
+    },
+    "fr": {
+      "nome": {
+        "t": "Body personnalisé",
+        "h": "609e5f86c1ac",
+        "auto": true
+      },
+      "resumo": {
+        "t": "Avec un ourson plein de tendresse et de petits cœurs, ce body est parfait pour annoncer une grossesse et surprendre ceux que l’on aime le plus. 🤍",
+        "h": "f02b8cd003fb",
+        "auto": true
+      },
+      "detalhes.0": {
+        "t": "100 % coton",
+        "h": "4b0de2ece147",
+        "auto": true
+      }
+    }
+  }
 }
