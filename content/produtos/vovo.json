@@ -48,7 +48,7 @@
         "auto": true
       },
       "resumo": {
-        "t": "A special body to surprise granny with lots of love. “Vovó” can be changed to “Avó” (both mean grandma), as you prefer.",
+        "t": "A special body to surprise granny with lots of love. “Vovó” (Granny) can be changed to “Avó” (Grandma), as you prefer.",
         "h": "be4d7815202b",
         "auto": true
       },
@@ -58,7 +58,7 @@
         "auto": true
       },
       "opcoes.Escolhe a designação": {
-        "t": "Choose the wording",
+        "t": "Wording",
         "h": "bd9daacd9342",
         "auto": true
       },
@@ -90,7 +90,7 @@
         "auto": true
       },
       "resumo": {
-        "t": "Un body spécial pour surprendre mamie avec beaucoup d’amour. Possibilité de remplacer « Vovó » par « Avó » (les deux veulent dire mamie), selon votre préférence.",
+        "t": "Un body spécial pour surprendre mamie avec beaucoup d’amour. Possibilité de remplacer « Vovó » (Mamie) par « Avó » (Grand-mère), selon votre préférence.",
         "h": "be4d7815202b",
         "auto": true
       },
@@ -100,7 +100,7 @@
         "auto": true
       },
       "opcoes.Escolhe a designação": {
-        "t": "Choisissez la mention",
+        "t": "Mention",
         "h": "bd9daacd9342",
         "auto": true
       },

@@ -73,7 +73,7 @@
         "auto": true
       },
       "resumo": {
-        "t": "An 80 × 80 cm hooded bath towel with a matching 60 × 60 cm muslin, personalised just the way you like.",
+        "t": "An 80 × 80 cm hooded bath towel with a matching 60 × 60 cm muslin, personalised just the way you like it.",
         "h": "e0271ed79aeb",
         "auto": true
       },
@@ -98,7 +98,7 @@
         "auto": true
       },
       "opcoes.Selecione o artigo": {
-        "t": "Choose the item",
+        "t": "Item",
         "h": "38ff193da430",
         "auto": true
       },
@@ -160,7 +160,7 @@
         "auto": true
       },
       "opcoes.Selecione o artigo": {
-        "t": "Choisissez l’article",
+        "t": "Article",
         "h": "38ff193da430",
         "auto": true
       },

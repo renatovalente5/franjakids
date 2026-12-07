@@ -96,7 +96,7 @@
         "auto": true
       },
       "opcoes.Para quem é?": {
-        "t": "Who is it for?",
+        "t": "Recipient",
         "h": "5de822b34d32",
         "auto": true
       },
@@ -163,7 +163,7 @@
         "auto": true
       },
       "opcoes.Para quem é?": {
-        "t": "Pour qui ?",
+        "t": "Destinataire",
         "h": "5de822b34d32",
         "auto": true
       },

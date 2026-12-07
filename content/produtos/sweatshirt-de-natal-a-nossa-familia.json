@@ -217,12 +217,12 @@
         "auto": true
       },
       "opcoes.Escolha 2 - Gravidez.Sem gravidez": {
-        "t": "Without pregnancy",
+        "t": "No baby bump",
         "h": "b1358dd7b729",
         "auto": true
       },
       "opcoes.Escolha 2 - Gravidez.Com gravidez": {
-        "t": "With pregnancy",
+        "t": "With a baby bump",
         "h": "e7e8c931876b",
         "auto": true
       },

@@ -53,7 +53,7 @@
   "i18n": {
     "en": {
       "nome": {
-        "t": "Body “Will you be my godfather or godmother?” | Personalisable",
+        "t": "Body “Aceitas ser meu padrinho ou madrinha?” | Personalisable",
         "h": "f8b6fcdd0e1d",
         "auto": true
       },
@@ -83,7 +83,7 @@
         "auto": true
       },
       "opcoes.A quem se destina o pedido?": {
-        "t": "Who is the request for?",
+        "t": "Recipient",
         "h": "db9d43935906",
         "auto": true
       },
@@ -105,7 +105,7 @@
     },
     "fr": {
       "nome": {
-        "t": "Body « Veux-tu être mon parrain ou ma marraine ? » | Personnalisable",
+        "t": "Body « Aceitas ser meu padrinho ou madrinha? » | Personnalisable",
         "h": "f8b6fcdd0e1d",
         "auto": true
       },
@@ -135,7 +135,7 @@
         "auto": true
       },
       "opcoes.A quem se destina o pedido?": {
-        "t": "À qui s’adresse la demande ?",
+        "t": "Destinataire de la demande",
         "h": "db9d43935906",
         "auto": true
       },

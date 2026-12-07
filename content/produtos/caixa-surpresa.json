@@ -63,7 +63,7 @@
         "auto": true
       },
       "opcoes.Onde queres a personalização?": {
-        "t": "Where would you like the message?",
+        "t": "Message position",
         "h": "8a7da9166593",
         "auto": true
       },
@@ -105,7 +105,7 @@
         "auto": true
       },
       "opcoes.Onde queres a personalização?": {
-        "t": "Où souhaitez-vous le message ?",
+        "t": "Emplacement du message",
         "h": "8a7da9166593",
         "auto": true
       },
