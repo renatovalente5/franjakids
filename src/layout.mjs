@@ -66,8 +66,15 @@ function menuDoTelemovel(menu, caminho, L) {
     : `<li><a href="${L.url(m.href)}"${caminho === m.href ? ' aria-current="page"' : ''}>${esc(nome)}${icone('seta', 'icone')}</a></li>`); }).join('')}</ul>`;
 }
 
-/* O «PT · EN · FR»: a mesma página na outra língua (o caminho sem prefixo), e a da página marcada. */
-const seletorDeLinguas = (L, caminho) => `<nav class="linguas" aria-label="${esc(L.t('Língua'))}">${LINGUAS.map((l) => `<a href="${url(PREFIXO[l] + caminho)}"${l === L.lingua ? ' aria-current="true"' : ''} hreflang="${HTML_LANG[l]}" lang="${HTML_LANG[l]}">${l.toUpperCase()}</a>`).join('')}</nav>`;
+/* O seletor das línguas, «EN ⌄»: um <details>, que abre e fecha sem JS (o site.js fecha-o também com o Escape, um clique
+   fora e o foco que sai). O botão mostra a língua da página; para o leitor de ecrã diz «Língua: PT». A lista dá a mesma
+   página em cada língua (o caminho sem prefixo), com o nome de cada uma nela própria (translate="no": a tradução automática
+   do navegador não os muda), e a da página marcada e com o «certo». */
+const NOMES_DAS_LINGUAS = { pt: 'Português', en: 'English', fr: 'Français' };
+const seletorDeLinguas = (L, caminho) => `<nav class="linguas" aria-label="${esc(L.t('Língua'))}"><details>`
+  + `<summary>${icone('globo', 'icone icone--pequeno')}<span class="so-leitor">${esc(L.t('Língua:'))} </span>${L.lingua.toUpperCase()}${icone('abaixo', 'icone linguas__seta')}</summary>`
+  + `<ul class="linguas__lista" translate="no">${LINGUAS.map((l) => `<li><a href="${url(PREFIXO[l] + caminho)}"${l === L.lingua ? ' aria-current="true"' : ''} hreflang="${HTML_LANG[l]}" lang="${HTML_LANG[l]}">${NOMES_DAS_LINGUAS[l]}${l === L.lingua ? icone('certo', 'icone icone--pequeno') : ''}</a></li>`).join('')}</ul>`
+  + '</details></nav>';
 
 export function pagina({ loja, versao, api = '', L, caminho, titulo, tituloSeo, descricao, corpo, imagem, jsonld = [], semRodape = false, indexar = true, menu = [SOBRE_NOS] }) {
   // a página 404 serve qualquer morada que não existe: não tem uma morada sua para dizer ao Google

@@ -879,14 +879,29 @@ teste('línguas: cada página existe em /en/ e /fr/, com o lang, o canónico e o
   assert.ok(fs.existsSync(path.join(SAIDA, 'en/produtos/babygrow-com-nome/index.html')));
   assert.ok(fs.existsSync(path.join(SAIDA, 'fr/carrinho/index.html')));
 });
-teste('línguas: o «PT · EN · FR» do topo leva à mesma página na outra língua', () => {
-  const nav = pagina('en/produtos/babygrow-com-nome/index.html').match(/<nav class="linguas"[\s\S]*?<\/nav>/)[0];
-  assert.match(nav, /href="\/franjakids\/produtos\/babygrow-com-nome\/"[^>]*>PT</);
-  assert.match(nav, /href="\/franjakids\/en\/produtos\/babygrow-com-nome\/" aria-current="true"[^>]*>EN</);
-  assert.match(nav, /href="\/franjakids\/fr\/produtos\/babygrow-com-nome\/"[^>]*>FR</);
-  assert.match(nav, /aria-label="Language"/);
+teste('línguas: o seletor do topo é um «EN ⌄» (<details>) com as três línguas, cada uma com a mesma página nessa língua', () => {
+  const nav = (f) => pagina(f).match(/<nav class="linguas"[\s\S]*?<\/nav>/)[0];
+  const semIcones = (s) => s.replace(/<svg[\s\S]*?<\/svg>/g, '');
+  const sumario = (h) => h.match(/<summary>([\s\S]*?)<\/summary>/)[1];
+  const en = nav('en/produtos/babygrow-com-nome/index.html');
+  assert.match(en, /^<nav class="linguas" aria-label="Language"><details>/);
+  // o botão: o globo à frente, a língua da página à vista e, para o leitor de ecrã, o que ele é (na língua da página)
+  assert.match(sumario(en), /^<svg[^>]*>[\s\S]*?<\/svg><span class="so-leitor">/);
+  assert.equal(semIcones(sumario(en)), '<span class="so-leitor">Language: </span>EN');
+  assert.equal(semIcones(sumario(nav('produtos/babygrow-com-nome/index.html'))), '<span class="so-leitor">Língua: </span>PT');
+  assert.equal(semIcones(sumario(nav('fr/produtos/babygrow-com-nome/index.html'))), '<span class="so-leitor">Langue : </span>FR');
+  // a lista: cada língua com o seu nome nela própria (sem tradução automática), a mesma página; a da página marcada e com o «certo»
+  assert.match(en, /<ul class="linguas__lista" translate="no">/);
+  const ligacoes = [...en.matchAll(/<a ([^>]*)>([\s\S]*?)<\/a>/g)].map(([, a, t]) => [a, semIcones(t)]);
+  assert.deepEqual(ligacoes, [
+    ['href="/franjakids/produtos/babygrow-com-nome/" hreflang="pt-PT" lang="pt-PT"', 'Português'],
+    ['href="/franjakids/en/produtos/babygrow-com-nome/" aria-current="true" hreflang="en" lang="en"', 'English'],
+    ['href="/franjakids/fr/produtos/babygrow-com-nome/" hreflang="fr" lang="fr"', 'Français'],
+  ]);
+  assert.match(en, /aria-current="true"[^>]*>English<svg/);
+  assert.doesNotMatch(en.replace(/<summary>[\s\S]*?<\/summary>/, ''), />(Português|Français)<svg/);
 });
-teste('línguas: numa página em inglês, as ligações para as páginas do site ficam em inglês (menos o «PT · EN · FR»)', () => {
+teste('línguas: numa página em inglês, as ligações para as páginas do site ficam em inglês (menos as do seletor das línguas)', () => {
   for (const lingua of ['en', 'fr']) {
     for (const [f, h] of paginas().filter(([f]) => f.startsWith(lingua + '/'))) {
       const corpo = h.slice(h.indexOf('<body')).replace(/<nav class="linguas"[\s\S]*?<\/nav>/, '');
@@ -2071,22 +2086,24 @@ await teste('línguas: o catálogo de cada língua (catalogo.en.json, catalogo.f
 const correrSite = async ({ lingua, guardado = null, elementos = {}, listas = {}, responder }) => {
   const vm = await import('node:vm');
   const pedidos = [];
+  // os ouvintes do documento e da janela, para os testes os chamarem (um clique fora, o voltar atrás)
+  const doDocumento = {}, daJanela = {};
   const novo = (o = {}) => ({ dataset: {}, attrs: {}, hidden: false, textContent: '', innerHTML: '', ouvintes: {}, style: {}, offsetWidth: 0,
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
     setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k] ?? null; }, removeAttribute() {}, addEventListener(t, f) { (this.ouvintes[t] ||= []).push(f); },
     querySelector: () => null, querySelectorAll: () => [], closest: () => null, matches: () => false, ...o });
   const ctx = {
-    document: { body: { dataset: { lingua, base: '' } }, documentElement: novo(), querySelector: (q) => elementos[q] ?? null, querySelectorAll: (q) => listas[q] ?? [], addEventListener() {}, createElement: () => novo() },
+    document: { body: { dataset: { lingua, base: '' } }, documentElement: novo(), querySelector: (q) => elementos[q] ?? null, querySelectorAll: (q) => listas[q] ?? [], addEventListener(t, f) { (doDocumento[t] ||= []).push(f); }, createElement: () => novo() },
     localStorage: { getItem: () => guardado, setItem() {}, removeItem() {} }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     navigator: { languages: ['pt-PT'], language: 'pt-PT' }, location: { pathname: '/', search: '', hash: '' }, history: { replaceState() {} },
     fetch: (url) => { pedidos.push(url); const r = responder(url, pedidos); return r instanceof Error ? Promise.reject(r) : Promise.resolve(r); },
-    addEventListener() {}, scrollY: 0, innerWidth: 1200, matchMedia: () => novo(), setTimeout, clearTimeout, URLSearchParams, console,
+    addEventListener(t, f) { (daJanela[t] ||= []).push(f); }, scrollY: 0, innerWidth: 1200, matchMedia: () => novo(), setTimeout, clearTimeout, URLSearchParams, console,
   };
   ctx.window = ctx;
   vm.runInNewContext(SITE_JS2(), ctx);
   const esperar = () => new Promise((ok) => setTimeout(ok, 30));
   await esperar();
-  return { pedidos, esperar, novo };
+  return { pedidos, esperar, novo, doDocumento, daJanela };
 };
 const resposta = (corpo, ok = true) => ({ ok, status: ok ? 200 : 500, json: async () => corpo });
 await teste('site.js: se o catalogo.<l>.json falhar, o aria-label do carrinho fica o do layout (não volta ao português) e o «Tentar outra vez» pede o ficheiro outra vez', async () => {
@@ -2205,8 +2222,44 @@ teste('línguas: a barra da primeira visita escolhe a primeira língua do navega
   // não muda de página sozinha: nada de location.assign/replace a partir da barra
   const barra = js.slice(js.indexOf('A barra da primeira visita'));
   assert.doesNotMatch(barra, /location\.(assign|replace|href)/);
-  // o «PT · EN · FR» também guarda a escolha
+  // o seletor das línguas também guarda a escolha
   assert.match(js, /\$\$\('\.linguas a\[hreflang\]'\)\.forEach\(\(a\) => a\.addEventListener\('click', \(\) => guardarLingua\(/);
+});
+await teste('site.js: o seletor das línguas fecha com o Escape (o foco volta ao botão), com um toque ou clique fora (pointerdown: o Safari do iPhone não leva ao documento o click num sítio sem nada clicável) e com o foco que passa para fora; o foco que vai para lado nenhum (o Safari, ao clicar numa língua) não o fecha', async () => {
+  const sumario = { focado: 0, focus() { this.focado += 1; } };
+  let dentro;
+  const detalhes = { open: true, ouvintes: {}, addEventListener(t, f) { (this.ouvintes[t] ||= []).push(f); }, contains: (x) => x === dentro || x === sumario, querySelector: (q) => (q === 'summary' ? sumario : null) };
+  const s = await correrSite({ lingua: 'pt', elementos: { '.linguas details': detalhes }, responder: () => resposta({}) });
+  dentro = s.novo();
+  const fora = s.novo();
+  const tecla = (key) => (detalhes.ouvintes.keydown || []).forEach((f) => f({ key, stopPropagation() {} }));
+  const clique = (target) => (s.doDocumento.pointerdown || []).forEach((f) => f({ target }));
+  const foco = (relatedTarget) => (detalhes.ouvintes.focusout || []).forEach((f) => f({ relatedTarget }));
+  // o Escape fecha e devolve o foco ao botão; fechado, já não mexe no foco
+  tecla('Escape');
+  assert.equal(detalhes.open, false, 'o Escape fecha');
+  assert.equal(sumario.focado, 1, 'e o foco volta ao botão');
+  tecla('Escape');
+  assert.equal(sumario.focado, 1);
+  detalhes.open = true;
+  tecla('ArrowDown');
+  assert.equal(detalhes.open, true, 'outra tecla não fecha');
+  // um clique dentro não fecha; um clique fora fecha
+  clique(dentro);
+  assert.equal(detalhes.open, true);
+  clique(fora);
+  assert.equal(detalhes.open, false, 'um clique fora fecha');
+  // o foco: para dentro fica aberto, para lado nenhum também (fechado, o clique na língua perdia-se), para fora fecha
+  detalhes.open = true;
+  foco(dentro);
+  foco(null);
+  assert.equal(detalhes.open, true);
+  foco(fora);
+  assert.equal(detalhes.open, false, 'o foco que sai fecha');
+  // ao voltar atrás (bfcache), a página volta com ele fechado
+  detalhes.open = true;
+  (s.daJanela.pageshow || []).forEach((f) => f({ persisted: true }));
+  assert.equal(detalhes.open, false, 'o voltar atrás fecha');
 });
 
 await teste('SEO de 22 nov 2026: o cartão de partilha com o logótipo, os títulos das fichas, os portes no Offer, o nome colado e a chave do IndexNow', () => {

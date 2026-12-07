@@ -7,6 +7,7 @@ export default {
   'Saltar para o conteúdo': 'Aller au contenu',
   'Franja Kids, início': 'Franja Kids, accueil',
   'Língua': 'Langue',
+  'Língua:': 'Langue :',
   'Procurar': 'Rechercher',
   'Carrinho': 'Panier',
   'Menu': 'Menu',

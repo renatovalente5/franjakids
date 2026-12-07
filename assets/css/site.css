@@ -74,12 +74,23 @@ h1, h2, h3 { font-weight: 400; }
 .barra-lingua { background: var(--superficie); border-bottom: 1px solid var(--linha); font-size: .875rem; color: var(--tinta); }
 .barra-lingua p { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-height: 44px; padding-block: 6px; }
 .barra-lingua a, .barra-lingua button { min-height: 32px; padding: 0 6px; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.linguas { display: flex; align-items: center; margin-right: 4px; font-size: .8125rem; font-weight: 700; letter-spacing: .02em; }
-.linguas a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 5px; color: var(--tinta-suave); text-decoration: none; }
-/* o ponto fora do fluxo: o sublinhado da língua atual não o apanha */
-.linguas a + a { margin-left: 14px; }
-.linguas a + a::before { content: "·"; position: absolute; left: -10px; top: 50%; transform: translateY(-50%); color: var(--linha); }
-.linguas a[aria-current="true"] { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
+/* O seletor das línguas, «EN ⌄» (um <details>): o botão é uma pílula como o «Procurar»; a lista, o cartão do menu do
+   computador, pendurada ao centro do botão. */
+.linguas { position: relative; margin-right: 2px; }
+.linguas summary { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px; border-radius: 999px; color: var(--tinta); font-size: .8125rem; font-weight: 700; letter-spacing: .02em; list-style: none; cursor: pointer; -webkit-user-select: none; user-select: none; transition: background-color .2s; }
+.linguas summary::-webkit-details-marker { display: none; }
+.linguas summary:hover, .linguas details[open] > summary { background: var(--superficie); }
+.linguas summary .icone { color: var(--tinta-suave); }
+.linguas__seta { width: 14px; height: 14px; transition: transform .2s; }
+.linguas details[open] .linguas__seta { transform: rotate(180deg); }
+.linguas__lista { position: absolute; left: 50%; top: calc(100% + 6px); z-index: 30; translate: -50% 0; min-width: 168px; padding: 8px; border-radius: 22px; background: var(--superficie); box-shadow: 0 0 0 1px var(--linha), 0 22px 44px -22px rgb(74 52 40 / .45); }
+.linguas__lista a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 14px; font-size: .9375rem; text-decoration: none; transition: background-color .15s; }
+.linguas__lista a:hover { background: var(--fundo); }
+.linguas__lista a[aria-current="true"] { color: var(--coral); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .linguas details[open] .linguas__lista { animation: linguas-abrir .18s ease-out; } }
+@keyframes linguas-abrir { from { opacity: 0; transform: translateY(-4px); } }
+/* nos ecrãs de 320 px, sem o globo: o logótipo não encolhe tanto (a 360 px já cabe tudo) */
+@media (max-width: 359px) { .linguas summary > .icone--pequeno { display: none; } }
 /* O menu do telemóvel ocupa o ecrã todo, debaixo do topo (que fica, com o «X»). Vive fora do <header>: o
    backdrop-filter do topo faria dele a caixa de um position: fixed lá dentro. */
 :root { --altura-topo: 76px; }

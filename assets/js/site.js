@@ -975,7 +975,7 @@
 
   // ── A barra da primeira visita: «Este site também está em inglês/francês» ──
   /* Só nas páginas em português, e só a quem tem o navegador em inglês ou francês e nunca escolheu uma língua
-     (franja:lingua). Não muda de página sozinha: oferece. Escolher uma língua (aqui ou no «PT · EN · FR») guarda-a, e a
+     (franja:lingua). Não muda de página sozinha: oferece. Escolher uma língua (aqui ou no seletor do topo) guarda-a, e a
      barra não volta. O armazenamento pode não existir (janela privada): tudo dentro de try. */
   const CHAVE_LINGUA = 'franja:lingua';
   const guardarLingua = (l) => { try { localStorage.setItem(CHAVE_LINGUA, l); } catch { /* sem armazenamento: a barra volta */ } };
@@ -996,8 +996,25 @@
   // a mesma página na outra língua leva a pesquisa e a âncora (/obrigado/?e=…&c=…, /procurar/?q=…): não se perde ao trocar
   const comOResto = (href, resto) => (resto ? href.split('#')[0] + resto : href);
   $$('.linguas a[href]').forEach((a) => a.setAttribute('href', comOResto(a.getAttribute('href'), location.search + location.hash)));
-  // o «PT · EN · FR»: escolher uma língua guarda-a, em todas as páginas
+  // o seletor das línguas: escolher uma língua guarda-a, em todas as páginas
   $$('.linguas a[hreflang]').forEach((a) => a.addEventListener('click', () => guardarLingua(a.getAttribute('hreflang').toLowerCase().split('-')[0])));
+  /* O «EN ⌄» é um <details>: abre e fecha sozinho. Aqui só se fecha: o Escape fecha-o e devolve o foco ao botão; um toque
+     ou clique fora (pointerdown: o Safari do iPhone não leva ao documento o click num sítio sem nada clicável), ou o foco
+     que passa para outro sítio da página, também. O foco que vai para lado nenhum (relatedTarget null) não o fecha: o
+     Safari não dá o foco à ligação clicada, e fechado ali o clique na língua perdia-se. */
+  const escolhaDeLingua = $('.linguas details');
+  if (escolhaDeLingua) {
+    const fecharLinguas = (foco = false) => {
+      if (!escolhaDeLingua.open) return;
+      escolhaDeLingua.open = false;
+      if (foco) $('summary', escolhaDeLingua).focus();
+    };
+    escolhaDeLingua.addEventListener('keydown', (e) => { if (e.key === 'Escape' && escolhaDeLingua.open) { e.stopPropagation(); fecharLinguas(true); } });
+    document.addEventListener('pointerdown', (e) => { if (!escolhaDeLingua.contains(e.target)) fecharLinguas(); });
+    escolhaDeLingua.addEventListener('focusout', (e) => { if (e.relatedTarget && !escolhaDeLingua.contains(e.relatedTarget)) fecharLinguas(); });
+    // ao voltar atrás (bfcache), a página volta com ele fechado
+    addEventListener('pageshow', (e) => { if (e.persisted) fecharLinguas(); });
+  }
   if (LINGUA === 'pt') {
     const sugerida = linguaSugerida(navigator.languages?.length ? navigator.languages : [navigator.language]);
     const destino = sugerida && $(`.linguas a[hreflang="${sugerida}"]`);

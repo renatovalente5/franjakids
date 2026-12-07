@@ -6,6 +6,7 @@ export default {
   'Saltar para o conteúdo': 'Skip to content',
   'Franja Kids, início': 'Franja Kids, home',
   'Língua': 'Language',
+  'Língua:': 'Language:',
   'Procurar': 'Search',
   'Carrinho': 'Cart',
   'Menu': 'Menu',
