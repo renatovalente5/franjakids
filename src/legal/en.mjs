@@ -28,7 +28,7 @@ const ZONAS = { nomes: { ilhas: 'the Azores and Madeira', ue: 'European Union co
 // A livre resolução, a garantia e a falta dela nos personalizados (legal-comum: LIVRE_RESOLUCAO,
 // SEM_LIVRE_RESOLUCAO_PERSONALIZADO e textoGarantia(), com os termos da Diretiva 2011/83/UE).
 const LIVRE_RESOLUCAO = 'You have 14 days to withdraw from the purchase, counting from the day you receive the goods (or, for services, from the day of the contract). To withdraw, tell us by email or send the withdrawal form; return the goods within 14 days and we will refund everything, including the standard delivery costs, within 14 days and using the same means of payment (Decreto-Lei n.º 24/2014, Articles 10 to 13).';
-const SEM_LIVRE_RESOLUCAO = 'There is no right of withdrawal for items made to your specifications or clearly personalised — with your name, a text, a photograph, a drawing or your own measurements (Decreto-Lei n.º 24/2014, Article 17(1)). Choosing a colour, a size or a model from the catalogue is not personalisation: in those cases you have the 14 days.';
+const SEM_LIVRE_RESOLUCAO = 'There is no right of withdrawal for items made to your specifications or clearly personalised — with your name, some text, a photograph, a drawing or your own measurements (Decreto-Lei n.º 24/2014, Article 17(1)). Choosing a colour, a size or a design from the catalogue is not personalisation: in those cases you have the 14 days.';
 const GARANTIA = 'Goods have a legal guarantee of 3 years from delivery (Decreto-Lei n.º 84/2021). During the first 2 years, a defect is presumed to have already existed at the time of delivery. Each repair adds 6 months to the guarantee of the repaired item.';
 
 /* O formulário: o modelo oficial em inglês (Diretiva 2011/83/UE, anexo I, B); o vendedor entra no lugar do MARCADOR. */
@@ -145,11 +145,11 @@ ${ralHtml({ ambito: 'local', concelhos: [ent.concelho], lingua: 'en', textos: RA
 
     texto('/privacidade/', L.t('Política de privacidade'), 'What data we ask for, what for, and your rights.', `
 ${NOTA}
-<h2>Who processes the data</h2>
+<h2>Who is responsible for your data (data controller)</h2>
 ${identificacao(e, ROTULOS, telefone)}
 <h2>What data and what for</h2>
 <ul>
-  <li><strong>Orders:</strong> name, email, mobile number, tax number (NIF, if you give it), address and the personalisation text, to make, send and invoice the order (performance of the contract and tax obligations).${mao ? ' For collection in person, the mobile number is also used to arrange collection via WhatsApp.' : ''} We keep orders for 10 years, as tax law requires; the personalisation text is deleted at the end of the guarantee.</li>
+  <li><strong>Orders:</strong> name, email, mobile number, tax number (NIF, if you give it), address and the personalisation text, to make, send and invoice the order (performance of the contract and tax obligations).${mao ? ' For collection in person, the mobile number is also used to arrange collection via WhatsApp.' : ''} We keep orders for 10 years, as tax law requires; the personalisation text is deleted at the end of the guarantee period.</li>
   <li><strong>Stock alerts:</strong> the email you leave on the page of a sold-out item, so that we can let you know once when it is back (at your request). We delete it after the alert, or after 6 months.</li>
   <li><strong>Messages:</strong> what you write to us by message or email, so that we can reply (12 months).</li>
   <li><strong>Cart:</strong> kept only in your browser (local storage), so that you don’t lose it between pages.${online ? ' While you pay on the Stripe page, the checkout details are also kept only in this browser tab, so that they come back into the fields if you go back; they are removed when the order is placed or the tab is closed.' : ''} We don’t use cookies or analytics.</li>

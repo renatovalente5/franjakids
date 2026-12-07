@@ -57,7 +57,7 @@ export function paginasDeTexto(loja, L) {
   const ordemDaLista = ['continente', 'ilhas', 'ue', 'mao', 'estrangeiro'];
   const listaDePortes = `<ul>${[...ent.zonas].sort((a, b) => ordemDaLista.indexOf(a.id) - ordemDaLista.indexOf(b.id)).flatMap((z) => [
     `<li>${linhaDePortes(z.id === 'mao' ? levantamento : nomeDaZona(z), portesDe(z))}</li>`,
-    ...(z.id === 'continente' && gratis ? [`<li>${linhaDePortes(nomeDaZona(z), T(`portes grátis em compras iguais ou superiores a ${gratis}`, `free shipping on purchases of ${gratis} or more`, `livraison gratuite pour tout achat égal ou supérieur à ${gratis}`))}</li>`] : []),
+    ...(z.id === 'continente' && gratis ? [`<li>${linhaDePortes(nomeDaZona(z), T(`portes grátis em compras iguais ou superiores a ${gratis}`, `free delivery on purchases of ${gratis} or more`, `livraison gratuite pour tout achat égal ou supérieur à ${gratis}`))}</li>`] : []),
   ]).join('')}</ul>`;
   /* A lista das perguntas frequentes (o texto da loja de 21 nov 2026): o continente numa linha, com os portes
      grátis, e os restantes países antes do levantamento em mão. */
@@ -199,9 +199,9 @@ ${cartoes([
 <p>${T('Os prazos de transporte acrescem aos prazos de produção ou preparação. A página de cada artigo diz o prazo dele.',
     'Transport times are added to production or preparation times. Each item’s page shows its lead time.',
     'Les délais de transport s’ajoutent aux délais de fabrication ou de préparation. La page de chaque article indique son délai.')}</p>
-<h2>${T('Portes de envio', 'Shipping costs', 'Frais de port')}</h2>
+<h2>${T('Portes de envio', 'Delivery costs', 'Frais de port')}</h2>
 ${listaDePortes}
-<p>${T('Os portes de envio são apresentados antes de finalizares a tua encomenda.', 'Shipping costs are shown before you complete your order.', 'Les frais de port sont indiqués avant que vous finalisiez votre commande.')}</p>
+<p>${T('Os portes de envio são apresentados antes de finalizares a tua encomenda.', 'Delivery costs are shown before you complete your order.', 'Les frais de port sont indiqués avant que vous finalisiez votre commande.')}</p>
 <h2>${coracao(T('Envios para o resto do mundo ♡', 'Shipping to the rest of the world ♡', 'Livraison dans le reste du monde ♡'))}</h2>
 <p>${T('Gostavas de receber uma encomenda da Franja Kids fora da União Europeia?', 'Would you like to receive a Franja Kids order outside the European Union?', 'Vous aimeriez recevoir une commande Franja Kids en dehors de l’Union européenne ?')}</p>
 <p>${T('Fala connosco através do Instagram! Teremos todo o gosto em verificar as possibilidades de envio, os portes e os prazos de entrega para o teu país.',
@@ -212,7 +212,7 @@ ${listaDePortes}
     'Notez que les envois internationaux peuvent être soumis à des droits de douane ou à des taxes supplémentaires, selon les règles du pays de destination.')}</p>
 ${falarNoInstagram}`,
     T(`Prazos de produção e de envio, portes por CTT para Portugal, ilhas e União Europeia${mao ? `, e levantamento em mão em ${ent.concelho}` : ''}.`,
-      `Production and shipping times, and CTT shipping costs to Portugal, the islands and the European Union${mao ? `, plus collection in person in ${ent.concelho}` : ''}.`,
+      `Production and shipping times, and CTT delivery costs to Portugal, the islands and the European Union${mao ? `, plus collection in person in ${ent.concelho}` : ''}.`,
       `Délais de fabrication et d’expédition, frais de port CTT vers le Portugal, les îles et l’Union européenne${mao ? `, et retrait en main propre à ${ent.concelho}` : ''}.`), { indexar: false }),
 
     legal('/trocas-e-devolucoes/', () => texto('/trocas-e-devolucoes/', 'Trocas e devoluções', 'O que pode devolver, como, e o que fazer se alguma coisa chegar mal.', `
@@ -243,7 +243,7 @@ ${falarNoInstagram}`,
 <p>${T('Os prazos de preparação e transporte são distintos e podem variar. A página de cada artigo diz o prazo dele.',
     'Preparation and transport times are separate and may vary. Each item’s page shows its lead time.',
     'Les délais de préparation et de transport sont distincts et peuvent varier. La page de chaque article indique son délai.')}</p>
-<h2>${T('Quanto custam os portes de envio?', 'How much does shipping cost?', 'Combien coûtent les frais de port ?')}</h2>
+<h2>${T('Quanto custam os portes de envio?', 'How much does delivery cost?', 'Combien coûtent les frais de port ?')}</h2>
 ${listaDasPerguntas}
 <p>${T('Podes consultar todas as informações em', 'You can find all the details in', 'Vous trouverez toutes les informations dans')} <a href="${L.url('/envios/')}">${L.t('Envios e prazos')}</a>.</p>
 ${mao ? `<h2>${T('Posso levantar a minha encomenda em mão?', 'Can I collect my order in person?', 'Puis-je retirer ma commande en main propre ?')}</h2>
@@ -251,12 +251,12 @@ ${mao ? `<h2>${T('Posso levantar a minha encomenda em mão?', 'Can I collect my 
 <p>${T(`Podes levantar a tua encomenda gratuitamente em ${esc(ent.concelho)}. Basta selecionares a opção «${nomeDaZona(mao)}» ao finalizar a compra.`,
     `You can collect your order free of charge in ${esc(ent.concelho)}. Just select the ‘${nomeDaZona(mao)}’ option at checkout.`,
     `Vous pouvez retirer votre commande gratuitement à ${esc(ent.concelho)}. Il suffit de choisir l’option « ${nomeDaZona(mao)} » en finalisant votre achat.`)}</p>
-<p>${T('Assim que estiver pronta, entraremos em contacto contigo para combinar a entrega.', 'As soon as it’s ready, we’ll get in touch with you to arrange the handover.', 'Dès qu’elle sera prête, nous vous contacterons pour convenir de la remise.')}</p>` : ''}
+<p>${T('Assim que estiver pronta, entraremos em contacto contigo para combinar a entrega.', 'As soon as it’s ready, we’ll get in touch with you to arrange collection.', 'Dès qu’elle sera prête, nous vous contacterons pour convenir de la remise.')}</p>` : ''}
 <h2>${T('Fazem envios internacionais?', 'Do you ship internationally?', 'Livrez-vous à l’international ?')}</h2>
 ${comPortes.some((z) => z.id === 'ue') ? `<p>${coracao(T('Sim! A Franja Kids também chega além-fronteiras. ♡', 'Yes! Franja Kids also reaches beyond borders. ♡', 'Oui ! Franja Kids franchit aussi les frontières. ♡'))}</p>
 <p>${zona('ue').portes === 0
-    ? T('Enviamos para países da União Europeia, sem portes.', 'We ship to European Union countries, with free shipping.', 'Nous livrons les pays de l’Union européenne, sans frais de port.')
-    : T(`Enviamos para países da União Europeia, com portes de ${euro(zona('ue').portes)}.`, `We ship to European Union countries, with a shipping cost of ${euro(zona('ue').portes)}.`, `Nous livrons les pays de l’Union européenne, avec des frais de port de ${euro(zona('ue').portes)}.`)}</p>
+    ? T('Enviamos para países da União Europeia, sem portes.', 'We ship to European Union countries, with free delivery.', 'Nous livrons les pays de l’Union européenne, sans frais de port.')
+    : T(`Enviamos para países da União Europeia, com portes de ${euro(zona('ue').portes)}.`, `We ship to European Union countries, with a delivery cost of ${euro(zona('ue').portes)}.`, `Nous livrons les pays de l’Union européenne, avec des frais de port de ${euro(zona('ue').portes)}.`)}</p>
 <p>${T('Para outros destinos, fala connosco antes de encomendares para confirmarmos a disponibilidade, os custos e os prazos de envio.',
     'For other destinations, talk to us before ordering so we can confirm availability, costs and delivery times.',
     'Pour les autres destinations, écrivez-nous avant de commander afin que nous confirmions la disponibilité, les frais et les délais de livraison.')}</p>` : `<p>${T('Fala connosco antes de encomendares para confirmarmos a disponibilidade, os custos e os prazos de envio.',
@@ -291,7 +291,7 @@ ${online ? `<p>${T(`Podes pagar por ${meios}, no fim da encomenda. O pagamento �
 <p>${T('Se precisares de alterar algum detalhe, entra em contacto connosco o mais rapidamente possível.', 'If you need to change a detail, get in touch with us as soon as possible.', 'Si vous devez modifier un détail, contactez-nous le plus rapidement possible.')}</p>
 <p>${T('Se a personalização ainda não tiver sido iniciada, faremos o possível para ajudar.', 'If the personalisation hasn’t been started yet, we’ll do our best to help.', 'Si la personnalisation n’a pas encore commencé, nous ferons notre possible pour vous aider.')}</p>
 <h2>${T('Como sei qual o tamanho mais indicado?', 'How do I know which size is best?', 'Comment savoir quelle taille choisir ?')}</h2>
-<p>${T('Sempre que disponível, consulta as informações de tamanho na página do artigo.', 'Whenever available, check the size information on the item’s page.', 'Lorsqu’elles sont disponibles, consultez les informations de taille sur la page de l’article.')}</p>
+<p>${T('Sempre que disponível, consulta as informações de tamanho na página do artigo.', 'Where available, check the size information on the item’s page.', 'Lorsqu’elles sont disponibles, consultez les informations de taille sur la page de l’article.')}</p>
 <p>${T('Se tiveres dúvidas, fala connosco! Teremos todo o gosto em ajudar-te a escolher o tamanho mais adequado.',
     'If you’re unsure, talk to us! We’ll be happy to help you choose the most suitable size.',
     'En cas de doute, écrivez-nous ! Nous serons ravis de vous aider à choisir la taille la plus adaptée.')}</p>
@@ -304,14 +304,14 @@ ${online ? `<p>${T(`Podes pagar por ${meios}, no fim da encomenda. O pagamento �
 <h2>${T('Fazem personalizações que não estão no site?', 'Do you make personalisations that aren’t on the site?', 'Faites-vous des personnalisations qui ne sont pas sur le site ?')}</h2>
 <p>${coracao(T('Adoramos dar vida a ideias especiais! ♡', 'We love bringing special ideas to life! ♡', 'Nous adorons donner vie à des idées spéciales ! ♡'))}</p>
 <p>${T('Se tens uma frase, um nome ou uma ideia diferente daquilo que encontras na nossa loja, fala connosco.', 'If you have a phrase, a name or an idea that’s different from what you find in our shop, talk to us.', 'Si vous avez une phrase, un prénom ou une idée différente de ce que vous trouvez dans notre boutique, écrivez-nous.')}</p>
-<p>${T('Vamos adorar conhecer a tua ideia e verificar se conseguimos torná-la realidade!', 'We’ll love hearing your idea and seeing whether we can make it happen!', 'Nous serons ravis de découvrir votre idée et de voir si nous pouvons la concrétiser !')}</p>
+<p>${T('Vamos adorar conhecer a tua ideia e verificar se conseguimos torná-la realidade!', 'We’d love to hear your idea and see whether we can make it happen!', 'Nous serons ravis de découvrir votre idée et de voir si nous pouvons la concrétiser !')}</p>
 <h2>${T('Não encontraste a resposta que procuravas?', 'Didn’t find the answer you were looking for?', 'Vous n’avez pas trouvé la réponse que vous cherchiez ?')}</h2>
 <p>${coracao(T(`Estamos à distância de uma mensagem. Entra em contacto connosco através do Instagram ou dos nossos <a href="${L.url('/contactos/')}">canais de atendimento</a>. ♡`,
     `We’re just a message away. Get in touch with us on Instagram or through our <a href="${L.url('/contactos/')}">contact channels</a>. ♡`,
     `Nous sommes à un message de vous. Contactez-nous sur Instagram ou par nos <a href="${L.url('/contactos/')}">moyens de contact</a>. ♡`))}</p>
 ${falarNoInstagram}`,
     T('Perguntas frequentes da Franja Kids: prazos, portes, levantamento em mão, envios para o estrangeiro, pagamento, trocas e personalização.',
-      'Franja Kids FAQ: lead times, shipping costs, collection in person, shipping abroad, payment, exchanges and personalisation.',
+      'Franja Kids FAQ: lead times, delivery costs, collection in person, shipping abroad, payment, exchanges and personalisation.',
       'Questions fréquentes de Franja Kids : délais, frais de port, retrait en main propre, envois à l’étranger, paiement, échanges et personnalisation.')),
 
     /* O texto da loja (o Samuel, 21 nov 2026), por «tu» como o resto do site. O email e o WhatsApp vêm dos dados
