@@ -1148,7 +1148,7 @@ teste('línguas: na ficha em inglês, as escolhas, a personalização, os prazos
   const fin = pagina('en/finalizar/index.html');
   assert.match(fin, /name="envio" value="ue" data-preco="8"><span>European Union<small>/);
   assert.match(fin, /name="envio" value="ilhas"[^>]*><span>Açores e Madeira<small>/);
-  assert.match(fin, /<small>CTT registered post; arrives within 2 working days of dispatch\. Free from 50 €<\/small>/);
+  assert.match(fin, /<small>CTT registered post; arrives within 2 working days of dispatch\. Free on orders of 50 € or more<\/small>/);
   // e o português fica como estava
   const pt = pagina('produtos/babygrow-com-nome/index.html');
   assert.match(pt, /<legend><span class="opcao__nome">Cor<\/span> <span data-escolhido><\/span><\/legend>/);
