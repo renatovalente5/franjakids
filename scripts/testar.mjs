@@ -2172,7 +2172,8 @@ teste('línguas: o T do site.js usa o algoritmo de frase(); a língua da página
   const textoDe = (lingua) => new Function('esc', 'T', 'LINGUA', 'doProduto', 'em', `return ${pedaco(/const textoDe = (\(i, p\) => [^\n]+);/, SITE_JS2())}`)((x) => x, (x) => x, lingua, () => ({}), (o, k, pt) => pt);
   const pers = { personalizacao: { rotulo: 'Nome a bordar' } };
   assert.equal(textoDe('fr')({ slug: 'x', texto: 'Clara' }, pers), '<p class="item__texto">Nome a bordar\u00a0: «\u00a0Clara\u00a0»</p>');
-  assert.equal(textoDe('en')({ slug: 'x', texto: 'Clara' }, pers), '<p class="item__texto">Nome a bordar: «Clara»</p>');
+  // em inglês, as aspas inglesas (como as do dicionário e dos emails: «Message for the card: “…”»)
+  assert.equal(textoDe('en')({ slug: 'x', texto: 'Clara' }, pers), '<p class="item__texto">Nome a bordar: “Clara”</p>');
   assert.equal(textoDe('pt')({ slug: 'x', texto: 'Clara' }, pers), '<p class="item__texto">Nome a bordar: «Clara»</p>');
 });
 teste('línguas: semDesistencia (o aviso dos personalizados) e o preço de uma linha guardada sem «Língua da frase»', async () => {

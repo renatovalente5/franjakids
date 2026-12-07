@@ -163,7 +163,7 @@
       }),
       p.personalizacao?.opcional && i.personalizar && em(tp.personalizacao, 'opcional', p.personalizacao.opcional), ...mais].filter(Boolean).map(esc).join(' · ');
   };
-  const textoDe = (i, p) => (i.texto ? `<p class="item__texto">${esc(em(doProduto(i.slug).personalizacao, 'rotulo', p.personalizacao?.rotulo || T('Personalização')))}${LINGUA === 'fr' ? '\u00a0: «\u00a0' : ': «'}${esc(i.texto)}${LINGUA === 'fr' ? '\u00a0»' : '»'}</p>` : '');
+  const textoDe = (i, p) => (i.texto ? `<p class="item__texto">${esc(em(doProduto(i.slug).personalizacao, 'rotulo', p.personalizacao?.rotulo || T('Personalização')))}${{ fr: '\u00a0: «\u00a0', en: ': “' }[LINGUA] || ': «'}${esc(i.texto)}${{ fr: '\u00a0»', en: '”' }[LINGUA] || '»'}</p>` : '');
   /* O aviso dos personalizados no finalizar: uma peça com texto, ou com a frase noutra língua (o Worker também a trata
      como personalizada), não tem o direito de livre resolução. */
   const semDesistencia = (itens) => itens.some((i) => {
