@@ -227,6 +227,9 @@
         "9-12 meses",
         "12-18 meses",
         "18-24 meses"
+      ],
+      "esgotados": [
+        "0-1 meses"
       ]
     },
     "crianca": {
