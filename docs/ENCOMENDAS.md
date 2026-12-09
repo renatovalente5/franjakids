@@ -301,6 +301,10 @@ porquê, está na secção «Decisões» do `worker/encomendas/README.md`):
 
 **O stock** vive nos produtos (`content/produtos/*.json`, o painel, a gaveta «Stock»): `esgotado: true` (o
 produto todo), `tamanhosEsgotados: ["3 meses"]`, `cores[i].esgotado` e `opcoes[g].valores[v].esgotado`.
+Um tamanho esgotado em todos os produtos de um conjunto (9 dez 2026: os bodies são todos feitos no mesmo body
+liso) marca-se no conjunto, no catálogo: `tamanhos.<id>.esgotados: ["0-1 meses"]` (Categorias › Tamanhos); o
+gerador junta-o aos `tamanhosEsgotados` de cada produto do conjunto na entrada do catálogo publicado, e o
+carrinho e este Worker leem a soma sem saber de onde veio.
 O catálogo publicado leva-os (e `esgotado: true` quando um grupo inteiro acabou: `R.esgotadoDe`), o
 carrinho tira as linhas esgotadas e o `/checkout` recusa-as (`R.conferirEscolha`: 400 com `campo`
 `produto`, `tamanho`, `cor` ou `opcoes`).

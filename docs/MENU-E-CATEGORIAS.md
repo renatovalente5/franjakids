@@ -21,7 +21,7 @@ a 20 nov 2026, e a pergunta do aviso de stock na mesma conversa). Este documento
       ]
     }
   ],
-  "tamanhos": { "…": { "nome": "…", "valores": [] } },
+  "tamanhos": { "…": { "nome": "…", "valores": [], "esgotados": [] } },
   "cores": { "Rosa": "#F2B8C6" }
 }
 ```
@@ -60,6 +60,10 @@ se poder pagar). A conta é a de `R.conferirEscolha` (site, carrinho, Worker).
 
 Para t-shirts de criança e de adulto na mesma fotografia: um conjunto de tamanhos com os dois (Categorias › Tamanhos)
 e o acréscimo nos tamanhos de adulto.
+
+`esgotados` num conjunto (9 dez 2026, «Esgotados em todos os produtos» em Categorias › Tamanhos): esses tamanhos
+ficam esgotados em todos os produtos do conjunto, somados aos `tamanhosEsgotados` de cada um (`R.tamanhosEsgotadosDe`
+com o catálogo). Desmarcar no conjunto devolve-os a todos.
 
 ## 4. O menu principal
 
