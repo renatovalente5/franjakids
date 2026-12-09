@@ -28,7 +28,8 @@
       "nome": "Cinzento"
     },
     {
-      "nome": "Pérola"
+      "nome": "Pérola",
+      "esgotado": true
     }
   ],
   "destaque": false,
