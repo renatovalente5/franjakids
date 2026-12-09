@@ -12,7 +12,7 @@
 import { ralHtml, BOTAO_ENCOMENDA, LIVRO_URL, CNPD_URL } from '../../legal-comum/index.mjs';
 import { esc, porConfirmar } from '../util.mjs';
 import { texto, mensagemInstagram } from '../paginas.mjs';
-import { dadosDaLoja, ligacaoEmail, meiosDePagamento, telefoneNaLingua, identificacao, dadosLegais, formularioPreenchido, destinatariosNaLingua } from './dados.mjs';
+import { dadosDaLoja, ligacaoEmail, meiosDePagamento, telefoneNaLingua, identificacao, dadosLegais, formularioPreenchido, destinatariosNaLingua, metaNaUE } from './dados.mjs';
 
 const NOTA = '<p class="aviso">In case of any discrepancy, the Portuguese version prevails.</p>';
 
@@ -64,7 +64,8 @@ const DESTINATARIOS = {
   hostinger: () => '<strong>Hostinger International Ltd.</strong> (Cyprus, EU) — mailbox (Hostinger Email): the emails you send us, our replies and the order notifications. No transfer: the mailboxes are kept in data centres in France and Germany.',
   google: () => `<strong>Google LLC (EU contracting party: Google Ireland Ltd.)</strong> (USA / Ireland) — mailbox (Gmail/Google Workspace): the emails you send us and our replies. ${DPF}`,
   stripe: () => `<strong>Stripe Payments Europe, Ltd. (Ireland) and Stripe, LLC (USA)</strong> (Ireland / USA) — online payments (payment details go directly to Stripe). ${DPF}`,
-  meta: (c) => `<strong>Meta Platforms, Inc. (EU contracting parties: Meta Platforms Ireland Ltd. and WhatsApp Ireland Ltd.)</strong> (USA / Ireland) — ${[
+  /* como no português (legal-comum 1.1.7): a WhatsApp Ireland só com o WhatsApp, a Meta Platforms Ireland só com as páginas */
+  meta: (c) => `<strong>Meta Platforms, Inc. (${metaNaUE(c, ['EU contracting party:', 'EU contracting parties:'], ' and ')})</strong> (USA / Ireland) — ${[
     c.whatsapp && 'WhatsApp conversations (your number and the messages)',
     c.instagram && 'Instagram profile and its statistics (joint controllership for ‘Page Insights’)',
   ].filter(Boolean).join('; ')}. ${DPF}`,

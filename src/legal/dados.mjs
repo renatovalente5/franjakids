@@ -111,3 +111,11 @@ export function destinatariosNaLingua(config, tabela) {
     ? `<li>${tabela[d.chave](config)}</li>`
     : emPortugues[i].replace('<li>', '<li lang="pt-PT">'))).join('\n')}\n</ul>`;
 }
+
+/** As contraentes da Meta na UE, para o nome dela noutra língua, escolhidas como a legal-comum (1.1.7) as escolhe em
+    português: a Meta Platforms Ireland com as páginas (Instagram, Facebook), a WhatsApp Ireland com o WhatsApp.
+    `rotulos` = [o rótulo para uma, para duas], já com os dois pontos da língua; `e` = a conjunção. */
+export const metaNaUE = (config, rotulos, e) => {
+  const empresas = [(config.instagram || config.facebookPage) && 'Meta Platforms Ireland Ltd.', config.whatsapp && 'WhatsApp Ireland Ltd.'].filter(Boolean);
+  return `${rotulos[empresas.length > 1 ? 1 : 0]} ${empresas.join(e)}`;
+};

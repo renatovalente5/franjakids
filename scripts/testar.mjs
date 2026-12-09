@@ -1942,6 +1942,9 @@ teste('línguas: as páginas legais em inglês e francês têm as condições do
   assert.ok(p.includes('For collection in person, the mobile number is also used to arrange collection via WhatsApp.'));
   assert.ok(p.includes('<strong>Hostinger International Ltd.</strong> (Cyprus, EU)') && p.includes('WhatsApp conversations (your number and the messages)'));
   assert.doesNotMatch(p, /Stripe|Google LLC/);
+  // a Meta, como no português (legal-comum 1.1.7): com o WhatsApp do levantamento em mão, as duas contraentes na UE
+  assert.ok(p.includes('<strong>Meta Platforms, Inc. (EU contracting parties: Meta Platforms Ireland Ltd. and WhatsApp Ireland Ltd.)</strong>'), 'en/privacidade (encomenda): a Meta com o WhatsApp');
+  assert.ok(pagina('fr/privacidade/index.html').includes('<strong>Meta Platforms, Inc. (parties contractantes dans l’UE : Meta Platforms Ireland Ltd. et WhatsApp Ireland Ltd.)</strong>'), 'fr/privacidade (encomenda): a Meta com o WhatsApp');
   // o formulário de livre resolução é o modelo oficial da Diretiva 2011/83/UE (anexo I, B), com a loja preenchida
   const tr = pagina('en/trocas-e-devolucoes/index.html');
   for (const f of ['— To Franja Kids, Lda., Rua de Ensaio, 1, 4440-000 Valongo, ola@franjakids.com:',
@@ -1975,7 +1978,12 @@ teste('línguas: as páginas legais em inglês e francês têm as condições do
   assert.ok(t.includes('<p>Prices include VAT. Delivery costs are shown before you order. '));
   assert.doesNotMatch(t, /free of charge; when the order is ready/);
   p = pagina('en/privacidade/index.html');
-  assert.doesNotMatch(p, /WhatsApp conversations|via WhatsApp|Google LLC|Hostinger/, 'o «WhatsApp Ireland Ltd.» é do nome da Meta');
+  assert.doesNotMatch(p, /WhatsApp conversations|via WhatsApp|Google LLC|Hostinger/);
+  // sem o WhatsApp, a Meta tem uma só contraente na UE, nas três línguas (legal-comum 1.1.7)
+  assert.ok(pagina('privacidade/index.html').includes('Meta Platforms, Inc. (contraente na UE: Meta Platforms Ireland Ltd.)'), 'privacidade (sem-levantamento): a Meta sem o WhatsApp');
+  assert.ok(p.includes('<strong>Meta Platforms, Inc. (EU contracting party: Meta Platforms Ireland Ltd.)</strong>'), 'en/privacidade (sem-levantamento): a Meta sem o WhatsApp');
+  assert.ok(pagina('fr/privacidade/index.html').includes('<strong>Meta Platforms, Inc. (partie contractante dans l’UE : Meta Platforms Ireland Ltd.)</strong>'), 'fr/privacidade (sem-levantamento): a Meta sem o WhatsApp');
+  for (const l of ['', 'en/', 'fr/']) assert.doesNotMatch(pagina(`${l}privacidade/index.html`), /WhatsApp Ireland/, `${l}privacidade (sem-levantamento): sem o WhatsApp Ireland`);
   assert.ok(pagina('fr/informacoes-legais/index.html').includes('<dt>Téléphone</dt><dd>+351 220 000 000 <small>(appel vers un réseau fixe portugais)</small></dd>'));
 });
 await teste('línguas: as páginas de ajuda e as legais em inglês e francês, sem português por traduzir, com o conteúdo pelo L.c e a tipografia francesa', async () => {

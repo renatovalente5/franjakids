@@ -15,7 +15,7 @@ import { ralHtml, BOTAO_ENCOMENDA, LIVRO_URL, CNPD_URL } from '../../legal-comum
 import { esc, porConfirmar } from '../util.mjs';
 import { texto, mensagemInstagram } from '../paginas.mjs';
 import { tipografiaFrancesa } from '../i18n/frases.mjs';
-import { dadosDaLoja, ligacaoEmail, meiosDePagamento, telefoneNaLingua, identificacao, dadosLegais, formularioPreenchido, destinatariosNaLingua } from './dados.mjs';
+import { dadosDaLoja, ligacaoEmail, meiosDePagamento, telefoneNaLingua, identificacao, dadosLegais, formularioPreenchido, destinatariosNaLingua, metaNaUE } from './dados.mjs';
 
 const NOTA = '<p class="aviso">En cas de divergence, la version portugaise prévaut.</p>';
 /* Uma página legal em francês: a tipografia em tudo, e fora do Google como as portuguesas. */
@@ -71,7 +71,8 @@ const DESTINATARIOS = {
   hostinger: () => '<strong>Hostinger International Ltd.</strong> (Chypre, UE) — messagerie (Hostinger Email) : les emails que vous nous envoyez, nos réponses et les avis de commande. Aucun transfert : les boîtes de messagerie se trouvent dans des centres de données en France et en Allemagne.',
   google: () => `<strong>Google LLC (partie contractante dans l’UE : Google Ireland Ltd.)</strong> (États-Unis / Irlande) — messagerie (Gmail/Google Workspace) : les emails que vous nous envoyez et nos réponses. ${DPF}`,
   stripe: () => `<strong>Stripe Payments Europe, Ltd. (Irlande) et Stripe, LLC (États-Unis)</strong> (Irlande / États-Unis) — paiements en ligne (les données de paiement sont transmises directement à Stripe). ${DPF}`,
-  meta: (c) => `<strong>Meta Platforms, Inc. (parties contractantes dans l’UE : Meta Platforms Ireland Ltd. et WhatsApp Ireland Ltd.)</strong> (États-Unis / Irlande) — ${[
+  /* como no português (legal-comum 1.1.7): a WhatsApp Ireland só com o WhatsApp, a Meta Platforms Ireland só com as páginas */
+  meta: (c) => `<strong>Meta Platforms, Inc. (${metaNaUE(c, ['partie contractante dans l’UE :', 'parties contractantes dans l’UE :'], ' et ')})</strong> (États-Unis / Irlande) — ${[
     c.whatsapp && 'conversations sur WhatsApp (votre numéro et les messages)',
     c.instagram && 'profil Instagram et ses statistiques (responsabilité conjointe « Page Insights »)',
   ].filter(Boolean).join(' ; ')}. ${DPF}`,
