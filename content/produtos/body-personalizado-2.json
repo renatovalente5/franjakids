@@ -10,6 +10,9 @@
     "body-personalizado-2-f4279742"
   ],
   "tamanhos": "body",
+  "tamanhosEsgotados": [
+    "0-1 meses"
+  ],
   "personalizacao": {
     "rotulo": "A quem vamos surpreender?",
     "obrigatoria": true,
