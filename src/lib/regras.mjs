@@ -325,7 +325,8 @@ export function seccoesDe(c) {
 
 /* O que o resto das regras precisa do catálogo, já limpo (ou null, se não se lê):
    { seccoes: seccoesDe(), categorias: ['<secção>/<item>'] (as chaves que um produto pode usar),
-     nomes: { '<secção>': nome, '<secção>/<item>': nome }, tamanhos: { id: [valores] }, cores: { nome: '#hex' } } */
+     nomes: { '<secção>': nome, '<secção>/<item>': nome }, tamanhos: { id: [valores] },
+     tamanhosEsgotados: { id: [os valores esgotados em todos os produtos do conjunto] }, cores: { nome: '#hex' } } */
 export function catalogoDe(valor) {
   const l = lerJson(valor);
   const c = l.obj;
@@ -335,9 +336,15 @@ export function catalogoDe(valor) {
   const nomes = {};
   for (const x of seccoes) { nomes[x.id] = x.nome; for (const i of x.itens) nomes[chaveDaCategoria(x.id, i.id)] = i.nome; }
   const tamanhos = {};
-  if (eObjecto(c.tamanhos)) for (const [id, t] of Object.entries(c.tamanhos)) if (eObjecto(t) && Array.isArray(t.valores)) tamanhos[id] = t.valores.filter(temTexto).map((v) => v.trim());
+  const tamanhosEsgotados = {};
+  if (eObjecto(c.tamanhos)) for (const [id, t] of Object.entries(c.tamanhos)) if (eObjecto(t) && Array.isArray(t.valores)) {
+    tamanhos[id] = t.valores.filter(temTexto).map((v) => v.trim());
+    // o stock do conjunto (9 dez 2026): só os tamanhos que o conjunto tem
+    const esgotados = Array.isArray(t.esgotados) ? t.esgotados.filter(temTexto).map((v) => v.trim()) : [];
+    tamanhosEsgotados[id] = tamanhos[id].filter((v) => esgotados.includes(v));
+  }
   const cores = eObjecto(c.cores) ? Object.fromEntries(Object.entries(c.cores).filter(([, h]) => RE_HEX.test(String(h)))) : {};
-  return { seccoes, categorias, nomes, tamanhos, cores };
+  return { seccoes, categorias, nomes, tamanhos, tamanhosEsgotados, cores };
 }
 
 /* As categorias de um produto: as chaves com a forma certa (e, com o catálogo, as que existem), pela
@@ -452,20 +459,32 @@ export function coresDe(a) {
 /* O STOCK (11 nov 2026): a dona marca no painel o que acabou.
    - o produto inteiro: `esgotado: true`;
    - um tamanho: `tamanhosEsgotados: ['3 meses']` no produto (os tamanhos vêm de um conjunto do catálogo);
+   - um tamanho em todos os produtos de um conjunto (9 dez 2026: os bodies são todos feitos no mesmo body liso,
+     e quando acaba um tamanho acaba em todos): `esgotados: ['0-1 meses']` no conjunto, no catálogo; soma-se aos
+     do produto;
    - uma cor: `cores[i].esgotado: true`; um valor de uma escolha: `opcoes[g].valores[v].esgotado: true`.
    Um produto em que acabou um grupo inteiro (todos os tamanhos, todas as cores, todos os valores de uma
    escolha) também está esgotado. No site fica, com «Esgotado» e sem botão de compra; o carrinho e o Worker
    recusam o que estiver esgotado (conferirEscolha). `tamanhos` é a lista de tamanhos do produto (a entrada do
-   catálogo publicado já a traz; no content/ é o id do conjunto e precisa do `cat`). */
-export function tamanhosEsgotadosDe(a, tamanhos) {
+   catálogo publicado já a traz, com os esgotados do conjunto nos `tamanhosEsgotados` dela; no content/ é o id
+   do conjunto e precisa do `cat`, que também traz os esgotados do conjunto). */
+export function tamanhosEsgotadosDe(a, tamanhos, cat = null) {
   const marcados = eObjecto(a) && Array.isArray(a.tamanhosEsgotados) ? a.tamanhosEsgotados.filter(temTexto).map((t) => t.trim()) : [];
-  return (Array.isArray(tamanhos) ? tamanhos : []).filter((t) => marcados.includes(t));
+  const doConjunto = esgotadosDoConjunto(a, cat);
+  return (Array.isArray(tamanhos) ? tamanhos : []).filter((t) => marcados.includes(t) || doConjunto.includes(t));
+}
+/* Os tamanhos esgotados no conjunto do produto (em todos os produtos que o usam), pelo catalogoDe(); [] sem ele, e
+   numa entrada do catálogo publicado (que já os traz nos `tamanhosEsgotados` dela). */
+export function esgotadosDoConjunto(a, cat) {
+  if (!eObjecto(a) || !temTexto(a.tamanhos) || !cat || !eObjecto(cat.tamanhosEsgotados) || !Object.hasOwn(cat.tamanhosEsgotados, a.tamanhos)) return [];
+  const l = cat.tamanhosEsgotados[a.tamanhos];
+  return Array.isArray(l) ? l : [];
 }
 export function esgotadoDe(a, cat = null) {
   if (!eObjecto(a)) return false;
   if (a.esgotado === true) return true;
   const tamanhos = Array.isArray(a.tamanhos) ? a.tamanhos : tamanhosDe(a, cat);
-  if (tamanhos.length && tamanhosEsgotadosDe(a, tamanhos).length === tamanhos.length) return true;
+  if (tamanhos.length && tamanhosEsgotadosDe(a, tamanhos, cat).length === tamanhos.length) return true;
   const cores = coresDe(a);
   if (cores.length && cores.every((c) => c.esgotado)) return true;
   return opcoesDe(a).some((g) => g.valores.every((v) => v.esgotado));
@@ -500,13 +519,14 @@ export const temSuplementos = (a, tamanhos = null) => opcoesDe(a).some((g) => g.
    escolha entre os valores que não estão esgotados. Com os tamanhos sem acréscimo esgotados, o preço do produto já
    não se paga, e anunciá-lo era anunciar um preço que não existe (memória preco-anunciado-tem-de-ser-obtenivel). A
    personalização opcional não conta (é uma caixa que não se marca). null sem preço. `tamanhos`: a lista dos
-   tamanhos do produto (sem ela, a da entrada do catálogo publicado). */
-export function precoMinimo(a, tamanhos = null) {
+   tamanhos do produto (sem ela, a da entrada do catálogo publicado). `cat`: o catalogoDe(), para os tamanhos
+   esgotados no conjunto (a entrada do catálogo publicado já os traz). */
+export function precoMinimo(a, tamanhos = null, cat = null) {
   const preco = precoDe(a).atual;
   if (preco === null) return null;
   const ts = Array.isArray(tamanhos) ? tamanhos : eObjecto(a) && Array.isArray(a.tamanhos) ? a.tamanhos : [];
   let cents = centimos(preco);
-  const esgotados = tamanhosEsgotadosDe(a, ts);
+  const esgotados = tamanhosEsgotadosDe(a, ts, cat);
   const livres = ts.filter((t) => !esgotados.includes(t));
   if (livres.length) {
     const sup = suplementosTamanhoDe(a, ts);
@@ -552,7 +572,7 @@ export function conferirEscolha(a, escolha = {}, cat = null) {
   const tamanhos = Array.isArray(a.tamanhos) ? a.tamanhos : tamanhosDe(a, cat);
   if (tamanhos.length) {
     if (!tamanhos.includes(e.tamanho)) return { ok: false, campo: 'tamanho', mensagem: `Escolhe o tamanho de «${nome}».` };
-    if (tamanhosEsgotadosDe(a, tamanhos).includes(e.tamanho)) return { ok: false, campo: 'tamanho', mensagem: `O tamanho ${e.tamanho} de «${nome}» está esgotado.` };
+    if (tamanhosEsgotadosDe(a, tamanhos, cat).includes(e.tamanho)) return { ok: false, campo: 'tamanho', mensagem: `O tamanho ${e.tamanho} de «${nome}» está esgotado.` };
     escolhas.push(`Tamanho: ${e.tamanho}`);
     cents += centimos(suplementosTamanhoDe(a, tamanhos)[e.tamanho] || 0);
   }
@@ -1396,6 +1416,8 @@ export function problemasDoCatalogo(c, { fotos = null, coresExtra = [] } = {}) {
         if (vistos.has(k)) avisa(`${onde}.valores.${j}:repetido`, 'tamanhos', `${onde}.valores.${j}`, `O tamanho «${v.trim()}» está repetido em «${temTexto(t.nome) ? t.nome.trim() : id}».`);
         vistos.add(k);
       });
+      // o stock do conjunto (9 dez 2026): os tamanhos esgotados em todos os produtos, uma lista de textos
+      if (!ausente(t.esgotados) && (!Array.isArray(t.esgotados) || t.esgotados.some((x) => typeof x !== 'string'))) avisa(`${onde}.esgotados`, 'tamanhos', `${onde}.esgotados`, `Os tamanhos esgotados de «${temTexto(t.nome) ? t.nome.trim() : id}» não estão gravados como uma lista. Marque-os outra vez.`);
     }
   }
 

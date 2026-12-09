@@ -63,8 +63,11 @@ const produtos = Object.entries(artigos)
   .map(([slug, a]) => {
     const categorias = R.categoriasDe(a, cat);
     const tamanhos = R.tamanhosDe(a, cat);
+    /* O stock: os tamanhos esgotados no produto e os esgotados no conjunto (em todos os produtos que o usam; 9 dez
+       2026). Ficam também nos `tamanhosEsgotados` do produto, para as contas que o leem (R.precoMinimo: o «desde»). */
+    const tamanhosEsgotados = R.tamanhosEsgotadosDe(a, tamanhos, cat);
     return {
-      ...a, slug,
+      ...a, slug, tamanhosEsgotados,
       detalhes: Array.isArray(a.detalhes) ? a.detalhes.filter((d) => typeof d === 'string' && d.trim()) : [],
       _categorias: categorias,
       _seccao: R.seccaoDaChave(categorias[0]),
@@ -74,7 +77,7 @@ const produtos = Object.entries(artigos)
       _cores: R.coresDe(a),
       _opcoes: R.opcoesDe(a),
       _pers: R.personalizacaoDe(a),
-      _tamanhosEsgotados: R.tamanhosEsgotadosDe(a, tamanhos),
+      _tamanhosEsgotados: tamanhosEsgotados,
       _esgotado: R.esgotadoDe(a, cat),
       _ordem: Number.isInteger(a.ordem) ? a.ordem : R.POR_OMISSAO.ordem,
     };

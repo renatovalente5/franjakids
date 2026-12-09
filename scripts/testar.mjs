@@ -1684,6 +1684,56 @@ await teste('stock: as regras do painel — «esgotado» é sim ou não; os tama
   assert.ok(chaves({ ...bg, esgotado: 'sim' }).some((k) => k.endsWith(':esgotado')));
   assert.ok(chaves({ ...bg, tamanhosEsgotados: '1 mês' }).some((k) => k.endsWith(':tamanhosEsgotados')));
 });
+/* O STOCK DO CONJUNTO (9 dez 2026; o Samuel: «esgotaram os nossos bodys 0 … tem que entrar em cada 1 dos artigos para
+   pôr os 0 esgotados… Há maneira de pôr todos duma vez?»): os bodies são todos feitos no mesmo body liso, e quando
+   acaba um tamanho acaba em todos. O conjunto de tamanhos do catálogo leva `esgotados`, e esse tamanho fica esgotado
+   em todos os produtos que usam o conjunto, somado aos do próprio produto. */
+await teste('stock do conjunto: um tamanho esgotado no conjunto de tamanhos esgota-o em todos os produtos que o usam', () => {
+  const com = (esgotados) => { const o = structuredClone(catalogo); o.tamanhos.babygrow.esgotados = esgotados; return R.catalogoDe(o); };
+  const c1 = com(['1 mês', 'não existe']);
+  assert.deepEqual(c1.tamanhosEsgotados.babygrow, ['1 mês'], 'só os tamanhos que o conjunto tem');
+  assert.deepEqual(c1.tamanhosEsgotados.body, []);
+  const bg = produto('babygrow-com-nome');
+  const ts = R.tamanhosDe(bg, c1);
+  assert.deepEqual(R.tamanhosEsgotadosDe(bg, ts, c1), ['1 mês']);
+  assert.deepEqual(R.tamanhosEsgotadosDe({ ...bg, tamanhosEsgotados: ['0 meses'] }, ts, c1), ['0 meses', '1 mês'], 'os do produto juntam-se aos do conjunto, pela ordem dos tamanhos');
+  assert.deepEqual(R.tamanhosEsgotadosDe(bg, ts), [], 'sem o catálogo, só os do produto');
+  assert.equal(R.conferirEscolha(bg, { tamanho: '1 mês', cor: 'Azul' }, c1).campo, 'tamanho');
+  assert.equal(R.conferirEscolha(bg, { tamanho: '3 meses', cor: 'Azul' }, c1).ok, true);
+  assert.equal(R.esgotadoDe(bg, c1), false);
+  assert.equal(R.esgotadoDe(bg, com(['0 meses', '1 mês', '3 meses'])), true, 'todos os tamanhos esgotados no conjunto: o produto está esgotado');
+  // o «desde»: sem os tamanhos sem acréscimo (esgotados no conjunto), o preço mais baixo leva o acréscimo do que sobra
+  const c2 = com(['0 meses', '1 mês']);
+  const comAcrescimo = { ...bg, suplementosTamanho: { '3 meses': 2 } };
+  assert.equal(R.precoMinimo(comAcrescimo, R.tamanhosDe(comAcrescimo, c2), c2), 18.9);
+  assert.equal(R.precoMinimo(comAcrescimo, R.tamanhosDe(comAcrescimo, c2)), 16.9, 'sem o catálogo, só os do produto');
+  // as regras do painel: uma lista de textos; o resto avisa
+  const problemas = (esgotados) => { const o = structuredClone(catalogo); o.tamanhos.babygrow.esgotados = esgotados; return R.problemasDoCatalogo(o).map((p) => p.chave).filter((k) => k.includes('esgotados')); };
+  assert.deepEqual(problemas(['1 mês']), []);
+  assert.deepEqual(problemas([]), []);
+  assert.deepEqual(problemas('1 mês'), ['catalogo:tamanhos.babygrow.esgotados']);
+  assert.deepEqual(problemas([1]), ['catalogo:tamanhos.babygrow.esgotados']);
+});
+await teste('stock do conjunto: no site, o tamanho esgotado no conjunto fica riscado em todos os produtos com esses tamanhos; o catálogo publicado (o carrinho e o Worker) já o traz em cada um', () => {
+  repor();
+  mexer('catalogo.json', (o) => { o.tamanhos.body.esgotados = ['0-3 meses']; });
+  // os outros tamanhos com acréscimo: o «desde» passa a ser o do mais barato que ainda se compra
+  mexer('produtos/body-dad-mini.json', (o) => { o.suplementosTamanho = { '3-6 meses': 1, '6-9 meses': 1, '9-12 meses': 1, '12-18 meses': 1, '18-24 meses': 1 }; });
+  mexer('produtos/body-preparem-o-colinho.json', (o) => { o.preco = 12; });
+  const r = construir();
+  assert.equal(r.status, 0, r.stderr);
+  const dad = pagina('produtos/body-dad-mini/index.html');
+  assert.match(dad, /value="0-3 meses"[^>]*disabled/);
+  assert.doesNotMatch(dad, /value="3-6 meses"[^>]*disabled/);
+  assert.match(dad, /<p class="ficha__preco">15,90/, 'o preço da ficha é o do tamanho mais barato que se compra');
+  assert.match(pagina('produtos/body-preparem-o-colinho/index.html'), /value="0-3 meses"[^>]*disabled/, 'e no outro produto com os mesmos tamanhos');
+  const c = JSON.parse(pagina('assets/catalogo.json'));
+  assert.deepEqual(c.produtos['body-dad-mini'].tamanhosEsgotados, ['0-3 meses']);
+  assert.deepEqual(c.produtos['body-preparem-o-colinho'].tamanhosEsgotados, ['0-3 meses']);
+  assert.equal(R.conferirEscolha(c.produtos['body-dad-mini'], { tamanho: '0-3 meses' }).campo, 'tamanho');
+  assert.equal(R.conferirEscolha(c.produtos['body-dad-mini'], { tamanho: '3-6 meses' }).ok, true);
+  repor();
+});
 
 await teste('aviso de stock: com o Worker, o produto esgotado pede o email; numa escolha esgotada, a abrir, com a lista do que acabou', () => {
   repor();
