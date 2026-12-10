@@ -74,6 +74,10 @@ h1, h2, h3 { font-weight: 400; }
 .barra-lingua { background: var(--superficie); border-bottom: 1px solid var(--linha); font-size: .875rem; color: var(--tinta); }
 .barra-lingua p { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-height: 44px; padding-block: 6px; }
 .barra-lingua a, .barra-lingua button { min-height: 32px; padding: 0 6px; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* O aviso do topo (o Natal de 2026): uma faixa pêssego por cima do topo, em todas as páginas, que sai a descer */
+.aviso-topo { background: var(--pessego); color: var(--tinta); font-size: .875rem; line-height: 1.45; text-align: center; }
+.aviso-topo p { padding-block: 10px; text-wrap: balance; }
+.aviso-topo a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 /* O seletor das línguas, «EN ⌄» (um <details>): o botão é uma pílula como o «Procurar»; a lista, o cartão do menu do
    computador, pendurada ao centro do botão. */
 .linguas { position: relative; margin-right: 2px; }

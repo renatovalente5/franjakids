@@ -737,6 +737,42 @@ await teste('línguas: acertos do inglês e do francês nos dicionários (Delive
   assert.match(FR['Este aviso só se manda uma vez: o teu pedido já foi apagado.'], /^Cette alerte n’est envoyée/);
 });
 
+/* O AVISO DO TOPO (o Natal, pedido do Samuel a 5 dez 2026): «as encomendas para o Natal… devem ser feitas o mais tardar
+   até ao dia 13 e as encomendas após esse dia, entrar em contacto directamente connosco ou pelo whatsapp ou pelo
+   Instagram». Acaba sozinho à meia-noite de 25 dez em Lisboa (UTC no inverno). */
+const FIM_DO_AVISO = Date.parse('2026-12-25T00:00:00Z');
+await teste('aviso do topo (o Natal, 5 dez 2026): a frase nas três línguas, o WhatsApp e o Instagram em separador novo, e nada a partir de 25 dez', async () => {
+  const { avisoDoTopo, AVISO_ATE } = await import('../src/layout.mjs');
+  const { criarContextoDeLingua } = await import('../src/i18n/contexto.mjs');
+  assert.equal(AVISO_ATE, FIM_DO_AVISO);
+  const antes = FIM_DO_AVISO - 1;
+  const ensaio = lerEnsaio('loja.json');
+  const loja = { ...ensaio, empresa: { ...ensaio.empresa, telefone: '+351 910 403 325' } };
+  const aviso = (l, o = loja, agora = antes) => avisoDoTopo(criarContextoDeLingua(l), o, agora);
+  // o que se lê: a frase, sem as etiquetas nem o «abre numa nova janela» do leitor de ecrã
+  const frase = (h) => h.match(/<p class="contentor">([\s\S]*?)<\/p>/)[1].replace(/<span class="so-leitor">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '');
+  const pt = aviso('pt');
+  assert.match(pt, /^<div class="aviso-topo" role="region" aria-label="Aviso"><p class="contentor">/);
+  assert.equal(frase(pt), 'Encomendas de Natal até dia 13 de dezembro. Depois, fala connosco pelo WhatsApp ou Instagram.');
+  assert.equal(frase(aviso('en')), 'Christmas orders by 13 December. After that, talk to us on WhatsApp or Instagram.');
+  assert.equal(frase(aviso('fr')), 'Commandes de Noël jusqu’au 13 décembre. Ensuite, écrivez-nous sur WhatsApp ou Instagram.');
+  assert.match(aviso('en'), /aria-label="Notice"/);
+  // as ligações vão para fora: a conversa do WhatsApp com o telemóvel da loja e a do Instagram, num separador novo, e o
+  // leitor de ecrã ouve-o na língua da página
+  assert.ok(pt.includes('<a href="https://wa.me/351910403325" target="_blank" rel="noopener noreferrer">WhatsApp<span class="so-leitor"> (abre numa nova janela)</span></a>'), pt);
+  assert.ok(pt.includes('<a href="https://ig.me/m/franjakids" target="_blank" rel="noopener noreferrer">Instagram<span class="so-leitor"> (abre numa nova janela)</span></a>'), pt);
+  assert.ok(aviso('en').includes('<span class="so-leitor"> (opens in a new window)</span>'));
+  // sem um telemóvel com WhatsApp, só o Instagram
+  const semWhatsapp = aviso('pt', { ...ensaio, empresa: { ...ensaio.empresa, telefone: null } });
+  assert.equal(frase(semWhatsapp), 'Encomendas de Natal até dia 13 de dezembro. Depois, fala connosco pelo Instagram.');
+  assert.doesNotMatch(semWhatsapp, /wa\.me/);
+  // o site só se constrói quando alguém publica: uma página feita antes do fim e aberta depois tira o aviso logo
+  assert.ok(pt.endsWith(`</p></div>\n<script>if(Date.now()>=${FIM_DO_AVISO})document.currentScript.previousElementSibling.remove()</script>\n`), pt);
+  // a partir da meia-noite de 25 dez em Lisboa, nada
+  assert.equal(aviso('pt', loja, FIM_DO_AVISO), '');
+  assert.equal(aviso('fr', loja, FIM_DO_AVISO + 86400000), '');
+});
+
 console.log('construções');
 teste('pré-visualização: constrói, noindex em todas as páginas (o robots.txt deixa lê-lo), sem lixo nas páginas', () => {
   repor();
@@ -754,6 +790,13 @@ teste('pré-visualização: constrói, noindex em todas as páginas (o robots.tx
     // a passagem entre páginas: o opt-in em linha e ANTES da primeira folha (numa folha, o Chrome abortava-a às vezes)
     const optIn = h.indexOf('@view-transition { navigation: auto; }');
     assert.ok(optIn > -1 && optIn < h.indexOf('rel="stylesheet"'), `${f}: o @view-transition em linha antes das folhas`);
+  }
+});
+teste('pré-visualização: o aviso do topo em todas as páginas, nas três línguas, logo a seguir ao «Saltar» e antes do topo (até 25 dez)', () => {
+  for (const [f, h] of paginas()) {
+    const i = h.indexOf('<div class="aviso-topo"');
+    if (Date.now() >= FIM_DO_AVISO) { assert.equal(i, -1, f); continue; }
+    assert.ok(i > h.indexOf('<a class="saltar"') && i < h.indexOf('<header class="topo">'), f);
   }
 });
 teste('pré-visualização: cada imagem e ligação a recursos que as páginas pedem existe no _site', () => {

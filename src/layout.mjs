@@ -1,7 +1,7 @@
 // O esqueleto de todas as páginas: cabeça, topo, rodapé e a gaveta do carrinho.
 import { livroReclamacoes } from '../legal-comum/index.mjs';
 import { readdirSync } from 'node:fs';
-import { url, absoluto, esc, icone, logotipo, fotoJpg, PRODUCAO, FOTOS, RAIZ } from './util.mjs';
+import { url, absoluto, esc, icone, logotipo, fotoJpg, ligacaoWhatsapp, PRODUCAO, FOTOS, RAIZ } from './util.mjs';
 import { TITULO_INICIO, VERIFICACOES } from './seo.mjs';
 import { LINGUAS, PREFIXO, HTML_LANG, OG_LOCALE } from './i18n/frases.mjs';
 
@@ -76,6 +76,25 @@ const seletorDeLinguas = (L, caminho) => `<nav class="linguas" aria-label="${esc
   + `<ul class="linguas__lista" translate="no">${LINGUAS.map((l) => `<li><a href="${url(PREFIXO[l] + caminho)}"${l === L.lingua ? ' aria-current="true"' : ''} hreflang="${HTML_LANG[l]}" lang="${HTML_LANG[l]}">${NOMES_DAS_LINGUAS[l]}${l === L.lingua ? icone('certo', 'icone icone--pequeno') : ''}</a></li>`).join('')}</ul>`
   + '</details></nav>';
 
+/* O AVISO DO TOPO (o Natal de 2026, pedido do Samuel a 5 dez): uma faixa por cima do topo, em todas as páginas, que sai
+   com a página a descer. Acaba à meia-noite de 25 dez em Lisboa (que no inverno é UTC). Muda-se a pedido, aqui: não
+   está no painel, porque é um aviso que só muda uma vez. O site só se constrói quando alguém publica, por isso uma
+   página feita antes do fim e aberta depois tira o aviso logo (o script em linha a seguir a ele, antes do primeiro
+   desenho). As ligações vão para fora (o WhatsApp do telemóvel da loja e a mensagem do Instagram): separador novo. */
+export const AVISO_ATE = Date.parse('2026-12-25T00:00:00Z');
+export function avisoDoTopo(L, loja, agora = Date.now()) {
+  if (agora >= AVISO_ATE) return '';
+  const fora = (href, nome) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${nome}<span class="so-leitor"> ${esc(L.t('(abre numa nova janela)'))}</span></a>`;
+  const whatsapp = ligacaoWhatsapp(loja.empresa?.telefone);
+  const instagram = fora(`https://ig.me/m/${loja.instagram}`, 'Instagram');
+  const frase = whatsapp
+    ? L.t('Encomendas de Natal até dia 13 de dezembro. Depois, fala connosco pelo {whatsapp} ou {instagram}.', { whatsapp: fora(whatsapp, 'WhatsApp'), instagram })
+    : L.t('Encomendas de Natal até dia 13 de dezembro. Depois, fala connosco pelo {instagram}.', { instagram });
+  return `<div class="aviso-topo" role="region" aria-label="${esc(L.t('Aviso'))}"><p class="contentor">${frase}</p></div>
+<script>if(Date.now()>=${AVISO_ATE})document.currentScript.previousElementSibling.remove()</script>
+`;
+}
+
 export function pagina({ loja, versao, api = '', L, caminho, titulo, tituloSeo, descricao, corpo, imagem, jsonld = [], semRodape = false, indexar = true, menu = [SOBRE_NOS] }) {
   // a página 404 serve qualquer morada que não existe: não tem uma morada sua para dizer ao Google
   const t = L.t;
@@ -113,7 +132,7 @@ ${jsonld.map(ld).join('\n')}
 </head>
 <body data-base="${BASE_ATTR()}" data-api="${esc(api)}" data-lingua="${L.lingua}">
 <a class="saltar" href="#conteudo">${esc(t('Saltar para o conteúdo'))}</a>
-<header class="topo">
+${avisoDoTopo(L, loja)}<header class="topo">
   <div class="contentor topo__barra">
     <a class="topo__marca" href="${L.url('/')}" aria-label="${esc(t('Franja Kids, início'))}">${logotipo(92)}</a>
     <div class="topo__accoes">

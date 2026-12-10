@@ -26,6 +26,10 @@ export default {
   'Termos e condições': 'Terms and conditions',
   'Política de privacidade': 'Privacy policy',
   '(abre numa nova janela)': '(opens in a new window)',
+  // o aviso do topo (o Natal de 2026)
+  'Aviso': 'Notice',
+  'Encomendas de Natal até dia 13 de dezembro. Depois, fala connosco pelo {whatsapp} ou {instagram}.': 'Christmas orders by 13 December. After that, talk to us on {whatsapp} or {instagram}.',
+  'Encomendas de Natal até dia 13 de dezembro. Depois, fala connosco pelo {instagram}.': 'Christmas orders by 13 December. After that, talk to us on {instagram}.',
   'Instagram da Franja Kids': 'Franja Kids on Instagram',
   'Enviar uma mensagem': 'Send a message',
   'Sobre Nós': 'About Us',

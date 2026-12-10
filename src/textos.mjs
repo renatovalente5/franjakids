@@ -11,7 +11,7 @@ import {
   COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, formularioLivreResolucao,
   textoGarantia, ralHtml, direitosHtml, notaChamada, BOTAO_ENCOMENDA,
 } from '../legal-comum/index.mjs';
-import { esc, euro, icone, porConfirmar } from './util.mjs';
+import { esc, euro, icone, porConfirmar, ligacaoWhatsapp } from './util.mjs';
 import { MEIOS_ONLINE, zonaSobConsulta } from './lib/regras.mjs';
 import { texto, coracao, mensagemInstagram } from './paginas.mjs';
 import { tipografiaFrancesa } from './i18n/frases.mjs';
@@ -22,8 +22,6 @@ import { paginasLegais as legaisEmFrances } from './legal/fr.mjs';
 const LEGAIS = { en: legaisEmIngles, fr: legaisEmFrances };
 /* O telefone com o custo da chamada ao lado (DL 59/2021; a forma «Chamada para a rede…» que o Renato usa nos sites). */
 const telefone = (t) => { const n = notaChamada(t, { frase: 'com-a' }); return `${esc(t)}${n ? ` <small>(${n.charAt(0).toLowerCase() + n.slice(1)})</small>` : ''}`; };
-/* A conversa no WhatsApp com o telemóvel da loja (só um número móvel português tem WhatsApp por certo). */
-const ligacaoWhatsapp = (t) => { const d = String(t || '').replace(/\D/g, ''); const n = /^9\d{8}$/.test(d) ? `351${d}` : d; return /^3519\d{8}$/.test(n) ? `https://wa.me/${n}` : null; };
 // as tabelas do português para o que as páginas legais mostram da mesma maneira nas três línguas (src/legal/dados.mjs)
 const ROTULOS = { nome: 'Nome:', nif: 'NIF:', morada: 'Morada:', email: 'Email:', telefone: 'Telefone:' };
 const DADOS_LEGAIS = { nomeComercial: 'Nome comercial', titular: 'Titular da atividade', nif: 'NIF', morada: 'Morada', email: 'Email', telefone: 'Telefone' };

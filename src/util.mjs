@@ -94,3 +94,6 @@ export function icone(nome, classe = 'icone') {
 // O que ainda não foi dito (os dados legais, os portes): na pré-visualização, um marcador à vista;
 // em produção as regras param a publicação antes de chegar aqui.
 export const porConfirmar = (o_que) => `[por confirmar: ${o_que}]`;
+
+/* A conversa no WhatsApp com o telemóvel da loja (só um número móvel português tem WhatsApp por certo). */
+export const ligacaoWhatsapp = (t) => { const d = String(t || '').replace(/\D/g, ''); const n = /^9\d{8}$/.test(d) ? `351${d}` : d; return /^3519\d{8}$/.test(n) ? `https://wa.me/${n}` : null; };

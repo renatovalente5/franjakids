@@ -217,6 +217,9 @@
     // e o que fica tapado (o conteúdo, o rodapé) sai do alcance do Tab e dos leitores de ecrã enquanto está aberto
     const tapados = $$('body > main, body > footer, body > .saltar');
     const mostrarMenu = (aberto) => {
+      // o menu começa logo por baixo do topo: com uma faixa por cima (o aviso, a barra da língua) e a página no cimo, o
+      // topo ainda não chegou ao cimo do ecrã, e o --altura-topo do CSS tapava-lhe a parte de baixo
+      if (aberto) painel.style.top = `${Math.max(0, Math.round($('.topo').getBoundingClientRect().bottom))}px`;
       botaoMenu.setAttribute('aria-expanded', String(aberto)); painel.hidden = !aberto;
       document.documentElement.classList.toggle('menu-aberto', aberto);
       tapados.forEach((el) => { el.inert = aberto; });
