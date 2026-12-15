@@ -3,7 +3,7 @@
 # O site é o Worker «franjakids-site» (wrangler.jsonc): os ficheiros que o build escreve em _site/, nos
 # Custom Domains franjakids.com e www.franjakids.com (o www vai para o domínio sem www: worker/www.js).
 # Os termos do GitHub Pages não deixam lá uma loja: a pré-visualização antiga reencaminha para o
-# domínio (reencaminhar-pre-visualizacao.yml).
+# domínio pelo 404.html de renatovalente5.github.io (desde 15 dez 2026).
 #
 # ABERTA DESDE 30 NOV 2026 (o Renato: «meter o site todo operacional para os pagamentos ficarem a
 # funcionar hoje»): constrói-se com --producao (sem noindex; os produtos sem preço saem do site) e com
