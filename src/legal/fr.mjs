@@ -23,7 +23,7 @@ const pagina = (caminho, titulo, frase, html, descricao) => texto(caminho, titul
 
 /* O telefone com o custo da chamada (DL 59/2021): «rede nacional» é a portuguesa, e quem lê em francês está muitas
    vezes fora de Portugal. */
-const CHAMADA = { movel: 'appel vers un réseau mobile portugais', fixo: 'appel vers un réseau fixe portugais', gratuita: 'appel gratuit' };
+export const CHAMADA = { movel: 'appel vers un réseau mobile portugais', fixo: 'appel vers un réseau fixe portugais', gratuita: 'appel gratuit' };
 const telefone = (t) => telefoneNaLingua(t, CHAMADA);
 const ROTULOS = { nome: 'Nom :', nif: 'Numéro fiscal (NIF) :', morada: 'Adresse :', email: 'Adresse email :', telefone: 'Téléphone :' };
 const DADOS_LEGAIS = { nomeComercial: 'Nom commercial', titular: 'Titulaire de l’activité', nif: 'Numéro fiscal (NIF)', morada: 'Adresse', email: 'Adresse email', telefone: 'Téléphone' };

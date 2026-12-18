@@ -18,7 +18,7 @@ const NOTA = '<p class="aviso">In case of any discrepancy, the Portuguese versio
 
 /* O telefone com o custo da chamada (DL 59/2021): «rede nacional» é a portuguesa, e quem lê em inglês está muitas vezes
    fora de Portugal. */
-const CHAMADA = { movel: 'call to a Portuguese mobile network', fixo: 'call to a Portuguese landline', gratuita: 'free call' };
+export const CHAMADA = { movel: 'call to a Portuguese mobile network', fixo: 'call to a Portuguese landline', gratuita: 'free call' };
 const telefone = (t) => telefoneNaLingua(t, CHAMADA);
 const ROTULOS = { nome: 'Name:', nif: 'Tax number (NIF):', morada: 'Address:', email: 'Email:', telefone: 'Telephone:' };
 const DADOS_LEGAIS = { nomeComercial: 'Trading name', titular: 'Business owner', nif: 'Tax number (NIF)', morada: 'Address', email: 'Email', telefone: 'Telephone' };

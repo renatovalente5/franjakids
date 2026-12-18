@@ -60,8 +60,11 @@ export function dadosDaLoja(loja, L) {
   };
 }
 
+/** O custo da chamada à frente de um número (DL 59/2021), na língua da tabela { movel, fixo, gratuita }:
+    « <small>(chamada para…)</small>», ou nada quando o tipo de linha não se conhece. */
+export const notaDaChamadaNaLingua = (t, chamada) => { const n = chamada[tipoDeLinha(t)]; return n ? ` <small>(${n})</small>` : ''; };
 /** O telefone com o custo da chamada ao lado (DL 59/2021), na língua da tabela { movel, fixo, gratuita }. */
-export const telefoneNaLingua = (t, chamada) => { const n = chamada[tipoDeLinha(t)]; return `${esc(t)}${n ? ` <small>(${n})</small>` : ''}`; };
+export const telefoneNaLingua = (t, chamada) => `${esc(t)}${notaDaChamadaNaLingua(t, chamada)}`;
 
 /** Quem vende (os termos) e quem trata os dados (a privacidade): os rótulos da língua, já com os dois pontos
     ({ nome, nif, morada, email, telefone }), e o telefone dela. */

@@ -1907,7 +1907,8 @@ await teste('o texto da loja de 21 nov 2026: as perguntas frequentes e os contac
   assert.match(ct, /<p>Estamos aqui para ajudar! <span class="coracao" aria-hidden="true">♡<\/span><\/p>/);
   assert.match(ct, /Tens alguma dúvida sobre os nossos artigos, personalizações ou encomendas\? Entra em contacto connosco\. Teremos todo o gosto em ajudar!/);
   assert.match(ct, /<h2>Email<\/h2><p><a href="mailto:ola@franjakids\.com">ola@franjakids\.com<\/a><\/p>/);
-  assert.match(ct, /<h2>WhatsApp<\/h2><p><a href="https:\/\/wa\.me\/351910000000">\+351 910 000 000<\/a><\/p>/);
+  // o número à vista leva o custo da chamada logo a seguir (DL 59/2021, art. 3.º: junto de CADA número)
+  assert.match(ct, /<h2>WhatsApp<\/h2><p><a href="https:\/\/wa\.me\/351910000000">\+351 910 000 000<\/a> <small>\(chamada para a rede móvel nacional\)<\/small><\/p>/);
   assert.match(ct, /<h2>Instagram<\/h2><p><a href="https:\/\/ig\.me\/m\/franjakids">@franjakids<\/a><\/p>/);
   assert.match(ct, /Respondemos a todas as mensagens com a maior brevidade possível\./);
   assert.match(ct, /<p class="contactos__fecho">Franja Kids — Feito com amor, pensado para os mais pequenos\. <span class="coracao"/);
@@ -1993,6 +1994,12 @@ teste('línguas: as páginas legais em inglês e francês abrem com a nota de qu
     });
   }
   assert.doesNotMatch(pagina('termos/index.html'), /prevalece|In case of any discrepancy/, 'o português não leva a nota');
+});
+teste('línguas: o número do WhatsApp à vista nos Contactos leva o custo da chamada, na língua da página', () => {
+  emProducao('online');
+  assert.ok(pagina('contactos/index.html').includes('<h2>WhatsApp</h2><p><a href="https://wa.me/351910000000">+351 910 000 000</a> <small>(chamada para a rede móvel nacional)</small></p>'), 'contactos');
+  assert.ok(pagina('en/contactos/index.html').includes('<h2>WhatsApp</h2><p><a href="https://wa.me/351910000000">+351 910 000 000</a> <small>(call to a Portuguese mobile network)</small></p>'), 'en/contactos');
+  assert.ok(pagina('fr/contactos/index.html').includes('<h2>WhatsApp</h2><p><a href="https://wa.me/351910000000">+351 910 000 000</a> <small>(appel vers un réseau mobile portugais)</small></p>'), 'fr/contactos');
 });
 teste('línguas: em modo online, as perguntas frequentes em inglês e em francês dizem os meios de pagamento', () => {
   emProducao('online');

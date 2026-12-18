@@ -15,13 +15,22 @@ import { esc, euro, icone, porConfirmar, ligacaoWhatsapp } from './util.mjs';
 import { MEIOS_ONLINE, zonaSobConsulta } from './lib/regras.mjs';
 import { texto, coracao, mensagemInstagram } from './paginas.mjs';
 import { tipografiaFrancesa } from './i18n/frases.mjs';
-import { dadosDaLoja, ligacaoEmail, meiosDePagamento, identificacao, dadosLegais, destinatariosEmPortugues } from './legal/dados.mjs';
-import { paginasLegais as legaisEmIngles } from './legal/en.mjs';
-import { paginasLegais as legaisEmFrances } from './legal/fr.mjs';
+import { dadosDaLoja, ligacaoEmail, meiosDePagamento, identificacao, dadosLegais, destinatariosEmPortugues, notaDaChamadaNaLingua } from './legal/dados.mjs';
+import { paginasLegais as legaisEmIngles, CHAMADA as CHAMADA_EN } from './legal/en.mjs';
+import { paginasLegais as legaisEmFrances, CHAMADA as CHAMADA_FR } from './legal/fr.mjs';
 
 const LEGAIS = { en: legaisEmIngles, fr: legaisEmFrances };
-/* O telefone com o custo da chamada ao lado (DL 59/2021; a forma «Chamada para a rede…» que o Renato usa nos sites). */
-const telefone = (t) => { const n = notaChamada(t, { frase: 'com-a' }); return `${esc(t)}${n ? ` <small>(${n.charAt(0).toLowerCase() + n.slice(1)})</small>` : ''}`; };
+/* O custo da chamada à frente de um número que se vê (DL 59/2021, art. 3.º: junto de CADA número), na língua da página: o
+   português é o da legal-comum (a forma «Chamada para a rede…» que o Renato usa nos sites); o inglês e o francês, os das
+   páginas legais (src/legal/en.mjs e fr.mjs). */
+const notaDaChamada = (t, lingua = 'pt') => {
+  if (lingua === 'en') return notaDaChamadaNaLingua(t, CHAMADA_EN);
+  if (lingua === 'fr') return notaDaChamadaNaLingua(t, CHAMADA_FR);
+  const n = notaChamada(t, { frase: 'com-a' });
+  return n ? ` <small>(${n.charAt(0).toLowerCase() + n.slice(1)})</small>` : '';
+};
+/* O telefone com o custo da chamada ao lado. */
+const telefone = (t) => `${esc(t)}${notaDaChamada(t)}`;
 // as tabelas do português para o que as páginas legais mostram da mesma maneira nas três línguas (src/legal/dados.mjs)
 const ROTULOS = { nome: 'Nome:', nif: 'NIF:', morada: 'Morada:', email: 'Email:', telefone: 'Telefone:' };
 const DADOS_LEGAIS = { nomeComercial: 'Nome comercial', titular: 'Titular da atividade', nif: 'NIF', morada: 'Morada', email: 'Email', telefone: 'Telefone' };
@@ -320,7 +329,7 @@ ${falarNoInstagram}`,
     'Vous avez une question sur nos articles, nos personnalisations ou vos commandes ? Contactez-nous. Nous serons ravis de vous aider !')}</p>
 ${cartoes([
   ['email', 'Email', ligacaoEmail(e)],
-  ...(ligacaoWhatsapp(e.telefone) ? [['whatsapp', 'WhatsApp', `<a href="${ligacaoWhatsapp(e.telefone)}">${esc(e.telefone)}</a>`]] : []),
+  ...(ligacaoWhatsapp(e.telefone) ? [['whatsapp', 'WhatsApp', `<a href="${ligacaoWhatsapp(e.telefone)}">${esc(e.telefone)}</a>${notaDaChamada(e.telefone, L.lingua)}`]] : []),
   ['instagram', 'Instagram', `<a href="${mensagemInstagram(loja)}">@${esc(loja.instagram)}</a>`],
 ], 'cartoes-ajuda--lista')}
 <p>${T('Respondemos a todas as mensagens com a maior brevidade possível.', 'We reply to every message as quickly as we can.', 'Nous répondons à tous les messages dans les meilleurs délais.')}</p>
