@@ -27,10 +27,11 @@ export default {
   'Termos e condições': 'Conditions générales',
   'Política de privacidade': 'Politique de confidentialité',
   '(abre numa nova janela)': '(s’ouvre dans une nouvelle fenêtre)',
-  // o aviso do topo (o Natal de 2026)
+  // o aviso do topo (os envios em pausa no Natal de 2026)
+  'As encomendas feitas a partir de 19 de dezembro só são enviadas a partir de 4 de janeiro.': 'Les commandes passées à partir du 19 décembre ne seront expédiées qu’à partir du 4 janvier.',
+  'Envios em pausa': 'Envois en pause',
+  'Boas Festas e um Feliz Ano Novo!': 'Joyeuses fêtes et bonne année\u00a0!',
   'Aviso': 'Avis',
-  'Encomendas de Natal até dia 13 de dezembro. Depois, fala connosco pelo {whatsapp} ou {instagram}.': 'Commandes de Noël jusqu’au 13 décembre. Ensuite, écrivez-nous sur {whatsapp} ou {instagram}.',
-  'Encomendas de Natal até dia 13 de dezembro. Depois, fala connosco pelo {instagram}.': 'Commandes de Noël jusqu’au 13 décembre. Ensuite, écrivez-nous sur {instagram}.',
   'Instagram da Franja Kids': 'Franja Kids sur Instagram',
   'Enviar uma mensagem': 'Envoyer un message',
   'Sobre Nós': 'À propos de nous',

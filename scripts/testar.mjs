@@ -737,40 +737,47 @@ await teste('línguas: acertos do inglês e do francês nos dicionários (Delive
   assert.match(FR['Este aviso só se manda uma vez: o teu pedido já foi apagado.'], /^Cette alerte n’est envoyée/);
 });
 
-/* O AVISO DO TOPO (o Natal, pedido do Samuel a 5 dez 2026): «as encomendas para o Natal… devem ser feitas o mais tardar
-   até ao dia 13 e as encomendas após esse dia, entrar em contacto directamente connosco ou pelo whatsapp ou pelo
-   Instagram». Acaba sozinho à meia-noite de 25 dez em Lisboa (UTC no inverno). */
-const FIM_DO_AVISO = Date.parse('2026-12-25T00:00:00Z');
-await teste('aviso do topo (o Natal, 5 dez 2026): a frase nas três línguas, o WhatsApp e o Instagram em separador novo, e nada a partir de 25 dez', async () => {
+/* O AVISO DO TOPO. O 1.º (o Samuel a 5 dez 2026) era o do Natal: encomendas até 13 dez, depois pelo WhatsApp ou o
+   Instagram. O 2.º (o Samuel a 19 dez 2026): «colocar no site um aviso que todas as encomendas efectuadas a partir de
+   hoje só serão expedidas a partir do dia 04 de Janeiro… Uma cena do género do print» (o print: a janela da devir.pt,
+   uma caixa ao meio com o logótipo, o aviso, as Boas Festas e um X). A faixa fica por cima do topo em todas as páginas;
+   a janela abre à entrada, uma vez por separador. Acabam sozinhas à meia-noite de 4 jan 2027 em Lisboa (UTC no
+   inverno). */
+const FIM_DO_AVISO = Date.parse('2027-01-04T00:00:00Z');
+await teste('aviso do topo (envios em pausa, 19 dez 2026): a faixa e a janela nas três línguas, e nada a partir de 4 jan', async () => {
   const { avisoDoTopo, AVISO_ATE } = await import('../src/layout.mjs');
   const { criarContextoDeLingua } = await import('../src/i18n/contexto.mjs');
   assert.equal(AVISO_ATE, FIM_DO_AVISO);
-  const antes = FIM_DO_AVISO - 1;
-  const ensaio = lerEnsaio('loja.json');
-  const loja = { ...ensaio, empresa: { ...ensaio.empresa, telefone: '+351 910 403 325' } };
-  const aviso = (l, o = loja, agora = antes) => avisoDoTopo(criarContextoDeLingua(l), o, agora);
-  // o que se lê: a frase, sem as etiquetas nem o «abre numa nova janela» do leitor de ecrã
-  const frase = (h) => h.match(/<p class="contentor">([\s\S]*?)<\/p>/)[1].replace(/<span class="so-leitor">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '');
-  const pt = aviso('pt');
-  assert.match(pt, /^<div class="aviso-topo" role="region" aria-label="Aviso"><p class="contentor">/);
-  assert.equal(frase(pt), 'Encomendas de Natal até dia 13 de dezembro. Depois, fala connosco pelo WhatsApp ou Instagram.');
-  assert.equal(frase(aviso('en')), 'Christmas orders by 13 December. After that, talk to us on WhatsApp or Instagram.');
-  assert.equal(frase(aviso('fr')), 'Commandes de Noël jusqu’au 13 décembre. Ensuite, écrivez-nous sur WhatsApp ou Instagram.');
-  assert.match(aviso('en'), /aria-label="Notice"/);
-  // as ligações vão para fora: a conversa do WhatsApp com o telemóvel da loja e a do Instagram, num separador novo, e o
-  // leitor de ecrã ouve-o na língua da página
-  assert.ok(pt.includes('<a href="https://wa.me/351910403325" target="_blank" rel="noopener noreferrer">WhatsApp<span class="so-leitor"> (abre numa nova janela)</span></a>'), pt);
-  assert.ok(pt.includes('<a href="https://ig.me/m/franjakids" target="_blank" rel="noopener noreferrer">Instagram<span class="so-leitor"> (abre numa nova janela)</span></a>'), pt);
-  assert.ok(aviso('en').includes('<span class="so-leitor"> (opens in a new window)</span>'));
-  // sem um telemóvel com WhatsApp, só o Instagram
-  const semWhatsapp = aviso('pt', { ...ensaio, empresa: { ...ensaio.empresa, telefone: null } });
-  assert.equal(frase(semWhatsapp), 'Encomendas de Natal até dia 13 de dezembro. Depois, fala connosco pelo Instagram.');
-  assert.doesNotMatch(semWhatsapp, /wa\.me/);
-  // o site só se constrói quando alguém publica: uma página feita antes do fim e aberta depois tira o aviso logo
-  assert.ok(pt.endsWith(`</p></div>\n<script>if(Date.now()>=${FIM_DO_AVISO})document.currentScript.previousElementSibling.remove()</script>\n`), pt);
-  // a partir da meia-noite de 25 dez em Lisboa, nada
-  assert.equal(aviso('pt', loja, FIM_DO_AVISO), '');
-  assert.equal(aviso('fr', loja, FIM_DO_AVISO + 86400000), '');
+  const loja = lerEnsaio('loja.json');
+  const aviso = (l, agora = FIM_DO_AVISO - 1) => avisoDoTopo(criarContextoDeLingua(l), loja, agora);
+  const TEXTOS = {
+    pt: { aviso: 'Aviso', frase: 'As encomendas feitas a partir de 19 de dezembro só são enviadas a partir de 4 de janeiro.', titulo: 'Envios em pausa', festas: 'Boas Festas e um Feliz Ano Novo!', fechar: 'Fechar', continuar: 'Continuar a ver' },
+    en: { aviso: 'Notice', frase: 'Orders placed from 19 December will only be shipped from 4 January.', titulo: 'Shipping paused', festas: 'Happy holidays and a happy New Year!', fechar: 'Close', continuar: 'Keep browsing' },
+    fr: { aviso: 'Avis', frase: 'Les commandes passées à partir du 19 décembre ne seront expédiées qu’à partir du 4 janvier.', titulo: 'Envois en pause', festas: 'Joyeuses fêtes et bonne année !', fechar: 'Fermer', continuar: 'Continuer vos achats' },
+  };
+  for (const [l, x] of Object.entries(TEXTOS)) {
+    const h = aviso(l);
+    // a faixa por cima do topo
+    assert.ok(h.startsWith(`<div class="aviso-topo" role="region" aria-label="${x.aviso}"><p class="contentor">${x.frase}</p></div>\n`), `${l}: ${h}`);
+    // a janela: o título e a frase dão-lhe o nome e a descrição; o X e o botão fecham-na (o data-fechar dos diálogos)
+    const j = h.match(/<dialog class="caixa aviso-janela"[^]*?<\/dialog>/)?.[0];
+    assert.ok(j, `${l}: a janela`);
+    assert.ok(j.startsWith('<dialog class="caixa aviso-janela" id="aviso-janela" aria-labelledby="aviso-janela-titulo" aria-describedby="aviso-janela-texto" data-aviso-janela>'), j);
+    assert.ok(j.includes(`<button class="redondo aviso-janela__fechar" type="button" data-fechar aria-label="${x.fechar}">`), j);
+    assert.match(j, /<picture class="logotipo aviso-janela__logo">/);
+    assert.ok(j.includes(`<h2 id="aviso-janela-titulo">${x.titulo}</h2>`), j);
+    assert.ok(j.includes(`<p id="aviso-janela-texto">${x.frase}</p>`), j);
+    assert.ok(j.includes(`<p>${x.festas}</p>`), j);
+    assert.ok(j.includes(`<button class="botao botao--cheio" type="button" data-fechar autofocus>${x.continuar}</button>`), j);
+    // o do Natal saiu
+    assert.doesNotMatch(h, /13 de dezembro|13 December|13 décembre|wa\.me|ig\.me/);
+    // o site só se constrói quando alguém publica: uma página feita antes do fim e aberta depois tira a faixa e a janela
+    // logo (o script em linha a seguir a elas, antes do primeiro desenho)
+    assert.ok(h.endsWith(`</dialog>\n<script>if(Date.now()>=${FIM_DO_AVISO}){const s=document.currentScript;s.previousElementSibling.remove();s.previousElementSibling.remove()}</script>\n`), h);
+  }
+  // a partir da meia-noite de 4 jan em Lisboa, nada
+  assert.equal(aviso('pt', FIM_DO_AVISO), '');
+  assert.equal(aviso('fr', FIM_DO_AVISO + 86400000), '');
 });
 
 console.log('construções');
@@ -792,11 +799,13 @@ teste('pré-visualização: constrói, noindex em todas as páginas (o robots.tx
     assert.ok(optIn > -1 && optIn < h.indexOf('rel="stylesheet"'), `${f}: o @view-transition em linha antes das folhas`);
   }
 });
-teste('pré-visualização: o aviso do topo em todas as páginas, nas três línguas, logo a seguir ao «Saltar» e antes do topo (até 25 dez)', () => {
+teste('pré-visualização: o aviso do topo (a faixa e a janela) em todas as páginas, nas três línguas, logo a seguir ao «Saltar» e antes do topo (até 4 jan)', () => {
   for (const [f, h] of paginas()) {
     const i = h.indexOf('<div class="aviso-topo"');
-    if (Date.now() >= FIM_DO_AVISO) { assert.equal(i, -1, f); continue; }
-    assert.ok(i > h.indexOf('<a class="saltar"') && i < h.indexOf('<header class="topo">'), f);
+    const j = h.indexOf('<dialog class="caixa aviso-janela"');
+    if (Date.now() >= FIM_DO_AVISO) { assert.equal(i, -1, f); assert.equal(j, -1, f); continue; }
+    assert.ok(i > h.indexOf('<a class="saltar"') && i < j && j < h.indexOf('<header class="topo">'), f);
+    assert.equal(h.split('data-aviso-janela').length, 2, `${f}: uma janela só`);
   }
 });
 teste('pré-visualização: cada imagem e ligação a recursos que as páginas pedem existe no _site', () => {

@@ -1,7 +1,7 @@
 // O esqueleto de todas as páginas: cabeça, topo, rodapé e a gaveta do carrinho.
 import { livroReclamacoes } from '../legal-comum/index.mjs';
 import { readdirSync } from 'node:fs';
-import { url, absoluto, esc, icone, logotipo, fotoJpg, ligacaoWhatsapp, PRODUCAO, FOTOS, RAIZ } from './util.mjs';
+import { url, absoluto, esc, icone, logotipo, fotoJpg, PRODUCAO, FOTOS, RAIZ } from './util.mjs';
 import { TITULO_INICIO, VERIFICACOES } from './seo.mjs';
 import { LINGUAS, PREFIXO, HTML_LANG, OG_LOCALE } from './i18n/frases.mjs';
 
@@ -76,22 +76,32 @@ const seletorDeLinguas = (L, caminho) => `<nav class="linguas" aria-label="${esc
   + `<ul class="linguas__lista" translate="no">${LINGUAS.map((l) => `<li><a href="${url(PREFIXO[l] + caminho)}"${l === L.lingua ? ' aria-current="true"' : ''} hreflang="${HTML_LANG[l]}" lang="${HTML_LANG[l]}">${NOMES_DAS_LINGUAS[l]}${l === L.lingua ? icone('certo', 'icone icone--pequeno') : ''}</a></li>`).join('')}</ul>`
   + '</details></nav>';
 
-/* O AVISO DO TOPO (o Natal de 2026, pedido do Samuel a 5 dez): uma faixa por cima do topo, em todas as páginas, que sai
-   com a página a descer. Acaba à meia-noite de 25 dez em Lisboa (que no inverno é UTC). Muda-se a pedido, aqui: não
-   está no painel, porque é um aviso que só muda uma vez. O site só se constrói quando alguém publica, por isso uma
-   página feita antes do fim e aberta depois tira o aviso logo (o script em linha a seguir a ele, antes do primeiro
-   desenho). As ligações vão para fora (o WhatsApp do telemóvel da loja e a mensagem do Instagram): separador novo. */
-export const AVISO_ATE = Date.parse('2026-12-25T00:00:00Z');
+/* O AVISO DO TOPO. O 1.º (o Samuel a 5 dez 2026) era o do Natal: encomendas até 13 dez. O de agora (o Samuel a 19 dez
+   2026): as encomendas feitas a partir de 19 dez só seguem a partir de 4 jan, numa janela «do género do print» (a da
+   devir.pt: uma caixa ao meio, à entrada, com o logótipo, o aviso, as Boas Festas e um X).
+   - A faixa fica por cima do topo em todas as páginas (sai com a página a descer). Assim o aviso também está no
+     carrinho e no finalizar, depois de a janela fechar.
+   - A janela abre à entrada, uma vez por separador (o site.js, «A janela do aviso»). Fecha no X, no botão, no Esc e num
+     clique fora (o data-fechar e o clique fora são os de todos os diálogos).
+   Acabam à meia-noite de 4 jan 2027 em Lisboa (que no inverno é UTC). Muda-se a pedido, aqui: não está no painel,
+   porque é um aviso que só muda de longe a longe. O site só se constrói quando alguém publica, por isso uma página
+   feita antes do fim e aberta depois tira a faixa e a janela logo (o script em linha a seguir a elas, antes do
+   primeiro desenho e antes do site.js). */
+export const AVISO_ATE = Date.parse('2027-01-04T00:00:00Z');
 export function avisoDoTopo(L, loja, agora = Date.now()) {
   if (agora >= AVISO_ATE) return '';
-  const fora = (href, nome) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${nome}<span class="so-leitor"> ${esc(L.t('(abre numa nova janela)'))}</span></a>`;
-  const whatsapp = ligacaoWhatsapp(loja.empresa?.telefone);
-  const instagram = fora(`https://ig.me/m/${loja.instagram}`, 'Instagram');
-  const frase = whatsapp
-    ? L.t('Encomendas de Natal até dia 13 de dezembro. Depois, fala connosco pelo {whatsapp} ou {instagram}.', { whatsapp: fora(whatsapp, 'WhatsApp'), instagram })
-    : L.t('Encomendas de Natal até dia 13 de dezembro. Depois, fala connosco pelo {instagram}.', { instagram });
-  return `<div class="aviso-topo" role="region" aria-label="${esc(L.t('Aviso'))}"><p class="contentor">${frase}</p></div>
-<script>if(Date.now()>=${AVISO_ATE})document.currentScript.previousElementSibling.remove()</script>
+  const t = L.t;
+  const frase = esc(t('As encomendas feitas a partir de 19 de dezembro só são enviadas a partir de 4 de janeiro.'));
+  return `<div class="aviso-topo" role="region" aria-label="${esc(t('Aviso'))}"><p class="contentor">${frase}</p></div>
+<dialog class="caixa aviso-janela" id="aviso-janela" aria-labelledby="aviso-janela-titulo" aria-describedby="aviso-janela-texto" data-aviso-janela>
+  <button class="redondo aviso-janela__fechar" type="button" data-fechar aria-label="${esc(t('Fechar'))}">${icone('fechar')}</button>
+  ${logotipo(132, 'logotipo aviso-janela__logo')}
+  <h2 id="aviso-janela-titulo">${esc(t('Envios em pausa'))}</h2>
+  <p id="aviso-janela-texto">${frase}</p>
+  <p>${esc(t('Boas Festas e um Feliz Ano Novo!'))}</p>
+  <button class="botao botao--cheio" type="button" data-fechar autofocus>${esc(t('Continuar a ver'))}</button>
+</dialog>
+<script>if(Date.now()>=${AVISO_ATE}){const s=document.currentScript;s.previousElementSibling.remove();s.previousElementSibling.remove()}</script>
 `;
 }
 

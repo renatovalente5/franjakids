@@ -282,6 +282,17 @@
     });
   });
 
+  // ── A janela do aviso (o Samuel a 19 dez 2026): à entrada, uma vez por separador ──
+  /* O layout escreve-a até ao fim do aviso, e uma página feita antes e aberta depois tira-a antes de este ficheiro
+     correr. Fecha como os outros diálogos (o X, o botão, o Esc, um clique fora). Sem armazenamento não se sabe se já
+     se viu: não abre, e fica a faixa por cima do topo. */
+  const janela = $('[data-aviso-janela]');
+  if (janela) {
+    let vista = true;
+    try { const antes = sessionStorage.getItem('franja:aviso-envios'); sessionStorage.setItem('franja:aviso-envios', '1'); vista = antes === '1'; } catch { /* sem armazenamento */ }
+    if (!vista) janela.showModal();
+  }
+
   // ── As pastilhas das listas ──
   // a da página onde se está fica à vista na fila dela (no telemóvel as filas rolam para o lado)
   const filtros = $('[data-filtros]');

@@ -78,6 +78,14 @@ h1, h2, h3 { font-weight: 400; }
 .aviso-topo { background: var(--pessego); color: var(--tinta); font-size: .875rem; line-height: 1.45; text-align: center; }
 .aviso-topo p { padding-block: 10px; text-wrap: balance; }
 .aviso-topo a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* A janela do aviso (19 dez 2026, «do género do print» da devir.pt): a caixa ao meio, com o logótipo e um X */
+.aviso-janela { padding-top: 40px; text-align: center; }
+.aviso-janela__fechar { position: absolute; top: 10px; right: 10px; }
+.aviso-janela__fechar:hover { background: var(--fundo); }
+.aviso-janela__logo { display: block; width: 132px; margin: 0 auto 20px; }
+.aviso-janela__logo img { width: 100%; height: auto; }
+.aviso-janela h2, .aviso-janela p { text-wrap: balance; }
+.aviso-janela .botao { width: 100%; }
 /* O seletor das línguas, «EN ⌄» (um <details>): o botão é uma pílula como o «Procurar»; a lista, o cartão do menu do
    computador, pendurada ao centro do botão. */
 .linguas { position: relative; margin-right: 2px; }
