@@ -153,7 +153,8 @@ ${identificacao(e, ROTULOS, telefone)}
   <li><strong>Orders:</strong> name, email, mobile number, tax number (NIF, if you give it), address and the personalisation text, to make, send and invoice the order (performance of the contract and tax obligations).${mao ? ' For collection in person, the mobile number is also used to arrange collection via WhatsApp.' : ''} We keep orders for 10 years, as tax law requires; the personalisation text is deleted at the end of the guarantee period.</li>
   <li><strong>Stock alerts:</strong> the email you leave on the page of a sold-out item, so that we can let you know once when it is back (at your request). We delete it after the alert, or after 6 months.</li>
   <li><strong>Messages:</strong> what you write to us by message or email, so that we can reply (12 months).</li>
-  <li><strong>Cart:</strong> kept only in your browser (local storage), so that you don’t lose it between pages.${online ? ' While you pay on the Stripe page, the checkout details are also kept only in this browser tab, so that they come back into the fields if you go back; they are removed when the order is placed or the tab is closed.' : ''} We don’t use cookies or analytics.</li>
+  <li><strong>Cart:</strong> kept only in your browser (local storage), so that you don’t lose it between pages.${online ? ' While you pay on the Stripe page, the checkout details are also kept only in this browser tab, so that they come back into the fields if you go back; they are removed when the order is placed or the tab is closed.' : ''} We don’t use cookies.</li>
+  <li><strong>Visits:</strong> to know how many there are, we count the pages viewed on the website itself, without storing anything in your browser or keeping your IP address: only the page, where the visit came from (for example, Google) and the country (legitimate interest).</li>
 </ul>
 <h2>Who we share it with</h2>
 ${destinatariosNaLingua(config, DESTINATARIOS)}
