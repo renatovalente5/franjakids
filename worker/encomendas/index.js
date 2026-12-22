@@ -41,6 +41,8 @@ import { emailValido } from '../../src/lib/regras.mjs';
 export { Encomenda, Contador } from './objecto.js';
 export { Cupoes } from './cupoes.js';
 export { Avisos } from './avisos.js';
+// O que o painel da R-Digital lê: só totais (resumo.js).
+export { Resumo } from './resumo.js';
 
 const JANELA_DE_REENTREGA_SEGUNDOS = 3600;   // até quando vale pedir à Stripe que reentregue
 // Os avisos ao cliente sem pagamento, com o travão por endereço (podeAvisarCliente).
