@@ -56,7 +56,7 @@ test('modo «encomenda»: regista, devolve o número e a chave, e grava a encome
   assert.equal(r.json.encomenda.slice(3, 11), new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date(em)).replace(/-/g, ''));
   // Os metadados da chave, de que a lista do painel vive.
   const m = env.ORDERS.dados.get(`order:${r.json.encomenda}`).metadata;
-  assert.deepEqual(m, { estado: 'registada', modo: 'encomenda', entrega: 'mao', total_cents: 1990, criada_em: em, actualizada_em: em, nome: 'Maria Fernanda Silva', telefone: '912 345 678', email: 'maria@exemplo.pt', linhas: [['Babygrow', 1]] });
+  assert.deepEqual(m, { estado: 'registada', modo: 'encomenda', entrega: 'mao', total_cents: 1990, criada_em: em, actualizada_em: em, nome: 'Maria Fernanda Silva', telefone: '912 345 678', email: 'maria@exemplo.pt', linhas: [['Babygrow', 1, 'babygrow-com-nome']] });
   assert.equal(env.ORDERS.escritas, 1, 'uma escrita só');
   assert.equal(rede.resend().length, 0, 'sem RESEND_API_KEY não se manda nada');
 });

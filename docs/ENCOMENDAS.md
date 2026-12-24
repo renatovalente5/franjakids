@@ -206,8 +206,9 @@ Guia os emails ao cliente, a página da Stripe (`locale`: `pt`, `en-GB`, `fr`) e
 
 - `GET /painel/encomendas?estado=<…>&desde=<AAAA-MM-DD>&ate=<…>&q=<texto>` → `{ encomendas: [resumo…] }`,
   as mais recentes primeiro (resumo: `encomenda, estado, modo, entrega, total_cents, cliente.nome,
-  cliente.telefone, criada_em, actualizada_em, linhas: [{ nome, qtd }]`). `q` procura no id, no
-  nome, no email e no telefone (sem acentos nem maiúsculas). Até 200; o resto por `?pagina=`.
+  cliente.telefone, criada_em, actualizada_em, linhas: [{ nome, qtd, produto? }]`; o `produto` é o
+  slug, e falta nas encomendas mais antigas). `q` procura no id, no nome, no email e no telefone (sem
+  acentos nem maiúsculas). Até 200; o resto por `?pagina=`.
 - `GET /painel/encomendas/<id>` → a encomenda inteira.
 - `POST /painel/encomendas/<id>/estado` `{ "estado": "enviada", "nota": "CTT RR123…", "por": "email da dona" }`
   → a encomenda inteira depois de mudar. Só as transições do painel (tabela acima); outra, 409.

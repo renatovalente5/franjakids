@@ -3,7 +3,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../index.js';
-import { razaoParaNao, TRANSICOES_PAINEL, ESTADOS, metadadosDe, gravarEncomenda } from '../encomenda.js';
+import { razaoParaNao, TRANSICOES_PAINEL, ESTADOS, metadadosDe, resumoDeMetadados, gravarEncomenda } from '../encomenda.js';
 import { catalogoDeEnsaio, envFalso, redeFalsa, TEXTOS, pedir, pedidoValido, clienteValido, moradaValida, registar, bearer, ORIGEM } from './ajuda.mjs';
 
 let rede;
@@ -140,7 +140,7 @@ test('a lista do painel: as mais recentes primeiro, com o resumo, e os filtros p
   const resumo = lista.json.encomendas[1];
   assert.deepEqual(Object.keys(resumo).sort(), ['actualizada_em', 'cliente', 'criada_em', 'encomenda', 'entrega', 'estado', 'linhas', 'modo', 'total_cents']);
   assert.deepEqual(resumo.cliente, { nome: 'José Antão', telefone: '911111111' });
-  assert.deepEqual(resumo.linhas, [{ nome: 'Babygrow', qtd: 1 }]);
+  assert.deepEqual(resumo.linhas, [{ nome: 'Babygrow', qtd: 1, produto: 'babygrow-com-nome' }]);
   assert.equal(resumo.estado, 'registada');
   assert.equal(resumo.entrega, 'mao');
   assert.equal(lista.json.encomendas[0].entrega, 'continente');
@@ -172,6 +172,18 @@ test('os metadados da chave cabem em 1 024 BYTES (não caracteres), mesmo com no
   assert.ok(m.mais > 0, 'diz quantas linhas ficaram de fora');
   assert.equal(m.linhas.length + m.mais, 50);
   assert.equal(metadadosDe({ ...enc, linhas: [{ nome: 'Babygrow', qtd: 1 }] }).mais, undefined, 'quando cabe tudo, não há «mais»');
+});
+
+test('a lista do painel diz que produto é cada linha (é dele a fotografia); numa encomenda antiga, só o nome', async () => {
+  rede = redeFalsa({ catalogo: catalogoDeEnsaio() });
+  const env = envFalso();
+  const { encomenda } = await registar(worker, env);
+  const r = await pedir(worker, env, 'GET', '/painel/encomendas', { cabecalhos: bearer() });
+  const ficha = await pedir(worker, env, 'GET', `/painel/encomendas/${encomenda}`, { cabecalhos: bearer() });
+  assert.deepEqual(r.json.encomendas[0].linhas, ficha.json.linhas.map((l) => ({ nome: l.nome, qtd: l.qtd, produto: l.produto })));
+  assert.ok(r.json.encomendas[0].linhas[0].produto, 'o produto vem escrito');
+  assert.deepEqual(resumoDeMetadados('order:FK-20261109-7K2Q9M', { estado: 'paga', linhas: [['Babygrow', 1]] }).linhas, [{ nome: 'Babygrow', qtd: 1 }]);
+  assert.deepEqual(metadadosDe({ linhas: [{ nome: 'Babygrow', qtd: 2 }] }).linhas, [['Babygrow', 2]], 'sem produto, não fica um texto vazio');
 });
 
 test('a ficha do painel traz a encomenda inteira; um id que não existe, 404', async () => {
