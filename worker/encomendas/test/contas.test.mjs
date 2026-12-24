@@ -106,9 +106,14 @@ test('cada produto que o site vende hoje encomenda-se no Worker, com o preço da
     const p = base.produtos[id];
     const ps = p.personalizacao;
     const linha = { produto: id, opcoes: {}, personalizar: false, texto: ps && ps.obrigatoria ? 'Ana' : '' };
-    if (p.tamanhos.length) linha.tamanho = p.tamanhos[0];
-    if (p.cores.length) linha.cor = p.cores[0].nome;
-    let esperado = Math.round(p.preco * 100);
+    // o primeiro que se pode comprar: a loja marca tamanhos e cores esgotados, e esses o Worker recusa
+    if (p.tamanhos.length) linha.tamanho = p.tamanhos.find((t) => !(p.tamanhosEsgotados || []).includes(t));
+    if (p.cores.length) linha.cor = (p.cores.find((c) => !c.esgotado) || {}).nome;
+    if (p.esgotado || (p.tamanhos.length && !linha.tamanho) || (p.cores.length && !linha.cor)) {
+      recusa(() => contas(c2, [{ ...linha, qtd: 1 }], MAO));
+      continue;
+    }
+    let esperado = Math.round((p.preco + ((p.suplementosTamanho || {})[linha.tamanho] || 0)) * 100);
     for (const g of p.opcoes) esperado += Math.round(((g.valores.find((v) => !v.suplemento) || g.valores[0]).suplemento || 0) * 100);
     for (let qtd = 1; qtd <= 20; qtd++) {
       const r = contas(c2, [{ ...linha, qtd }], MAO);
