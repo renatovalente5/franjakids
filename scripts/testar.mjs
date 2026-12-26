@@ -14,6 +14,7 @@
 // pode parar a publicação neste passo (memória testes-do-site-com-conteudo-de-ensaio). Um problema no
 // conteúdo verdadeiro pára no passo seguinte, o do gerador, que escreve as razões para o painel (::error).
 import assert from 'node:assert/strict';
+import { conferirAssinatura } from '../src/assinatura-r-digital.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -794,6 +795,7 @@ teste('pré-visualização: constrói, noindex em todas as páginas (o robots.tx
   for (const [f, h] of paginas()) {
     assert.match(h, /name="robots" content="noindex/, f);
     assert.doesNotMatch(h, /undefined|NaN|\[object Object\]/, f);
+    assert.deepEqual(conferirAssinatura(h), [], f);
     // a passagem entre páginas: o opt-in em linha e ANTES da primeira folha (numa folha, o Chrome abortava-a às vezes)
     const optIn = h.indexOf('@view-transition { navigation: auto; }');
     assert.ok(optIn > -1 && optIn < h.indexOf('rel="stylesheet"'), `${f}: o @view-transition em linha antes das folhas`);

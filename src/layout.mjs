@@ -4,6 +4,7 @@ import { readdirSync } from 'node:fs';
 import { url, absoluto, esc, icone, logotipo, fotoJpg, PRODUCAO, FOTOS, RAIZ } from './util.mjs';
 import { TITULO_INICIO, VERIFICACOES } from './seo.mjs';
 import { LINGUAS, PREFIXO, HTML_LANG, OG_LOCALE } from './i18n/frases.mjs';
+import { assinatura } from './assinatura-r-digital.mjs';
 
 /* O que diz aos motores de busca: na pré-visualização (sem --producao), nada entra (noindex, nofollow, e o
    robots.txt fecha tudo); em produção entra tudo menos as páginas com `indexar: false` (noindex, follow: o
@@ -219,5 +220,6 @@ export function rodape(loja, menu = [], L) {
       <li>${livro(L)}</li>
     </ul>
   </div>
+  ${assinatura({ lingua: L.lingua })}
 </footer>`;
 }

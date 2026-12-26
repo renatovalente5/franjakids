@@ -267,7 +267,7 @@ h1, h2, h3 { font-weight: 400; }
 @media (min-width: 1024px) { .insta { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; } }
 
 /* Rodapé claro, com a orla recortada como a franja do logótipo */
-.rodape { position: relative; margin-top: 56px; padding-block: 44px 24px; background: var(--superficie); }
+.rodape { position: relative; margin-top: 56px; padding-top: 44px; background: var(--superficie); }
 .rodape::before { content: ""; position: absolute; left: 0; right: 0; top: -13px; height: 14px; background: radial-gradient(circle at 13px 14px, var(--superficie) 12.5px, transparent 13px) repeat-x left top / 26px 14px; }
 .rodape__grelha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
 .rodape__marca { grid-column: 1 / -1; }
@@ -283,6 +283,7 @@ h1, h2, h3 { font-weight: 400; }
 .rodape__legal ul { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .rodape__legal a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; text-decoration: none; }
 .rodape__legal a:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
+.assinatura-rd { margin-top: 24px; color: var(--tinta-suave); font-size: .875rem; }
 @media (min-width: 768px) { .rodape__grelha { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); } .rodape__marca { grid-column: auto; } }
 
 /* ── Loja ── */
@@ -651,3 +652,19 @@ dialog::backdrop { background: rgb(46 30 22 / .35); }
 /* o topo ganha uma sombra quando a página desce (a linha por baixo no cimo da página esteve no ar a 1 dez 2026, e o Renato pediu para a tirar) */
 .topo { transition: box-shadow .25s; }
 .rolou .topo { box-shadow: 0 1px 0 var(--linha), 0 12px 28px -22px rgb(74 52 40 / .45); }
+
+/* ——— assinatura-r-digital 1.2.0: vem de ~/Websites/_ferramentas/assinatura-r-digital; atualiza-se com o instalar.mjs de lá ——— */
+/* A cor e o tamanho das letras são os do «©» de cada site: dão-se em .assinatura-rd, na folha dele. O fundo é um véu por cima da cor do rodapé. */
+.assinatura-rd { display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); text-transform: none; white-space: nowrap; background: rgb(0 0 0 / .05); background: color-mix(in srgb, currentColor 9%, transparent); }
+.assinatura-rd--escuro { background: rgb(0 0 0 / .22); }
+.assinatura-rd--preto { background: rgb(255 255 255 / .08); }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { display: inline-flex; align-items: baseline; column-gap: .5em; min-height: 48px; margin: 0; padding: 0 16px; color: inherit; font: inherit; line-height: 1.4; letter-spacing: inherit; text-decoration: none; }
+.assinatura-rd.assinatura-rd .assinatura-rd__logotipo { flex: none; width: 76.4px; height: 16px; margin: 15px 0 0; overflow: visible; color: inherit; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao:focus-visible { outline-offset: -6px; }
+/* só no iPhone, posta pelo assinatura.js: a cor da faixa segue por trás da barra do Safari */
+.assinatura-rd { isolation: isolate; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { position: relative; z-index: 1; } /* as letras ficam por cima da tira */
+.assinatura-rd__tira { position: fixed; right: 0; bottom: 0; left: 0; height: 8px; visibility: hidden; pointer-events: none; }
+@media print { .assinatura-rd__tira { display: none; } }
+@media (hover: hover) { .assinatura-rd .assinatura-rd__ligacao:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
+/* ——— fim da assinatura-r-digital ——— */
