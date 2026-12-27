@@ -1,20 +1,20 @@
 {
   "_": "O hash (hashDoTexto: sha256, 12 caracteres) do texto português, sem as etiquetas, de cada página legal, construída com o conteúdo de ensaio e o legal() do scripts/testar.mjs em cada cenário. As traduções de src/legal/en.mjs e fr.mjs seguem este texto: quando o teste da guarda diz que mudou, rever as duas e copiar para aqui os hashes que ele escreve.",
   "encomenda": {
-    "/termos/": "55f9822039e3",
-    "/privacidade/": "8e120c366849",
+    "/termos/": "b885eba866d8",
+    "/privacidade/": "5840886dbe2f",
     "/trocas-e-devolucoes/": "505bcaacab2c",
     "/informacoes-legais/": "05c92b33d9a8"
   },
   "online": {
-    "/termos/": "68920fee111b",
-    "/privacidade/": "54f8b87c2c5b",
+    "/termos/": "e32e11566929",
+    "/privacidade/": "5ea73546873b",
     "/trocas-e-devolucoes/": "cec8a626f282",
     "/informacoes-legais/": "2e715374e345"
   },
   "sem-levantamento": {
-    "/termos/": "881cc7620679",
-    "/privacidade/": "8faef6ad7bf9",
+    "/termos/": "a33dfc322ae0",
+    "/privacidade/": "600d1e0aa896",
     "/trocas-e-devolucoes/": "c4aedb443220",
     "/informacoes-legais/": "a50cf5efbe60"
   }

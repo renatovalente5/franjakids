@@ -134,7 +134,7 @@ ${identificacao(e, ROTULOS, telefone)}
 <li>${online
     ? 'Dès que le paiement est reçu, vous recevez par email la confirmation de la commande, avec le récapitulatif, les conditions de rétractation et le lien vers les conditions générales.'
     : 'Vous recevez aussitôt par email le récapitulatif de la commande, avec les conditions de rétractation et le lien vers les conditions générales, puis un autre email lorsque le paiement est reçu.'}</li>
-<li>Le contrat est conclu en portugais, en anglais ou en français. Nous conservons la commande et la confirmation pendant 10 ans, et vous pouvez nous en demander une copie à tout moment.</li>
+<li>Le contrat est conclu en portugais, en anglais ou en français. Nous conservons la commande et la confirmation aussi longtemps que la loi l’exige, et vous pouvez nous en demander une copie à tout moment.</li>
 <li>Les conditions générales peuvent être enregistrées et imprimées : <a href="${L.url('/termos/')}">conditions générales</a>.</li>
 </ol>
 <h2>3. Prix et paiement</h2>
@@ -161,7 +161,7 @@ ${NOTA}
 ${identificacao(e, ROTULOS, telefone)}
 <h2>Quelles données et pourquoi</h2>
 <ul>
-  <li><strong>Commandes :</strong> nom, adresse email, numéro de portable, numéro fiscal (NIF, si vous le donnez), adresse et texte de la personnalisation, pour fabriquer, expédier et facturer la commande (exécution du contrat et obligations fiscales).${mao ? ' Pour le retrait en main propre, le numéro de portable sert aussi à convenir du retrait par WhatsApp.' : ''} Nous conservons les commandes 10 ans, comme l’exige la loi fiscale ; le texte de la personnalisation est effacé à la fin de la garantie.</li>
+  <li><strong>Commandes :</strong> nom, adresse email, numéro de portable, numéro fiscal (NIF, si vous le donnez), adresse et texte de la personnalisation, pour fabriquer, expédier et facturer la commande (exécution du contrat et obligations fiscales).${mao ? ' Pour le retrait en main propre, le numéro de portable sert aussi à convenir du retrait par WhatsApp.' : ''} Nous conservons les commandes aussi longtemps que la loi l’exige et les factures 10 ans ; le texte de la personnalisation est effacé à la fin de la garantie.</li>
   <li><strong>Alertes de stock :</strong> l’adresse email que vous laissez sur la page d’un article épuisé, pour vous prévenir une fois de son retour (à votre demande). Nous la supprimons après l’alerte, ou au bout de 6 mois.</li>
   <li><strong>Messages :</strong> ce que vous nous écrivez par message ou par email, pour vous répondre. Nous conservons ces messages tant qu’ils sont nécessaires à cette fin.</li>
   <li><strong>Panier :</strong> il est conservé uniquement dans votre navigateur (stockage local), pour que vous ne le perdiez pas d’une page à l’autre.${online ? ' Pendant que vous payez sur la page de Stripe, les données saisies pour finaliser la commande sont aussi conservées uniquement dans cet onglet du navigateur, afin que les champs soient de nouveau remplis si vous revenez en arrière ; elles sont effacées lorsque la commande est passée ou que l’onglet est fermé.' : ''} Nous n’utilisons pas de cookies.</li>

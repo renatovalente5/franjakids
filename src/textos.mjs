@@ -84,7 +84,7 @@ export function paginasDeTexto(loja, L) {
     ? 'Assim que o pagamento entra, recebe por email a confirmação da encomenda, com o resumo, as condições de desistência e a ligação para os termos e condições.'
     : 'Recebe logo por email o resumo da encomenda, com as condições de desistência e a ligação para os termos e condições, e outro email quando o pagamento entrar.';
   const comoSeFaz = () => {
-    const comum = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos, linguas: LINGUAS_DO_CONTRATO, urlTermos: L.url('/termos/'), confirmacaoTexto: EMAILS, arquivo: '10 anos' });
+    const comum = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos, linguas: LINGUAS_DO_CONTRATO, urlTermos: L.url('/termos/'), confirmacaoTexto: EMAILS, arquivo: 'o tempo que a lei obriga' });
     const h = comum
       .replace(`Pode pagar por ${MEIOS_ONLINE.join(', ')}.`, `Pode pagar por ${meios}.`)
       .replace(`O contrato é feito em ${LINGUAS_DO_CONTRATO.join(' ou ')}.`, `O contrato é feito em ${LINGUAS_DO_CONTRATO.slice(0, -1).join(', ')} ou ${LINGUAS_DO_CONTRATO.at(-1)}.`);
@@ -368,7 +368,7 @@ ${ralHtml({ ambito: 'local', concelhos: [ent.concelho] })}
 ${identificacao(e, ROTULOS, telefone)}
 <h2>Que dados e para quê</h2>
 <ul>
-  <li><strong>Encomendas:</strong> nome, email, telemóvel, NIF (se o der), morada e o texto da personalização, para fazer, enviar e faturar a encomenda (execução do contrato e obrigações fiscais).${mao ? ' No levantamento em mão, o telemóvel serve também para combinarmos o levantamento pelo WhatsApp.' : ''} Guardamos as encomendas 10 anos, como a lei fiscal obriga; o texto da personalização apaga-se no fim da garantia.</li>
+  <li><strong>Encomendas:</strong> nome, email, telemóvel, NIF (se o der), morada e o texto da personalização, para fazer, enviar e faturar a encomenda (execução do contrato e obrigações fiscais).${mao ? ' No levantamento em mão, o telemóvel serve também para combinarmos o levantamento pelo WhatsApp.' : ''} Guardamos as encomendas o tempo que a lei obriga e as faturas 10 anos; o texto da personalização apaga-se no fim da garantia.</li>
   <li><strong>Avisos de stock:</strong> o email que deixa na página de um artigo esgotado, para o avisarmos uma vez quando voltar (a seu pedido). Apagamo-lo depois do aviso, ou ao fim de 6 meses.</li>
   <li><strong>Mensagens:</strong> o que nos escreve por mensagem ou email, para responder. Guardamos estas mensagens enquanto fizerem falta para isso.</li>
   <li><strong>Carrinho:</strong> fica guardado só no seu browser (armazenamento local), para não o perder entre páginas.${online ? ' Enquanto paga na página da Stripe, os dados do finalizar ficam também só neste separador do browser, para voltarem aos campos se voltar atrás; saem quando a encomenda fica feita ou o separador se fecha.' : ''} Não usamos cookies.</li>

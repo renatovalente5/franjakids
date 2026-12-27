@@ -127,7 +127,7 @@ ${identificacao(e, ROTULOS, telefone)}
 <li>${online
     ? 'As soon as the payment is received, you receive the order confirmation by email, with the summary, the withdrawal conditions and the link to the terms and conditions.'
     : 'You immediately receive the order summary by email, with the withdrawal conditions and the link to the terms and conditions, and another email when the payment is received.'}</li>
-<li>The contract is concluded in Portuguese, English or French. We keep the order and the confirmation for 10 years, and you can ask us for a copy at any time.</li>
+<li>The contract is concluded in Portuguese, English or French. We keep the order and the confirmation for as long as the law requires, and you can ask us for a copy at any time.</li>
 <li>The general terms and conditions can be saved and printed: <a href="${L.url('/termos/')}">general terms and conditions</a>.</li>
 </ol>
 <h2>3. Prices and payment</h2>
@@ -154,7 +154,7 @@ ${NOTA}
 ${identificacao(e, ROTULOS, telefone)}
 <h2>What data and what for</h2>
 <ul>
-  <li><strong>Orders:</strong> name, email, mobile number, tax number (NIF, if you give it), address and the personalisation text, to make, send and invoice the order (performance of the contract and tax obligations).${mao ? ' For collection in person, the mobile number is also used to arrange collection via WhatsApp.' : ''} We keep orders for 10 years, as tax law requires; the personalisation text is deleted at the end of the guarantee period.</li>
+  <li><strong>Orders:</strong> name, email, mobile number, tax number (NIF, if you give it), address and the personalisation text, to make, send and invoice the order (performance of the contract and tax obligations).${mao ? ' For collection in person, the mobile number is also used to arrange collection via WhatsApp.' : ''} We keep orders for as long as the law requires and invoices for 10 years; the personalisation text is deleted at the end of the guarantee period.</li>
   <li><strong>Stock alerts:</strong> the email you leave on the page of a sold-out item, so that we can let you know once when it is back (at your request). We delete it after the alert, or after 6 months.</li>
   <li><strong>Messages:</strong> what you write to us by message or email, so that we can reply. We keep these messages for as long as we need them for that.</li>
   <li><strong>Cart:</strong> kept only in your browser (local storage), so that you don’t lose it between pages.${online ? ' While you pay on the Stripe page, the checkout details are also kept only in this browser tab, so that they come back into the fields if you go back; they are removed when the order is placed or the tab is closed.' : ''} We don’t use cookies.</li>
