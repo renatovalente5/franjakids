@@ -1,6 +1,7 @@
 // As páginas legais em inglês (inglês britânico, «you»): os termos, a privacidade, as trocas e devoluções e as informações
 // legais. São o texto português de src/textos.mjs e da legal-comum, traduzido, com os mesmos dados da loja e as mesmas
-// condições (src/legal/dados.mjs). Prevalece o português: cada página abre com a nota.
+// condições (src/legal/dados.mjs). Se as línguas divergirem, vale a mais favorável a quem compra (a nota no
+// início de cada página; DL 446/85, art. 11.º, n.º 2).
 //
 // QUANDO O PORTUGUÊS MUDA (o textos.mjs, ou uma legal-comum nova), a guarda dos legais (scripts/testar.mjs) pára:
 // rever esta página e a francesa (fr.mjs) e atualizar src/legal/origem.json com os hashes que o teste escreve.
@@ -14,7 +15,7 @@ import { esc, porConfirmar } from '../util.mjs';
 import { texto, mensagemInstagram } from '../paginas.mjs';
 import { dadosDaLoja, ligacaoEmail, meiosDePagamento, telefoneNaLingua, identificacao, dadosLegais, formularioPreenchido, destinatariosNaLingua, metaNaUE } from './dados.mjs';
 
-const NOTA = '<p class="aviso">In case of any discrepancy, the Portuguese version prevails.</p>';
+const NOTA = '<p class="aviso">If the language versions ever differ, the one more favourable to you applies.</p>';
 
 /* O telefone com o custo da chamada (DL 59/2021): «rede nacional» é a portuguesa, e quem lê em inglês está muitas vezes
    fora de Portugal. */
@@ -69,6 +70,9 @@ const DESTINATARIOS = {
     c.whatsapp && 'WhatsApp conversations (your number and the messages)',
     c.instagram && 'Instagram profile and its statistics (joint controllership for ‘Page Insights’)',
   ].filter(Boolean).join('; ')}. ${DPF}`,
+  ctt: () => '<strong>CTT – Correios de Portugal, S.A.</strong> (Portugal) — delivery of the orders (name, address and contact details). No transfer outside the EU.',
+  at: () => '<strong>Autoridade Tributária e Aduaneira</strong> (Portugal) — invoice details, as the law requires (it is the Portuguese tax authority). No transfer outside the EU.',
+  manutencao: (c) => `<strong>${esc(c.manutencao.nome)}</strong> (Portugal) — maintenance of the site and its panel, as a processor (GDPR, Article 28). No transfer outside the EU.`,
 };
 
 /* Os direitos (legal-comum: direitosHtml; RGPD, arts. 12.º a 22.º e 77.º). */
@@ -133,7 +137,7 @@ ${identificacao(e, ROTULOS, telefone)}
 <h2>4. Personalisation</h2>
 <p>The text is used exactly as written in the order, with the options chosen. When you choose the phrase in French or English, we make the translated version and send you the preview, via WhatsApp or Instagram, before production. As it is made according to your instructions, the phrase in another language counts as personalisation and is not covered by the right of withdrawal. For custom requests, arranged by message, we send the preview before production and only produce once you have approved it.</p>
 <h2>5. Lead times and delivery</h2>
-<p>Personalised pieces, and pieces printed or embroidered to order, take about ${producao} to make; other items are prepared for dispatch in ${preparacao}. Each item’s page states its lead time, and transport times are added to these. In mainland Portugal, CTT registered post usually arrives within ${prazoContinente} of dispatch.${comPortes.length ? ` For ${zonasNumaFrase(comPortes, ZONAS)}, the delivery time varies by destination.` : ''}${sobConsulta.length ? ` For ${zonasNumaFrase(sobConsulta, ZONAS)}, delivery costs and times are on request, and the order cannot be placed on the site.` : ''}${mao ? ` ${nomeDaZona(mao)}: free of charge; when the order is ready, we arrange collection via WhatsApp.` : ''}</p>
+<p>Personalised pieces, and pieces printed or embroidered to order, take about ${producao} to make; other items are prepared for dispatch in ${preparacao}. Each item’s page states its lead time, and transport times are added to these. In mainland Portugal, CTT registered post usually arrives within ${prazoContinente} of dispatch.${comPortes.length ? ` For ${zonasNumaFrase(comPortes, ZONAS)}, the delivery time varies by destination. Unless we agree another date, we deliver within 30 days at most.` : ''}${sobConsulta.length ? ` For ${zonasNumaFrase(sobConsulta, ZONAS)}, delivery costs and times are on request, and the order cannot be placed on the site.` : ''}${mao ? ` ${nomeDaZona(mao)}: free of charge; when the order is ready, we arrange collection via WhatsApp.` : ''}</p>
 <h2>6. Right of withdrawal</h2>
 <p>${LIVRE_RESOLUCAO}</p>
 <p>${SEM_LIVRE_RESOLUCAO}</p>

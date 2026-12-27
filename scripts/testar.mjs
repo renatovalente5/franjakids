@@ -1939,10 +1939,10 @@ await teste('o texto da loja de 21 nov 2026: as perguntas frequentes e os contac
 
 // ---------------------------------------------------------------- os textos da loja e as páginas legais nas línguas
 /* As páginas de ajuda (src/textos.mjs, com o inglês e o francês ao lado do português) e as legais (em inglês e francês,
-   src/legal/<língua>.mjs: prevalece o português). */
+   src/legal/<língua>.mjs: se divergirem, vale a mais favorável a quem compra). */
 const AJUDA = ['como-funciona', 'como-personalizar', 'envios', 'perguntas-frequentes', 'contactos'];
 const LEGAIS = ['termos', 'privacidade', 'trocas-e-devolucoes', 'informacoes-legais'];
-const PREVALECE = { en: 'In case of any discrepancy, the Portuguese version prevails.', fr: 'En cas de divergence, la version portugaise prévaut.' };
+const PREVALECE = { en: 'If the language versions ever differ, the one more favourable to you applies.', fr: 'Si les versions linguistiques diffèrent, la plus favorable pour vous s’applique.' };
 const FRASE_DO_4 = 'Quando escolhe a frase em francês ou em inglês, fazemos a versão traduzida e enviamos-lhe a pré-visualização, pelo WhatsApp ou pelo Instagram, antes de produzir.';
 const FRASE_SEM_LIVRE_RESOLUCAO = 'Por ser feita segundo as suas indicações, a frase noutra língua conta como personalização e não tem direito de livre resolução.';
 /* A lista dos destinatários da privacidade (um que ficou por traduzir sai com lang="pt-PT"). */
@@ -1981,7 +1981,7 @@ const CENARIOS_LEGAIS = {
 };
 const emProducao = (cenario) => { repor(); mexer('loja.json', CENARIOS_LEGAIS[cenario]); const r = construir(['--producao', '--site=https://franjakids.com']); assert.equal(r.status, 0, r.stderr + r.stdout); };
 
-teste('línguas: as páginas legais em inglês e francês abrem com a nota de que prevalece o português; o §4 ganha a pré-visualização e a falta de livre resolução da frase noutra língua; o contrato nas três línguas', () => {
+teste('línguas: as páginas legais em inglês e francês abrem com a nota de que vale a versão mais favorável; o §4 ganha a pré-visualização e a falta de livre resolução da frase noutra língua; o contrato nas três línguas', () => {
   emProducao('encomenda');
   const en = pagina('en/termos/index.html'), fr = pagina('fr/termos/index.html'), pt = pagina('termos/index.html');
   assert.ok(en.includes(PREVALECE.en) && en.includes('123456789') && en.includes('14 days'), 'en/termos');
@@ -1990,7 +1990,7 @@ teste('línguas: as páginas legais em inglês e francês abrem com a nota de qu
   assert.ok(pt.includes(`<p>O texto é usado exatamente como foi escrito na encomenda, com as opções escolhidas. ${FRASE_DO_4} ${FRASE_SEM_LIVRE_RESOLUCAO} Nos pedidos à medida,`), 'termos: as frases novas do §4');
   assert.ok(en.includes('<p>The text is used exactly as written in the order, with the options chosen. When you choose the phrase in French or English, we make the translated version and send you the preview, via WhatsApp or Instagram, before production. As it is made according to your instructions, the phrase in another language counts as personalisation and is not covered by the right of withdrawal. For custom requests,'), 'en/termos: §4');
   assert.ok(fr.includes('<p>Le texte est utilisé exactement tel qu’il a été écrit dans la commande, avec les options choisies. Lorsque vous choisissez la phrase en français ou en anglais, nous réalisons la version traduite et nous vous envoyons l’aperçu, par WhatsApp ou par Instagram, avant la fabrication. Comme elle est réalisée selon vos indications, la phrase dans une autre langue compte comme une personnalisation et ne bénéficie pas du droit de rétractation. Pour les demandes sur mesure,'), 'fr/termos: §4');
-  // o contrato faz-se nas três línguas do site (DL 7/2004, art. 28.º), e prevalece o português
+  // o contrato faz-se nas três línguas do site (DL 7/2004, art. 28.º)
   assert.ok(pt.includes('<li>O contrato é feito em português, inglês ou francês. Guardamos a encomenda'), 'termos: as três línguas');
   assert.ok(en.includes('<li>The contract is concluded in Portuguese, English or French. We keep the order'), 'en/termos: as três línguas');
   assert.ok(fr.includes('<li>Le contrat est conclu en portugais, en anglais ou en français. Nous conservons la commande'), 'fr/termos: as três línguas');
@@ -2004,7 +2004,28 @@ teste('línguas: as páginas legais em inglês e francês abrem com a nota de qu
       assert.match(h, /<meta name="robots" content="noindex, follow">/, `${l}/${p}`);
     });
   }
-  assert.doesNotMatch(pagina('termos/index.html'), /prevalece|In case of any discrepancy/, 'o português não leva a nota');
+  assert.doesNotMatch(pagina('termos/index.html'), /prevalece|more favourable/, 'o português não leva a nota');
+});
+teste('a ficha diz quem faz a peça (ou quem a vende, nas compradas feitas) e o aviso que ela pede, nas três línguas; as ilhas e a Europa têm um prazo máximo', () => {
+  emProducao('online');
+  const morada = lerEnsaio('loja.json').empresa.morada || 'Rua de Ensaio';
+  const ficha = (l, slug) => { const h = pagina(`${l}produtos/${slug}/index.html`); return textoDoMain(h.slice(0, h.indexOf('t-mais') > 0 ? h.indexOf('</form>') + 4000 : undefined)); };
+  // a que a loja borda ou estampa, e a que compra feita
+  assert.match(ficha('', 'babygrow-com-nome'), /Feito por: Franja Kids · .+ · \S+@/, morada);
+  assert.match(ficha('', 'manta-remalhada'), /Vendido por: Franja Kids · .+ · \S+@/);
+  assert.match(ficha('en/', 'babygrow-com-nome'), /Made by: Franja Kids · /);
+  assert.match(ficha('fr/', 'manta-remalhada'), /Vendu par\u00a0: Franja Kids · /);
+  // a Box leva um prendedor de chupeta: o aviso, na língua da página; a manta não o leva
+  assert.match(ficha('', 'box-franja'), /Atenção: Ver a peça antes de cada uso .* Não a deixar no berço nem com o bebé sozinho\./);
+  assert.match(ficha('en/', 'box-franja'), /Warning: Check it before each use .* unattended\./);
+  assert.match(ficha('fr/', 'box-franja'), /Attention\u00a0: Vérifier l’attache avant chaque utilisation .* sans surveillance\./);
+  assert.doesNotMatch(ficha('', 'manta-remalhada'), /Atenção:/);
+  // o prazo máximo, no finalizar e nos termos
+  assert.ok(pagina('finalizar/index.html').includes('Correio registado CTT; varia com a ilha, no máximo 30 dias depois da encomenda'));
+  assert.ok(pagina('en/finalizar/index.html').includes('Registered post; varies by destination, no more than 30 days after you order'));
+  assert.ok(pagina('termos/index.html').includes('Sem outra data combinada, entregamos no máximo em 30 dias.'));
+  // quem recebe os dados, por inteiro
+  for (const f of ['CTT – Correios de Portugal, S.A.', 'Autoridade Tributária e Aduaneira', 'R-Digital']) for (const l of ['', 'en/', 'fr/']) assert.ok(pagina(`${l}privacidade/index.html`).includes(`<strong>${f}</strong>`), `${l}privacidade: ${f}`);
 });
 teste('línguas: o número do WhatsApp à vista nos Contactos leva o custo da chamada, na língua da página', () => {
   emProducao('online');
@@ -2044,7 +2065,7 @@ teste('línguas: as páginas legais em inglês e francês têm as condições do
   let t = pagina('en/termos/index.html');
   for (const f of ['The order is placed when you click ‘Send order’. Payment is arranged with you after we confirm the order, by MB WAY or bank transfer.',
     'Delivery costs are shown before you order, and delivery to mainland Portugal is free when your items total 50 € or more.',
-    'For European Union countries, the delivery time varies by destination.',
+    'For European Union countries, the delivery time varies by destination. Unless we agree another date, we deliver within 30 days at most.',
     'For the Azores and Madeira, and for all other countries, delivery costs and times are on request, and the order cannot be placed on the site.',
     'Levantamento em mão — Valongo: free of charge; when the order is ready, we arrange collection via WhatsApp.',
     '<a href="/en/termos/">general terms and conditions</a>']) assert.ok(t.includes(f), `en/termos (encomenda): ${f}`);
@@ -2073,7 +2094,7 @@ teste('línguas: as páginas legais em inglês e francês têm as condições do
   for (const f of ['The order is placed when you click ‘Order and pay’. You can pay by MB WAY, Multibanco, card, Apple Pay or Google Pay.',
     'Payment is by MB WAY, Multibanco, card, Apple Pay or Google Pay, through Stripe, at the end of the order.',
     'Telephone: +351 910 000 000 <small>(call to a Portuguese mobile network)</small>',
-    'For the Azores and Madeira, and for European Union countries, the delivery time varies by destination.',
+    'For the Azores and Madeira, and for European Union countries, the delivery time varies by destination. Unless we agree another date, we deliver within 30 days at most.',
     'For all other countries, delivery costs and times are on request']) assert.ok(t.includes(f), `en/termos (online): ${f}`);
   p = pagina('en/privacidade/index.html');
   assert.ok(p.includes('<strong>Stripe Payments Europe, Ltd. (Ireland) and Stripe, LLC (USA)</strong> (Ireland / USA)'));

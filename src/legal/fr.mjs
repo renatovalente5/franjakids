@@ -1,6 +1,7 @@
 // As páginas legais em francês («vous»): os termos, a privacidade, as trocas e devoluções e as informações legais. São o
 // texto português de src/textos.mjs e da legal-comum, traduzido, com os mesmos dados da loja e as mesmas condições
-// (src/legal/dados.mjs). Prevalece o português: cada página abre com a nota.
+// (src/legal/dados.mjs). Se as línguas divergirem, vale a mais favorável a quem compra (a nota no início
+// de cada página; DL 446/85, art. 11.º, n.º 2).
 //
 // QUANDO O PORTUGUÊS MUDA (o textos.mjs, ou uma legal-comum nova), a guarda dos legais (scripts/testar.mjs) pára:
 // rever esta página e a inglesa (en.mjs) e atualizar src/legal/origem.json com os hashes que o teste escreve.
@@ -17,7 +18,7 @@ import { texto, mensagemInstagram } from '../paginas.mjs';
 import { tipografiaFrancesa } from '../i18n/frases.mjs';
 import { dadosDaLoja, ligacaoEmail, meiosDePagamento, telefoneNaLingua, identificacao, dadosLegais, formularioPreenchido, destinatariosNaLingua, metaNaUE } from './dados.mjs';
 
-const NOTA = '<p class="aviso">En cas de divergence, la version portugaise prévaut.</p>';
+const NOTA = '<p class="aviso">Si les versions linguistiques diffèrent, la plus favorable pour vous s’applique.</p>';
 /* Uma página legal em francês: a tipografia em tudo, e fora do Google como as portuguesas. */
 const pagina = (caminho, titulo, frase, html, descricao) => texto(caminho, titulo, tipografiaFrancesa(frase), tipografiaFrancesa(html), tipografiaFrancesa(descricao), { indexar: false });
 
@@ -76,6 +77,9 @@ const DESTINATARIOS = {
     c.whatsapp && 'conversations sur WhatsApp (votre numéro et les messages)',
     c.instagram && 'profil Instagram et ses statistiques (responsabilité conjointe « Page Insights »)',
   ].filter(Boolean).join(' ; ')}. ${DPF}`,
+  ctt: () => '<strong>CTT – Correios de Portugal, S.A.</strong> (Portugal) — livraison des commandes (nom, adresse et coordonnées). Aucun transfert hors de l’UE.',
+  at: () => '<strong>Autoridade Tributária e Aduaneira</strong> (Portugal) — données des factures, comme la loi l’exige (c’est l’administration fiscale portugaise). Aucun transfert hors de l’UE.',
+  manutencao: (c) => `<strong>${esc(c.manutencao.nome)}</strong> (Portugal) — maintenance du site et de son panneau de gestion, en tant que sous-traitant (RGPD, article 28). Aucun transfert hors de l’UE.`,
 };
 
 /* Os direitos (legal-comum: direitosHtml; RGPD, arts. 12.º a 22.º e 77.º). */
@@ -140,7 +144,7 @@ ${identificacao(e, ROTULOS, telefone)}
 <h2>4. Personnalisation</h2>
 <p>Le texte est utilisé exactement tel qu’il a été écrit dans la commande, avec les options choisies. Lorsque vous choisissez la phrase en français ou en anglais, nous réalisons la version traduite et nous vous envoyons l’aperçu, par WhatsApp ou par Instagram, avant la fabrication. Comme elle est réalisée selon vos indications, la phrase dans une autre langue compte comme une personnalisation et ne bénéficie pas du droit de rétractation. Pour les demandes sur mesure, convenues par message, nous envoyons l’aperçu avant la fabrication et nous ne fabriquons qu’après votre accord.</p>
 <h2>5. Délais et livraison</h2>
-<p>Les pièces personnalisées, ainsi que celles imprimées ou brodées sur commande, demandent environ ${producao} de fabrication ; les autres articles sont préparés pour l’expédition sous ${preparacao}. La page de chaque article indique son délai, et les délais de transport s’y ajoutent. Au Portugal continental, l’envoi en courrier recommandé CTT arrive habituellement sous ${prazoContinente} après l’expédition.${comPortes.length ? ` Pour ${zonasNumaFrase(comPortes, ZONAS)}, le délai varie selon la destination.` : ''}${sobConsulta.length ? ` Pour ${zonasNumaFrase(sobConsulta, ZONAS)}, les frais et le délai de livraison sont sur demande, et la commande ne se fait pas sur le site.` : ''}${mao ? ` ${nomeDaZona(mao)} : sans frais ; lorsque la commande est prête, nous convenons du retrait par WhatsApp.` : ''}</p>
+<p>Les pièces personnalisées, ainsi que celles imprimées ou brodées sur commande, demandent environ ${producao} de fabrication ; les autres articles sont préparés pour l’expédition sous ${preparacao}. La page de chaque article indique son délai, et les délais de transport s’y ajoutent. Au Portugal continental, l’envoi en courrier recommandé CTT arrive habituellement sous ${prazoContinente} après l’expédition.${comPortes.length ? ` Pour ${zonasNumaFrase(comPortes, ZONAS)}, le délai varie selon la destination. Sauf autre date convenue, nous livrons au plus tard sous 30 jours.` : ''}${sobConsulta.length ? ` Pour ${zonasNumaFrase(sobConsulta, ZONAS)}, les frais et le délai de livraison sont sur demande, et la commande ne se fait pas sur le site.` : ''}${mao ? ` ${nomeDaZona(mao)} : sans frais ; lorsque la commande est prête, nous convenons du retrait par WhatsApp.` : ''}</p>
 <h2>6. Droit de rétractation</h2>
 <p>${LIVRE_RESOLUCAO}</p>
 <p>${SEM_LIVRE_RESOLUCAO}</p>

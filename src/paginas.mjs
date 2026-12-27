@@ -9,7 +9,7 @@
 // texto entre plicas, que o testar.mjs procura nos dicionários), e o conteúdo da loja por L.c, com as chaves de baixo.
 // O que se guarda e se envia (os valores do carrinho, os data-*, os value dos campos) fica em português: é o que o
 // Worker confere. Os títulos e as descrições para o Google e o JSON-LD (seo.mjs) ainda saem em português.
-import { BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
+import { BOTAO_ENCOMENDA, avisoDe, avisosPeloNome } from '../legal-comum/index.mjs';
 import * as R from './lib/regras.mjs';
 import { emPortugues } from './i18n/contexto.mjs';
 import { traducaoDe } from './i18n/conteudo.mjs';
@@ -493,12 +493,26 @@ export function produto(ctx, p) {
       <ul class="ficha__linhas">
         <li>${icone('relogio', 'icone icone--pequeno')}<span>${prazoDaPeca(ctx, p)} ${depois}</span></li>
         <li>${icone('troca', 'icone icone--pequeno')}<span>${troca} <a href="${L.url('/trocas-e-devolucoes/')}">${L.t('Trocas e devoluções')}</a></span></li>
+        ${quemFaz(ctx, p)}
       </ul>
     </div>
   </div>
 </div>
 ${outros.length ? `<section class="seccao" aria-labelledby="t-mais"><div class="contentor seccao__topo"><h2 id="t-mais">${L.t('Também podes gostar')}</h2></div><ul class="contentor grelha">${outros.map((o) => `<li>${cartao(L, o)}</li>`).join('')}</ul></section>` : ''}`,
   };
+}
+
+/* QUEM FAZ A PEÇA E O CUIDADO QUE ELA PEDE (Reg. (UE) 2023/988, art. 19.º: na venda à distância, a oferta diz quem
+   fabrica, com a morada e o email, e os avisos de segurança; 27 dez 2026). As que a loja estampa, borda ou personaliza
+   faz-as ela; as que compra feitas (uma manta, um conjunto de malha) dizem quem as vende. O aviso sai do nome e dos
+   detalhes em português (legal-comum): uma peça nova posta no painel traz logo o dela, na língua da página. */
+function quemFaz({ loja, L }, p) {
+  const e = loja.empresa;
+  const contacto = [loja.nome, e.morada, e.email].filter((v) => typeof v === 'string' && v.trim()).map((v) => esc(v.trim())).join(' · ');
+  const feita = Boolean(p._pers) || R.temFraseEstampada(p) || p._categorias.some((k) => k.startsWith('personalizados/') || k.startsWith('crianca-e-familia/'));
+  const avisos = avisosPeloNome([p.nome, ...p.detalhes]);
+  return `<li>${icone('coracao', 'icone icone--pequeno')}<span>${feita ? L.t('Feito por:') : L.t('Vendido por:')} ${contacto}</span></li>${avisos.length ? `
+        <li>${icone('olho', 'icone icone--pequeno')}<span><strong>${L.t('Atenção:')}</strong> ${esc(avisoDe(avisos, { lingua: L.lingua }))}</span></li>` : ''}`;
 }
 
 // ── Carrinho, finalizar e obrigado ───────────────────────────────────────────
@@ -540,8 +554,8 @@ export function finalizar({ loja, termosUrl, api, L }) {
   const nota = (z) => (R.zonaSobConsulta(z) ? L.t('Portes e prazo sob consulta, pelo Instagram')
     : z.id === 'mao' ? L.t('Quando a encomenda estiver pronta, combinamos o levantamento pelo WhatsApp')
       : z.id === 'continente' ? (gratis != null ? L.t('Correio registado CTT; chega em até {prazo} depois de enviada. Grátis a partir de {valor}', { prazo, valor: euroRedondo(gratis) }) : L.t('Correio registado CTT; chega em até {prazo} depois de enviada', { prazo }))
-        : z.id === 'ilhas' ? L.t('Correio registado CTT; o prazo varia consoante a ilha')
-          : L.t('Correio registado; o prazo varia consoante o destino'));
+        : z.id === 'ilhas' ? L.t('Correio registado CTT; varia com a ilha, no máximo 30 dias depois da encomenda')
+          : L.t('Correio registado; varia com o destino, no máximo 30 dias depois da encomenda'));
   const preco = (z) => (R.zonaSobConsulta(z) ? L.t('Sob consulta') : z.portes === 0 ? L.t('Grátis') : euro(z.portes));
   const envio = ent.zonas.map((z, i) => `<label><input type="radio" name="envio" value="${z.id}" data-preco="${R.zonaSobConsulta(z) ? '' : z.portes}"${R.zonaSobConsulta(z) ? ' data-sob-consulta' : ''}${i === 0 ? ' checked' : ''}><span>${esc(L.c(loja, `entrega.${z.id}.nome`, z.nome))}<small>${esc(nota(z))}</small></span><b data-preco-zona="${z.id}">${preco(z)}</b></label>`).join('\n          ');
   const paises = R.PAISES_UE.map((p) => [p, L.t(p)]).sort(([, a], [, b]) => a.localeCompare(b, L.lingua));

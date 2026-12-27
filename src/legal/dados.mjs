@@ -51,11 +51,13 @@ export function dadosDaLoja(loja, L) {
     },
     /* Os fornecedores, para os destinatários da privacidade (a legal-comum: destinatarios). A caixa de correio é a do
        domínio do email (Gmail, ou o Hostinger Mail do geral@franjakids.com); a Stripe só com os pagamentos no site; o
-       WhatsApp só com o levantamento em mão. */
+       WhatsApp só com o levantamento em mão. Os CTT levam as encomendas, a Autoridade Tributária recebe as faturas, e a
+       R-Digital mantém o site e o painel (27 dez 2026). */
     destinatarios: {
       alojamento: 'cloudflare', dns: 'cloudflare',
       ...(/@(gmail|googlemail)\.com$/i.test(email) ? { email: 'google' } : /@franjakids\.com$/i.test(email) ? { email: 'hostinger' } : {}),
       ...(online ? { pagamentos: 'stripe' } : {}), instagram: true, ...(mao ? { whatsapp: true } : {}),
+      entregas: 'ctt', faturas: true, manutencao: { nome: 'R-Digital' },
     },
   };
 }

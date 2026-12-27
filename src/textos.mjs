@@ -5,7 +5,7 @@
 //
 // AS TRÊS LÍNGUAS: as páginas de ajuda têm o inglês (britânico, «you») e o francês («vous») ao lado do português, no
 // T(pt, en, fr); o conteúdo da loja entra pelo L.c (src/legal/dados.mjs, com as mesmas condições em todas as línguas).
-// As páginas legais em inglês e francês são as de src/legal/<língua>.mjs (prevalece o português): quando o texto legal
+// As páginas legais em inglês e francês são as de src/legal/<língua>.mjs (dizem o mesmo que o português): quando o texto legal
 // português daqui muda, a guarda dos legais (scripts/testar.mjs) pára até as traduções serem revistas.
 import {
   COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, formularioLivreResolucao,
@@ -37,7 +37,7 @@ const DADOS_LEGAIS = { nomeComercial: 'Nome comercial', titular: 'Titular da ati
 // a zona numa frase: «para os Açores e a Madeira», «para os países da União Europeia», «para os restantes países»
 const ZONAS = { nomes: { ilhas: 'os Açores e a Madeira', ue: 'os países da União Europeia', estrangeiro: 'os restantes países' }, e: ', e para ' };
 /* As línguas em que o contrato se faz (DL 7/2004, art. 28.º, n.º 1, al. c): as do site, porque o finalizar e os emails
-   vêm na língua do cliente (1 dez 2026); prevalece o português (a nota das páginas em inglês e francês). */
+   vêm na língua do cliente (1 dez 2026). */
 const LINGUAS_DO_CONTRATO = ['português', 'inglês', 'francês'];
 
 const cartoes = (itens, classe = '') => `<ul class="cartoes-ajuda${classe ? ` ${classe}` : ''}">${itens.map(([i, t, d]) => `<li><span class="passos__icone">${icone(i)}</span><div><h2>${t}</h2><p>${d}</p></div></li>`).join('')}</ul>`;
@@ -78,19 +78,16 @@ export function paginasDeTexto(loja, L) {
      termos. (22 nov 2026) Os emails, tal como o Worker os manda (o texto comum prometia um aviso de recepção logo e, à
      parte, a confirmação com anexos): no modo online sai um só quando o pagamento entra, com o resumo, a desistência e
      a ligação para os termos (no Multibanco vem antes o da referência); no modo «encomenda», o resumo logo e outro
-     quando o pagamento entrar. Se o texto comum mudar, a construção pára em vez de deixar a promessa antiga.
+     quando o pagamento entrar.
      (1 dez 2026) As línguas do contrato com «ou» só no fim, como os meios. */
-  const AVISO_COMUM = 'Recebe logo um aviso de receção por email e, até ao fim do próprio dia e sempre antes da entrega, a confirmação da encomenda com as condições inteiras em anexo.';
   const EMAILS = online
     ? 'Assim que o pagamento entra, recebe por email a confirmação da encomenda, com o resumo, as condições de desistência e a ligação para os termos e condições.'
     : 'Recebe logo por email o resumo da encomenda, com as condições de desistência e a ligação para os termos e condições, e outro email quando o pagamento entrar.';
   const comoSeFaz = () => {
-    const comum = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos, linguas: LINGUAS_DO_CONTRATO, urlTermos: L.url('/termos/'), prazoConfirmacao: 'ao fim do próprio dia', arquivo: '10 anos' });
-    if (!comum.includes(AVISO_COMUM)) throw new Error('legal-comum: a frase dos emails em «Como se faz a encomenda» mudou; rever src/textos.mjs');
+    const comum = COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos, linguas: LINGUAS_DO_CONTRATO, urlTermos: L.url('/termos/'), confirmacaoTexto: EMAILS, arquivo: '10 anos' });
     const h = comum
       .replace(`Pode pagar por ${MEIOS_ONLINE.join(', ')}.`, `Pode pagar por ${meios}.`)
-      .replace(`O contrato é feito em ${LINGUAS_DO_CONTRATO.join(' ou ')}.`, `O contrato é feito em ${LINGUAS_DO_CONTRATO.slice(0, -1).join(', ')} ou ${LINGUAS_DO_CONTRATO.at(-1)}.`)
-      .replace(AVISO_COMUM, EMAILS);
+      .replace(`O contrato é feito em ${LINGUAS_DO_CONTRATO.join(' ou ')}.`, `O contrato é feito em ${LINGUAS_DO_CONTRATO.slice(0, -1).join(', ')} ou ${LINGUAS_DO_CONTRATO.at(-1)}.`);
     return online ? h : h.replace(`«${BOTAO_ENCOMENDA}».`, `«${botao}». O pagamento é combinado consigo depois de confirmarmos a encomenda, por MB WAY ou transferência.`);
   };
   const pagamentoHtml = online
@@ -355,7 +352,7 @@ ${comoSeFaz()}
 <h2>4. Personalização</h2>
 <p>O texto é usado exatamente como foi escrito na encomenda, com as opções escolhidas. Quando escolhe a frase em francês ou em inglês, fazemos a versão traduzida e enviamos-lhe a pré-visualização, pelo WhatsApp ou pelo Instagram, antes de produzir. Por ser feita segundo as suas indicações, a frase noutra língua conta como personalização e não tem direito de livre resolução. Nos pedidos à medida, combinados por mensagem, enviamos a pré-visualização antes de produzir e só produzimos depois da sua aprovação.</p>
 <h2>5. Prazos e entrega</h2>
-<p>As peças personalizadas, e as estampadas ou bordadas por encomenda, levam cerca de ${producao} a fazer; os outros artigos são preparados para envio em ${preparacao}. A página de cada artigo diz o prazo dele, e os prazos de transporte acrescem a estes. Em Portugal continental, o envio por correio registado CTT chega habitualmente em até ${prazoContinente} depois de enviado.${comPortes.length ? ` Para ${zonasNumaFrase(comPortes, ZONAS)}, o prazo varia consoante o destino.` : ''}${sobConsulta.length ? ` Para ${zonasNumaFrase(sobConsulta, ZONAS)}, os portes e o prazo são sob consulta, e a encomenda não se faz no site.` : ''}${mao ? ` ${nomeDaZona(mao)}: sem custo; quando a encomenda estiver pronta, combinamos o levantamento pelo WhatsApp.` : ''}</p>
+<p>As peças personalizadas, e as estampadas ou bordadas por encomenda, levam cerca de ${producao} a fazer; os outros artigos são preparados para envio em ${preparacao}. A página de cada artigo diz o prazo dele, e os prazos de transporte acrescem a estes. Em Portugal continental, o envio por correio registado CTT chega habitualmente em até ${prazoContinente} depois de enviado.${comPortes.length ? ` Para ${zonasNumaFrase(comPortes, ZONAS)}, o prazo varia com o destino. Sem outra data combinada, entregamos no máximo em 30 dias.` : ''}${sobConsulta.length ? ` Para ${zonasNumaFrase(sobConsulta, ZONAS)}, os portes e o prazo são sob consulta, e a encomenda não se faz no site.` : ''}${mao ? ` ${nomeDaZona(mao)}: sem custo; quando a encomenda estiver pronta, combinamos o levantamento pelo WhatsApp.` : ''}</p>
 <h2>6. Direito de livre resolução</h2>
 <p>${LIVRE_RESOLUCAO}</p>
 <p>${SEM_LIVRE_RESOLUCAO_PERSONALIZADO}</p>

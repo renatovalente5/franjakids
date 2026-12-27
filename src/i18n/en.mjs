@@ -132,6 +132,9 @@ export default {
   'Por ser personalizada, esta peça não tem troca nem devolução por desistência.': 'As it is personalised, this piece cannot be exchanged or returned if you change your mind.',
   'Sem personalização, tens 14 dias para desistir; com personalização, não há troca nem devolução por desistência.': 'Without personalisation, you have 14 days to withdraw from the purchase; with personalisation, it cannot be exchanged or returned if you change your mind.',
   'Tens 14 dias para desistir depois de receberes.': 'You have 14 days from delivery to withdraw from the purchase.',
+  'Feito por:': 'Made by:',
+  'Vendido por:': 'Sold by:',
+  'Atenção:': 'Warning:',
   'Também podes gostar': 'You may also like',
 
   // o carrinho
@@ -158,8 +161,8 @@ export default {
   'Quando a encomenda estiver pronta, combinamos o levantamento pelo WhatsApp': 'When your order is ready, we’ll arrange collection on WhatsApp',
   'Correio registado CTT; chega em até {prazo} depois de enviada': 'CTT registered post; arrives within {prazo} of dispatch',
   'Correio registado CTT; chega em até {prazo} depois de enviada. Grátis a partir de {valor}': 'CTT registered post; arrives within {prazo} of dispatch. Free on orders of {valor} or more',
-  'Correio registado CTT; o prazo varia consoante a ilha': 'CTT registered post; delivery time varies by island',
-  'Correio registado; o prazo varia consoante o destino': 'Registered post; delivery time varies by destination',
+  'Correio registado CTT; varia com a ilha, no máximo 30 dias depois da encomenda': 'CTT registered post; varies by island, no more than 30 days after you order',
+  'Correio registado; varia com o destino, no máximo 30 dias depois da encomenda': 'Registered post; varies by destination, no more than 30 days after you order',
   'Sob consulta': 'On request',
   'Grátis': 'Free',
   'Para esta entrega, os portes e o prazo são sob consulta. Fala connosco no Instagram e dizemos-te quanto custa e quanto tempo demora. ♡': 'For this delivery, the cost and delivery time are on request. Talk to us on Instagram and we’ll tell you how much it costs and how long it takes. ♡',

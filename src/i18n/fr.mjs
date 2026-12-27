@@ -133,6 +133,9 @@ export default {
   'Por ser personalizada, esta peça não tem troca nem devolução por desistência.': 'Comme elle est personnalisée, cette pièce ne peut être ni échangée ni retournée en cas de rétractation.',
   'Sem personalização, tens 14 dias para desistir; com personalização, não há troca nem devolução por desistência.': 'Sans personnalisation, vous disposez de 14 jours pour vous rétracter ; avec personnalisation, la pièce ne peut être ni échangée ni retournée en cas de rétractation.',
   'Tens 14 dias para desistir depois de receberes.': 'Vous disposez de 14 jours pour vous rétracter après réception.',
+  'Feito por:': 'Fabriqué par :',
+  'Vendido por:': 'Vendu par :',
+  'Atenção:': 'Attention :',
   'Também podes gostar': 'Vous aimerez aussi',
 
   // o carrinho
@@ -158,8 +161,8 @@ export default {
   'Quando a encomenda estiver pronta, combinamos o levantamento pelo WhatsApp': 'Quand la commande sera prête, nous conviendrons du retrait par WhatsApp',
   'Correio registado CTT; chega em até {prazo} depois de enviada': 'Courrier recommandé CTT ; arrive sous {prazo} après l’envoi',
   'Correio registado CTT; chega em até {prazo} depois de enviada. Grátis a partir de {valor}': 'Courrier recommandé CTT ; arrive sous {prazo} après l’envoi. Gratuit à partir de {valor}',
-  'Correio registado CTT; o prazo varia consoante a ilha': 'Courrier recommandé CTT ; le délai varie selon l’île',
-  'Correio registado; o prazo varia consoante o destino': 'Courrier recommandé ; le délai varie selon la destination',
+  'Correio registado CTT; varia com a ilha, no máximo 30 dias depois da encomenda': 'Courrier recommandé CTT ; varie selon l’île, au plus tard 30 jours après la commande',
+  'Correio registado; varia com o destino, no máximo 30 dias depois da encomenda': 'Courrier recommandé ; varie selon la destination, au plus tard 30 jours après la commande',
   'Sob consulta': 'Sur demande',
   'Grátis': 'Sans frais',
   'Para esta entrega, os portes e o prazo são sob consulta. Fala connosco no Instagram e dizemos-te quanto custa e quanto tempo demora. ♡': 'Pour cette livraison, les frais et le délai sont sur demande. Écrivez-nous sur Instagram et nous vous dirons combien cela coûte et combien de temps cela prend. ♡',
