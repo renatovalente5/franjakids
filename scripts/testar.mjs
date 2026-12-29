@@ -1650,6 +1650,8 @@ teste('a página 404 não tem morada própria; o favicon.ico existe; o .nojekyll
   assert.doesNotMatch(pagina('404.html'), /rel="canonical"|og:url/);
   assert.ok(fs.existsSync(path.join(SAIDA, 'favicon.ico')));
   assert.ok(!fs.existsSync(path.join(SAIDA, '.nojekyll')));
+  // o endereço do ícone leva a versão dele: sem ela, o Chrome fica cerca de uma semana com o antigo
+  for (const p of ['index.html', '404.html']) for (const n of ['icone-32', 'icone-180']) assert.match(pagina(p), new RegExp(`href="/assets/marca/${n}\\.png\\?v=[0-9a-f]{8}"`), `${p}: ${n}`);
   // o logótipo como cartão de partilha leva as medidas (a fotografia já levava)
   // sem fotografia própria, o cartão com o logótipo (1200×630; o SEO de 22 nov 2026)
   assert.match(pagina('carrinho/index.html'), /og:image" content="[^"]+\/franjakids-[0-9a-f]{10}-partilha\.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">/);

@@ -106,7 +106,7 @@ export function avisoDoTopo(L, loja, agora = Date.now()) {
 `;
 }
 
-export function pagina({ loja, versao, api = '', L, caminho, titulo, tituloSeo, descricao, corpo, imagem, jsonld = [], semRodape = false, indexar = true, menu = [SOBRE_NOS] }) {
+export function pagina({ loja, versao, versaoIcone, api = '', L, caminho, titulo, tituloSeo, descricao, corpo, imagem, jsonld = [], semRodape = false, indexar = true, menu = [SOBRE_NOS] }) {
   // a página 404 serve qualquer morada que não existe: não tem uma morada sua para dizer ao Google
   const t = L.t;
   const sem404 = (html) => (caminho === '/404.html' ? '' : html);
@@ -133,8 +133,8 @@ ${robots(indexar)}${caminho === '/' ? Object.entries(VERIFICACOES).map(([n, v]) 
 ${sem404(`<meta property="og:url" content="${absoluto(L.prefixo + caminho)}">`)}
 ${imagemDePartilha(imagem, L)}
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="${url('/assets/marca/icone-32.png')}" sizes="32x32">
-<link rel="apple-touch-icon" href="${url('/assets/marca/icone-180.png')}">
+<link rel="icon" href="${url('/assets/marca/icone-32.png')}?v=${versaoIcone}" sizes="32x32">
+<link rel="apple-touch-icon" href="${url('/assets/marca/icone-180.png')}?v=${versaoIcone}">
 <link rel="preload" href="${url('/assets/fontes/varela-round-400.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${url('/assets/fontes/figtree-400-700.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${url('/assets/fontes/fontes.css')}">

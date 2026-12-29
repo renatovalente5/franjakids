@@ -110,14 +110,15 @@ const paginasDaLingua = (L) => {
 const porLingua = Object.fromEntries(LINGUAS.map((l) => [l, paginasDaLingua(criarContextoDeLingua(l))]));
 const lista = LINGUAS.flatMap((l) => porLingua[l]);
 
-const versao = createHash('sha1').update(readFileSync(RAIZ + 'assets/css/site.css')).update(readFileSync(RAIZ + 'assets/js/site.js')).digest('hex').slice(0, 8);
+const versaoDe = (...f) => f.reduce((h, x) => h.update(readFileSync(RAIZ + 'assets/' + x)), createHash('sha1')).digest('hex').slice(0, 8);
+const versao = versaoDe('css/site.css', 'js/site.js'), versaoIcone = versaoDe('marca/icone-32.png', 'marca/icone-180.png');
 rmSync(SAIDA, { recursive: true, force: true });
 mkdirSync(SAIDA, { recursive: true });
 const html = {};
 const erros = [];
 for (const pg of lista) {
   const ficheiro = pg.destino.endsWith('.html') ? pg.destino : pg.destino + 'index.html';
-  html[ficheiro] = pagina({ loja, versao, api: API, ...pg });
+  html[ficheiro] = pagina({ loja, versao, versaoIcone, api: API, ...pg });
   mkdirSync(SAIDA + ficheiro.slice(0, ficheiro.lastIndexOf('/')), { recursive: true });
   writeFileSync(SAIDA + ficheiro, html[ficheiro]);
 }
