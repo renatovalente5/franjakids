@@ -219,6 +219,42 @@ export function redeFalsa({ catalogo, stripe, resend, textos } = {}) {
   };
 }
 
+/* A STRIPE DOS REEMBOLSOS (POST /refunds), como a verdadeira: a primeira resposta de cada Idempotency-Key fica guardada,
+   também um erro, e a mesma chave repete-a (um dia, na Stripe); um pagamento já todo devolvido não se devolve outra vez.
+   `valor` é o que ela diz que devolveu (em cêntimos). `falha` = uma função () => Response para fazer o /refunds falhar;
+   `estado` é o `status` com que o reembolso volta, e `razao` o `failure_reason` de um que volta falhado. */
+const erroStripe = (mensagem, status = 400, code) => Response.json({ error: { message: mensagem, code } }, { status });
+export function stripeDosReembolsos({ valor = 1990 } = {}) {
+  const st = {
+    pedidos: [], reembolsos: [], respostas: new Map(), falha: null, estado: 'succeeded', razao: null,
+    /* Devolve tudo (o /refunds e o Dashboard da Stripe). → o reembolso, ou null se já estava devolvido. */
+    devolver(pi) {
+      if (st.reembolsos.some((r) => r.payment_intent === pi && r.status !== 'failed' && r.status !== 'canceled')) return null;
+      const r = { id: `re_${st.reembolsos.length + 1}`, object: 'refund', status: st.estado, failure_reason: st.razao, amount: valor, payment_intent: pi };
+      st.reembolsos.push(r);
+      return r;
+    },
+    async responder(url, init) {
+      if (!url.endsWith('/refunds') || init.method !== 'POST') return Response.json({});
+      const corpo = String(init.body), chave = init.headers['Idempotency-Key'];
+      st.pedidos.push({ corpo: new URLSearchParams(corpo), chave });
+      const antes = st.respostas.get(chave);
+      if (antes) {
+        return antes.corpo === corpo ? Response.json(antes.dados, { status: antes.status })
+          : erroStripe('Keys for idempotent requests can only be used with the same parameters they were first used with.');
+      }
+      let r = st.falha && st.falha();
+      if (!r) {
+        const feito = st.devolver(new URLSearchParams(corpo).get('payment_intent'));
+        r = feito ? Response.json(feito) : erroStripe('Charge has already been refunded.', 400, 'charge_already_refunded');
+      }
+      if (chave) st.respostas.set(chave, { corpo, status: r.status, dados: await r.clone().json() });
+      return r;
+    },
+  };
+  return st;
+}
+
 /* Os textos de cada língua, na forma que o site publica (assets/catalogo.<l>.json; src/build.mjs): os dois produtos que os
    testes de língua usam. A chave é sempre o português. */
 export const TEXTOS = Object.freeze({

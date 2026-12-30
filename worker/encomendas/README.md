@@ -56,7 +56,8 @@ obrigatória, os portes grátis só no continente e no limiar, os portes `null` 
 frase das recusas com o seu campo, a forma da encomenda no KV, os dois modos, o CORS, o travão, o
 `GET /encomenda` sem dados pessoais, as rotas do painel e as transições proibidas (`registada` →
 `pronta`, `pronta` numa entrega por CTT, `enviada` numa em mão…), o webhook (pago, diferido,
-expirado, falhado, reembolsado, repetido, fora de ordem, pago depois de anulada, Resend em baixo) e
+expirado, falhado, reembolsado, um reembolso que falha depois de feito, repetido, fora de ordem, pago
+depois de anulada, Resend em baixo) e
 os emails (texto e HTML com os mesmos factos, a livre resolução certa, nunca o NIF no email do
 cliente, nunca a frase do botão da lei, os contrastes das cores medidos no claro e no escuro).
 
@@ -127,7 +128,7 @@ vir com ~50 s de atraso (medido), e escrever por cima dela perdia pagamentos —
        nos Coupons (os cupões) e nos PaymentIntents (cancelar a referência Multibanco de uma encomenda
        anulada; até 11 nov 2026 era só leitura) e leitura nas Charges and Refunds;
      - o webhook `franjakids-encomendas-ensaio` (versão `2026-08-26.dahlia`, da mesma família da
-       `STRIPE_API_VERSION`), com os 6 eventos de `EVENTOS` (o `payment_intent.requires_action` desde
+       `STRIPE_API_VERSION`), com os 6 eventos de então (o `payment_intent.requires_action` desde
        11 nov 2026: a referência Multibanco).
    - **A prova**: o Worker de ensaio (o ambiente `ensaio` deste `wrangler.toml`, com as suas encomendas e o
      catálogo de ensaio num gist) e `~/Websites/_ferramentas/franjakids/stripe-ensaio.mjs` [cartao|mbway]
@@ -145,7 +146,7 @@ vir com ~50 s de atraso (medido), e escrever por cima dela perdia pagamentos —
        Criar uma chave real pede o link de verificação por email e o código da app autenticadora do
        Renato (é ele que os põe). Provada com um GET às Checkout Sessions (200);
      - o webhook `franjakids-encomendas` (`we_1UcvRT…`): o endereço
-       `https://franjakids-encomendas.renato-lima-valente-dcb.workers.dev/stripe/webhook`, os 6 eventos e a
+       `https://franjakids-encomendas.renato-lima-valente-dcb.workers.dev/stripe/webhook`, os eventos de `EVENTOS` e a
        versão `2026-08-26.dahlia` → `STRIPE_WEBHOOK_SECRET`. O segredo copiou-se pelo botão «Copiar»
        (aparece depois de «Revelar»), sem o ler: a área de transferência foi direta para o `wrangler` e
        limpou-se a seguir. No modo real a Stripe não manda eventos de teste;
@@ -203,6 +204,10 @@ O que o contrato não dizia, ou dizia de duas maneiras, decidido pelo lado mais 
   hora que a página da Stripe dura) não a põe «paga»: fica uma linha no histórico e um email **só à
   loja** («É preciso devolvê-lo na Stripe»); ao cliente não vai «Pagamento recebido». Um «pago»
   atrasado numa encomenda já reembolsada não manda nada.
+- **Um reembolso que falha.** Logo ao pedir (sem saldo na Stripe, que com levantamentos diários acontece): 409 com a
+  razão, e pode pedir-se outra vez. Depois de pedido (`refund.failed`, às vezes semanas mais tarde): a Stripe não o
+  repete, o dinheiro fica com a loja, e é ela que o devolve de outra forma; o histórico, o painel e um email dizem-lho.
+  O estado não anda para trás.
 - **Anular (ou marcar paga) uma encomenda «pendente» fecha a página da Stripe**
   (`POST /checkout/sessions/<id>/expire`), para a pessoa não pagar uma encomenda anulada nem pagar
   duas vezes. À espera do Multibanco, a página já se completou e não fecha: cancela-se o pagamento

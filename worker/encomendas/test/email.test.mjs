@@ -224,6 +224,17 @@ test('os emails à loja: só nos momentos certos, com tudo o que precisa (telefo
   assert.match(mensagens(env, 'paga', paraMomento('paga'), { origem: 'stripe' }).loja.texto, /Pagamento: MB WAY · Stripe: pi_1/);
 });
 
+test('o reembolso que falhou: só à loja, com o valor do último que falhou e o contacto do cliente', () => {
+  const e = { ...paraMomento('reembolsada'), stripe: { ...enc.stripe, reembolsos_falhados: [{ id: 're_1', valor_cents: 1000 }, { id: 're_2', valor_cents: 1250 }] } };
+  const { cliente, loja } = mensagens(env, 'reembolso_falhou', e, { origem: 'stripe' });
+  assert.equal(cliente, null, 'o cliente ouve-o da loja');
+  assert.ok(loja, 'a loja fica a saber');
+  assert.equal(loja.assunto, 'O reembolso falhou: FK-20261109-7K2Q9M — 12,50 €');
+  const factos = ['O reembolso de 12,50 € da encomenda FK-20261109-7K2Q9M falhou, e o cliente não recebeu o dinheiro. É preciso devolvê-lo de outra forma, por exemplo por MB WAY.', '912 345 678', 'maria@exemplo.pt', 'Pagamento: MB WAY · Stripe: pi_1'];
+  const lido = loja.html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  for (const f of factos) assert.ok(loja.texto.includes(f) && lido.includes(f), `falta «${f}»`);
+});
+
 /* O contraste (WCAG 2.x): a luminância relativa de cada cor e a razão entre as duas. */
 const luminancia = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));

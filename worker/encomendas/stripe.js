@@ -184,6 +184,7 @@ export const EVENTOS = Object.freeze([
   'checkout.session.expired',
   'payment_intent.requires_action',
   'charge.refunded',
+  'refund.failed',
 ]);
 
 /* A referência Multibanco de um PaymentIntent (next_action), na forma que se grava: a entidade, a
@@ -282,6 +283,22 @@ export function aplicarEvento(enc, evento, em = new Date().toISOString()) {
         // Um reembolso parcial é informação, não um estado: fica no histórico.
         anotarHistorico(enc, { por: 'stripe', nota: `Reembolso parcial: ${(devolvido / 100).toFixed(2).replace('.', ',')} €`, em });
       }
+      break;
+    }
+    case 'refund.failed': {
+      // O banco recusou-o, ou o saldo não chegou, às vezes semanas depois de a Stripe dizer que o tinha feito: o cliente
+      // não recebeu nada, e a Stripe não o tenta outra vez. O estado fica; o histórico e o email à loja dizem-no. O que se
+      // pediu no painel deixa de estar «pedido»: numa que não chegou a «reembolsada», o botão volta.
+      if (typeof obj.payment_intent === 'string') enc.stripe.payment_intent = enc.stripe.payment_intent || obj.payment_intent;
+      const falhados = enc.stripe.reembolsos_falhados || [];
+      if (!falhados.some((x) => x.id === obj.id)) {
+        const valor = Number.isFinite(obj.amount) ? obj.amount : enc.total_cents;
+        enc.stripe.reembolsos_falhados = [...falhados, { id: obj.id, valor_cents: valor, em, razao: obj.failure_reason || null }];
+        if (enc.stripe.reembolso && enc.stripe.reembolso.id === obj.id) enc.stripe.reembolso.estado = 'failed';
+        if (enc.avisos) delete enc.avisos.reembolso_falhou;   // cada reembolso que falha tem o seu email
+        anotarHistorico(enc, { por: 'stripe', nota: `O reembolso de ${(valor / 100).toFixed(2).replace('.', ',')} € falhou, e o cliente não recebeu o dinheiro. É preciso devolvê-lo de outra forma.`, em });
+      }
+      avisos.push('reembolso_falhou');
       break;
     }
     default:

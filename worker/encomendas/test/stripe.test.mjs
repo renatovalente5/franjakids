@@ -1,10 +1,11 @@
 /* A Stripe: a codificação que ela exige, a assinatura dos webhooks, e o webhook conduzido de ponta a
-   ponta (pago, expirado, falhado, reembolsado, repetido, fora de ordem, com o Resend em baixo). */
+   ponta (pago, expirado, falhado, reembolsado, um reembolso que falha depois de feito, repetido, fora de ordem, com o
+   Resend em baixo). */
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../index.js';
 import { formEncode, verificarAssinatura, assinar, aplicarEvento, EVENTOS } from '../stripe.js';
-import { catalogoDeEnsaio, envFalso, redeFalsa, pedir, registar, bearer, clienteValido, moradaValida } from './ajuda.mjs';
+import { catalogoDeEnsaio, envFalso, redeFalsa, stripeDosReembolsos, pedir, registar, bearer, clienteValido, moradaValida } from './ajuda.mjs';
 import { MAX_EMAILS_POR_PAGAR } from '../email.js';
 
 let rede;
@@ -47,12 +48,13 @@ async function webhook(env, evento, { segredo = SEGREDO } = {}) {
 }
 
 /* Uma encomenda em modo «online», pendente, com a sessão cs_test_a1b2c3d4e5f6. `pi` é a resposta da
-   Stripe ao GET do PaymentIntent (o método da cobrança). */
-async function pendente({ pi = null, resend, fecho = null, env: extraEnv = {}, sobre = {} } = {}) {
+   Stripe ao GET do PaymentIntent (o método da cobrança), e `refunds` a que ela dá ao pedido de um reembolso. */
+async function pendente({ pi = null, resend, fecho = null, refunds = null, env: extraEnv = {}, sobre = {} } = {}) {
   rede = redeFalsa({
     catalogo: catalogoDeEnsaio({ modo: 'online' }),
     resend,
     stripe: (url, init) => {
+      if (refunds && url.endsWith('/refunds')) return refunds(url, init);
       if (url.endsWith('/expire')) return fecho ? fecho() : Response.json({ id: 'cs_test_a1b2c3d4e5f6', status: 'expired' });
       if (init.method === 'POST') return Response.json({ id: 'cs_test_a1b2c3d4e5f6', url: 'https://checkout.stripe.com/c/pay/cs_test_a1b2c3d4e5f6' });
       if (url.includes('/payment_intents/')) return pi ? Response.json(pi) : new Response('{"error":{"message":"não há"}}', { status: 404 });
@@ -305,6 +307,84 @@ test('o webhook: o reembolso total marca «reembolsada» e avisa o cliente; o pa
   assert.equal(rede.resend().length, 0);
 });
 
+/* A cobrança toda devolvida (charge.refunded), e um reembolso que falhou depois disso (refund.failed), às vezes dias depois.
+   Um que se fez no Dashboard da Stripe não traz a nossa metadata. */
+let evento = 0;
+const reembolsada = (encomenda) => ({ id: `evt_reembolso_${++evento}`, type: 'charge.refunded', data: { object: { id: 'ch_1', object: 'charge', payment_intent: 'pi_1', amount: 1990, amount_refunded: 1990, refunded: true, metadata: { encomenda } } } });
+const reembolsoFalhado = (encomenda, { re = 're_1', pi = 'pi_1', razao = 'expired_or_canceled_card', metadata = { encomenda } } = {}) => ({ id: `evt_falhado_${++evento}`, type: 'refund.failed', data: { object: { id: re, object: 'refund', status: 'failed', amount: 1990, failure_reason: razao, payment_intent: pi, charge: 'ch_1', metadata } } });
+const reembolsar = (env, encomenda) => pedir(worker, env, 'POST', `/painel/encomendas/${encomenda}/reembolso`, { cabecalhos: bearer(), corpo: { por: 'dona@exemplo.pt' } });
+const emails = () => rede.resend().map((e) => `${e.to[0]} | ${e.subject}`);
+
+test('refund.failed, dias depois de a Stripe dar o reembolso como feito: a loja é avisada, uma vez, e o histórico di-lo', async () => {
+  const { env, encomenda, ler } = await pendente();
+  await webhook(env, sessaoPaga(encomenda));
+  await webhook(env, reembolsada(encomenda));
+  rede.chamadas.length = 0;
+  // feito no Dashboard: sem a nossa metadata, chega cá pelo índice do pagamento
+  const falhou = reembolsoFalhado(encomenda, { metadata: {} });
+  assert.deepEqual(await webhook(env, falhou), { status: 200, texto: 'ok' });
+  const enc = await ler();
+  assert.equal(enc.estado, 'reembolsada');
+  assert.deepEqual((enc.stripe.reembolsos_falhados || []).map((f) => ({ ...f, em: 'x' })), [{ id: 're_1', valor_cents: 1990, em: 'x', razao: 'expired_or_canceled_card' }]);
+  assert.equal(enc.historico.at(-1).nota, 'O reembolso de 19,90 € falhou, e o cliente não recebeu o dinheiro. É preciso devolvê-lo de outra forma.');
+  assert.deepEqual(emails(), [`loja@exemplo.pt | O reembolso falhou: ${encomenda} — 19,90 €`], 'só à loja');
+  // o mesmo evento outra vez, e outro do mesmo reembolso: nem histórico, nem email
+  await webhook(env, falhou);
+  await webhook(env, reembolsoFalhado(encomenda));
+  assert.deepEqual([(await ler()).historico.length, emails().length], [enc.historico.length, 1]);
+  // o de um pagamento que não é de nenhuma encomenda nossa
+  assert.equal((await webhook(env, reembolsoFalhado(null, { pi: 'pi_doutro', re: 're_doutro', metadata: {} }))).texto, 'sem encomenda');
+});
+
+test('o reembolso pedido no painel que falha antes de a encomenda ficar «reembolsada»: pode pedir-se outra vez, e cada falha avisa', async () => {
+  const stripe = stripeDosReembolsos();
+  const { env, encomenda, ler } = await pendente({ refunds: stripe.responder });
+  await webhook(env, sessaoPaga(encomenda));
+  stripe.estado = 'pending';
+  for (const vez of [1, 2]) {
+    const pedido = await reembolsar(env, encomenda);
+    assert.equal(pedido.status, 200, `vez ${vez}: ${pedido.texto}`);
+    assert.equal(stripe.reembolsos.length, vez, 'outra chave: a Stripe faz um reembolso novo');
+    const re = stripe.reembolsos.at(-1);
+    re.status = 'failed';
+    assert.equal((await webhook(env, reembolsoFalhado(encomenda, { re: re.id, razao: 'insufficient_funds' }))).status, 200);
+    const enc = await ler();
+    assert.deepEqual([enc.estado, enc.stripe.reembolso.estado, (enc.stripe.reembolsos_falhados || []).length], ['paga', 'failed', vez]);
+    assert.equal(emails().filter((a) => a.includes('O reembolso falhou')).length, vez);
+  }
+});
+
+test('o refund.failed que chega antes de o painel gravar o pedido: o reembolso não fica «pedido»', async () => {
+  const stripe = stripeDosReembolsos();
+  let env, encomenda;
+  const refunds = async (...pedido) => {
+    const r = await stripe.responder(...pedido);
+    await webhook(env, reembolsoFalhado(encomenda, { re: stripe.reembolsos.at(-1).id }));
+    return r;
+  };
+  ({ env, encomenda } = await pendente({ refunds }));
+  await webhook(env, sessaoPaga(encomenda));
+  stripe.estado = 'pending';
+  const r = await reembolsar(env, encomenda);
+  assert.deepEqual([r.status, r.json.stripe.reembolso.estado], [200, 'failed']);
+});
+
+test('o «O reembolso falhou» que não seguiu vai na reentrega, e o histórico não se repete', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  let emBaixo = false;
+  const { env, encomenda, ler } = await pendente({ resend: () => (emBaixo ? new Response('x', { status: 503 }) : Response.json({ id: 're_1' })) });
+  await webhook(env, sessaoPaga(encomenda));
+  await webhook(env, reembolsada(encomenda));
+  const falhou = reembolsoFalhado(encomenda);
+  emBaixo = true;
+  assert.equal((await webhook(env, falhou)).status, 500);
+  const linhas = (await ler()).historico.length;
+  emBaixo = false;
+  rede.chamadas.length = 0;
+  assert.equal((await webhook(env, falhou)).status, 200);
+  assert.deepEqual([(await ler()).historico.length, emails()], [linhas, [`loja@exemplo.pt | O reembolso falhou: ${encomenda} — 19,90 €`]]);
+});
+
 test('o webhook: um pagamento que chega a uma encomenda já anulada não a «paga» — fica no histórico e a loja é avisada para devolver', async () => {
   const { env, encomenda, ler } = await pendente();
   const anular = await pedir(worker, env, 'POST', `/painel/encomendas/${encomenda}/estado`, { cabecalhos: bearer(), corpo: { estado: 'anulada', por: 'dona@exemplo.pt', nota: 'A cliente desistiu por mensagem.' } });
@@ -408,7 +488,7 @@ test('aplicarEvento: um estado posterior nunca recua por um evento atrasado', ()
       assert.equal(enc.estado, estado);
     }
   }
-  assert.deepEqual(EVENTOS, ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired', 'payment_intent.requires_action', 'charge.refunded']);
+  assert.deepEqual(EVENTOS, ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired', 'payment_intent.requires_action', 'charge.refunded', 'refund.failed']);
 });
 
 test('em modo «online» com envio, o webhook pago manda à loja a morada e o NIF (e ao cliente, o NIF não)', async () => {

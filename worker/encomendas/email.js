@@ -13,11 +13,12 @@
  * documento é deliberada, não um subproduto do HTML (memória email-transaccional-texto-e-html).
  *
  * Cada momento (§6 do contrato) é uma entrada de AVISOS: quem a chama é o /checkout (registada),
- * o webhook da Stripe (paga, multibanco, reembolsada, falhou, expirou) e o painel (paga, pronta,
- * enviada, anulada). avisar() manda e devolve o que aconteceu a cada destinatário ({ em, cliente, loja }).
- * À loja só vai o que lhe pede alguma coisa: a encomenda nova e a paga (fazer, enviar, faturar) e o
- * pagamento que chega a uma anulada (devolvê-lo). O «expirou» e o «falhou» não lhe pedem nada — a
- * encomenda não se fez e o painel mostra-a —: só a cliente é avisada (o Renato, 11 nov 2026).
+ * o webhook da Stripe (paga, multibanco, reembolsada, reembolso_falhou, falhou, expirou) e o painel (paga,
+ * pronta, enviada, anulada). avisar() manda e devolve o que aconteceu a cada destinatário ({ em, cliente, loja }).
+ * À loja só vai o que lhe pede alguma coisa: a encomenda nova e a paga (fazer, enviar, faturar), o
+ * pagamento que chega a uma anulada (devolvê-lo) e o reembolso que falhou (devolver o dinheiro de outra
+ * forma). O «expirou» e o «falhou» não lhe pedem nada — a encomenda não se fez e o painel mostra-a —: só a
+ * cliente é avisada (o Renato, 11 nov 2026).
  *
  * A LÍNGUA (a parte 1 das línguas): o email ao cliente sai na língua da encomenda (enc.lingua: pt, en ou fr; a de antes
  * das línguas é pt), com as frases do dicionário dela, as linhas traduzidas e as ligações sob /en ou /fr. O email à
@@ -385,6 +386,20 @@ const AVISOS = {
     }),
     loja: null,
   }),
+  // Só à loja, com o contacto do cliente: ele ouve-o dela, com o dinheiro devolvido de outra forma.
+  reembolso_falhou: (env, enc) => {
+    const falhado = ((enc.stripe || {}).reembolsos_falhados || []).at(-1);
+    const valor = eur(falhado ? falhado.valor_cents : enc.total_cents);
+    return {
+      cliente: null,
+      loja: emailLoja(env, enc, {
+        assunto: `O reembolso falhou: ${enc.encomenda} — ${valor}`,
+        titulo: 'O reembolso falhou',
+        cabecalho: `O reembolso de ${valor} da encomenda ${enc.encomenda} falhou, e o cliente não recebeu o dinheiro. É preciso devolvê-lo de outra forma, por exemplo por MB WAY.`,
+        rodape: [pagamentoTexto(enc)],
+      }),
+    };
+  },
   // A referência Multibanco: o pagamento ainda não entrou (o Worker manda este email; o da Stripe, com
   // as instruções, está desligado, para não chegarem dois). Sem email à loja: ela sabe quando pagar.
   multibanco: (env, enc, _extras, c) => ({

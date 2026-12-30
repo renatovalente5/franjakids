@@ -197,7 +197,9 @@ com entrega `mao`; `enviada` só com as outras. (Ao contrário da LF Mobile, `re
 `pronta`: a Franja Kids só produz depois do pagamento.)
 
 Campos que o Worker acrescenta à encomenda, além dos de cima: `avisos` (o resultado de cada email
-enviado) e `stripe.reembolsado_cents`.
+enviado), `stripe.reembolsado_cents`, `stripe.reembolsos_recusados` (quantos pedidos de reembolso a
+Stripe não aceitou) e `stripe.reembolsos_falhados` (`[{ id, valor_cents, em, razao }]`: os que falharam
+depois de aceites, §5).
 
 `lingua` (`"pt"` | `"en"` | `"fr"`) é a do pedido, gravada à criação; as encomendas de antes não a têm e valem `pt`.
 Guia os emails ao cliente, a página da Stripe (`locale`: `pt`, `en-GB`, `fr`) e a leitura do `GET /encomenda`.
@@ -215,11 +217,13 @@ Guia os emails ao cliente, a página da Stripe (`locale`: `pt`, `en-GB`, `fr`) e
   Manda o email ao cliente que a transição pede (§6) — `"avisar": false` não manda.
 - `POST /painel/encomendas/<id>/nota` `{ "texto": "…", "por": "…" }` → acrescenta a `notas_painel`.
 - `POST /painel/encomendas/<id>/reembolso` `{ "por": "…" }` (30 nov 2026, o botão «Reembolsar» do painel) → pede à
-  Stripe (`POST /v1/refunds`, com a `Idempotency-Key` `reembolso-<id>-<já devolvido>`) o reembolso do que falta
-  devolver de uma encomenda paga pela Stripe, e grava `stripe.reembolso` `{ id, estado, valor_cents, pedido_em, por }`
-  e uma linha no histórico. O estado NÃO muda aqui: muda no webhook (`charge.refunded` → `reembolsada`, com o email ao
-  cliente). 409 `{ erro }` se não foi paga pela Stripe, se já foi reembolsada, ou se a Stripe recusar (a chave
-  restrita precisa de «Refunds: Write»).
+  Stripe (`POST /v1/refunds`, com a `Idempotency-Key` `reembolso-<id>-<já devolvido>-<vezes que falhou>`: a Stripe repete
+  durante um dia a primeira resposta de cada chave, também um erro) o reembolso do que falta devolver de uma encomenda
+  paga pela Stripe, e grava `stripe.reembolso` `{ id, estado, valor_cents, pedido_em, por }` e uma linha no histórico. O
+  estado NÃO muda aqui: muda no webhook (`charge.refunded` → `reembolsada`, com o email ao cliente). 409 `{ erro }` se não
+  foi paga pela Stripe, se já foi reembolsada, ou se a Stripe recusar (a chave restrita precisa de «Refunds: Write»), com
+  a razão. Um reembolso que falhe depois de aceite, às vezes dias depois (`refund.failed`), não muda o estado: fica em
+  `stripe.reembolsos_falhados` e no histórico, `stripe.reembolso.estado` passa a `failed`, e a loja recebe um email.
 - `GET /painel/saude` → `{ ok, modo, stripe, webhook, email, dona, catalogo }` (booleanos; `catalogo` é
   `"ok"` ou o erro de ler o catálogo publicado).
 
@@ -257,6 +261,7 @@ pessoa; o Resend fica como plano B).
 | enviada | «A tua encomenda seguiu» + nota (registo dos CTT) | — |
 | anulada | «A tua encomenda foi anulada» + nota | — |
 | reembolsada / falhou / expirou | «Reembolso feito» / «O pagamento não se concluiu» (falhou com Multibanco: «A referência Multibanco expirou sem o pagamento») | — (não pede nada à loja: a encomenda não se fez e o painel mostra-a; até 11 nov 2026 ia «FK-… falhou/expirou») |
+| um reembolso que falhou depois de aceite (`refund.failed`) | — (o cliente ouve-o da loja) | «O reembolso falhou: FK-…» com o valor e o contacto do cliente: é preciso devolver o dinheiro de outra forma |
 
 **A língua (desde dez 2026).** Os emails ao cliente saem na língua da encomenda (`enc.lingua`: português, inglês
 britânico ou francês com «vous»), em texto e HTML, com as ligações sob `/en/` ou `/fr/` e o país da morada traduzido
