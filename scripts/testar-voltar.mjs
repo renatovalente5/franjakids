@@ -1,5 +1,6 @@
 // Quem volta da página do pagamento sem pagar, num browser de verdade (Playwright, o do carimbo):
-//   node scripts/testar-voltar.mjs          (CAPTURAS=<pasta>: guarda imagens do aviso)
+//   node scripts/testar-voltar.mjs          (CAPTURAS=<pasta>: guarda imagens do aviso;
+//                                           SO=<palavras>: só os casos com essas palavras no nome)
 // O site é o verdadeiro (construído em .cache/ensaio-voltar). O Worker das encomendas e a Stripe são a fingir: a encomenda a
 // meio guarda o uso do cupão, e só o /encomenda/desistir o solta, ao fim de 600 ms (a Stripe demora). No Chromium e no
 // WebKit (o do iPhone), cada caso com o seu Worker. As fotografias têm de estar feitas (python3 scripts/imagens.py, uma vez).
@@ -57,7 +58,7 @@ const certo = (sim, texto, achado) => { if (!sim) falhou += 1; console.log(`${si
 
 /** Um servidor com o site e o Worker a fingir (em localhost: outra origem, como o verdadeiro). */
 async function ensaio() {
-  const w = { preso: false, pedidos: [], fechar: null, demora: 600, checkout: null };
+  const w = { preso: false, pedidos: [], fechar: null, demora: 600, imagens: 0, pecas: 0, checkout: null };
   const servidor = createServer(async (req, res) => {
     const { port } = servidor.address();
     const u = new URL(req.url, 'http://x');
@@ -89,7 +90,10 @@ async function ensaio() {
     if ((await stat(f).catch(() => null))?.isDirectory()) f = join(f, 'index.html');
     const corpo = await readFile(f).catch(() => null);
     if (!corpo) { res.writeHead(404).end(); return; }
-    res.writeHead(200, { 'Content-Type': TIPOS[extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' })
+    const imagem = /\.(svg|webp|avif|png|jpg)$/.test(f); // sem ficar guardada: ao voltar atrás, o browser pede-a outra vez
+    const lento = imagem ? w.imagens : f.endsWith('.json') ? w.pecas : 0;
+    if (lento) await new Promise((ok) => { setTimeout(ok, lento); });
+    res.writeHead(200, { 'Content-Type': TIPOS[extname(f)] || 'application/octet-stream', 'Cache-Control': imagem ? 'no-store' : 'no-cache' })
       .end(f.endsWith('.html') ? corpo.toString().replaceAll(API_DO_BUILD, `http://localhost:${port}`) : corpo);
   });
   await new Promise((ok) => { servidor.listen(0, ok); });
@@ -99,7 +103,7 @@ async function ensaio() {
 async function provar(motor) {
   const browser = await pw[motor].launch();
   const casos = [];
-  const caso = (nome, fn, opcoes) => casos.push(() => correr(nome, fn, opcoes));
+  const caso = (nome, fn, opcoes) => { if (nome.includes(process.env.SO || '')) casos.push(() => correr(nome, fn, opcoes)); };
   const correr = async (nome, fn, { previa = true, largura = 390, altura = 844 } = {}) => {
     const { w, servidor, site } = await ensaio();
     const pedidosDe = (rota) => w.pedidos.filter((p) => p.rota === rota);
@@ -149,7 +153,9 @@ async function provar(motor) {
    *  de pagar, e o aviso está por cima dele ('talvez': o WebKit às vezes volta ao topo da página, e aí é lá que se vê). */
   const vesse = async (page, nome, frase, { junto }) => {
     const disse = await page.waitForFunction(([s, f]) => { const a = document.querySelector(s); return a && !a.hidden && a.textContent.includes(f); }, [LOJA.aviso, frase]).then(() => true, () => false);
-    await page.waitForTimeout(300);
+    await page.waitForLoadState('load');
+    await page.waitForFunction((s) => document.querySelector(s), LOJA.linhas).catch(() => {});
+    await page.waitForTimeout(500);
     const e = await page.evaluate((L) => {
       const cima = Math.max(0, ...[...document.querySelectorAll('body *')].filter((x) => /sticky|fixed/.test(getComputedStyle(x).position) && x.getBoundingClientRect().top <= 0 && x.getBoundingClientRect().width > innerWidth / 2 && x.getBoundingClientRect().height < 200).map((x) => x.getBoundingClientRect().bottom));
       const ve = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { altura: Math.round(r.height), topo: Math.round(r.top), fundo: Math.round(r.bottom), inteiro: r.height > 0 && r.top >= cima - 1 && r.bottom <= innerHeight + 1 }; };
@@ -170,6 +176,15 @@ async function provar(motor) {
   });
   caso('a seta do browser', async ({ page, nome }) => { await page.goBack(); await vesse(page, nome, LOJA.naoSeCobrou, { junto: 'talvez' }); });
   caso('a seta do browser, num computador', async ({ page, nome }) => { await page.goBack(); await vesse(page, nome, LOJA.naoSeCobrou, { junto: false }); }, { largura: 1280, altura: 640 });
+  /* Uma página que se abre de novo só volta ao sítio onde a pessoa estava quando acaba de carregar (no WebKit), e o cesto só se
+     desenha com as peças: o aviso espera por isso, seja qual for a ordem em que chegam. */
+  for (const [pecas, imagens, demora, tamanho] of [[0, 700, 600], [500, 0, 0], [500, 1500, 0], [1500, 600, 600], [500, 700, 0, { largura: 1280, altura: 640 }]]) {
+    caso(`a seta do browser, ${tamanho ? 'num computador, ' : ''}com a página lenta (as peças ${pecas}, as imagens ${imagens}, o Worker ${demora})`, async ({ page, w, nome }) => {
+      Object.assign(w, { pecas, imagens, demora });
+      await page.goBack({ waitUntil: 'commit' });
+      await vesse(page, nome, LOJA.naoSeCobrou, { junto: tamanho ? false : 'talvez' });
+    }, tamanho);
+  }
   caso('a seta do iPhone', async ({ page, setaDoIphone, nome }) => { await setaDoIphone(); await vesse(page, nome, LOJA.naoSeCobrou, { junto: true }); }, { previa: false });
   caso('a seta do iPhone, com o botão mesmo no fundo do ecrã', async ({ page, setaDoIphone, nome }) => { await setaDoIphone({ botaoNoFundo: true }); await vesse(page, nome, LOJA.naoSeCobrou, { junto: true }); }, { previa: false });
   for (const [onde, tamanho, junto] of [['no telemóvel', {}, true], ['num computador', { largura: 1280, altura: 640 }, false]]) {

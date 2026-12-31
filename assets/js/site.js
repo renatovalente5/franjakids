@@ -762,11 +762,17 @@ try { if (!navigator.webdriver) navigator.sendBeacon('/visita', JSON.stringify({
     };
     /* O aviso a quem voltou sem pagar vê-se onde a pessoa está: no topo; ou, se voltou com a seta do browser ao pé do botão
        de enviar, por cima dele (com o resumo ao lado, preso ao ecrã, no princípio do resumo: numa janela baixa, o fundo
-       dele não se vê). No iPhone, a página volta ao topo e só uns 100 ms depois desce para onde estava: antes de 300 ms não
-       se sabe (31 dez 2026). */
+       dele não se vê). Só se sabe onde ela está com a página parada: no iPhone, a que vem da memória volta ao topo e só uns
+       100 ms depois desce para onde estava; a que se abre de novo só lá volta quando acaba de carregar, e o resumo desenha-se
+       com o catálogo. No máximo, espera-se 6 segundos (31 dez 2026). */
+    const parada = (desenhado) => Promise.race([
+      new Promise((ok) => { setTimeout(ok, 6000); }),
+      Promise.all([desenhado, document.readyState === 'complete' || new Promise((ok) => { addEventListener('load', ok, { once: true }); })])
+        .then(() => new Promise((ok) => { setTimeout(ok, 300); })),
+    ]);
     const topoDoAviso = avisoPagamento.nextElementSibling;
     const resumo = erroEnvio.closest('.resumo');
-    const dizerVolta = (texto, chegou) => setTimeout(() => {
+    const dizerVolta = (texto) => {
       if (botao.disabled) return;  // já carregou outra vez em enviar
       const noTopo = form.getBoundingClientRect().top >= (parseFloat(getComputedStyle(raiz).scrollPaddingTop) || 0);
       const sitio = noTopo ? topoDoAviso : getComputedStyle(resumo).position === 'sticky' ? resumo.firstElementChild : erroEnvio;
@@ -775,17 +781,17 @@ try { if (!navigator.webdriver) navigator.sendBeacon('/visita', JSON.stringify({
       avisoPagamento.hidden = false;
       if (sitio === erroEnvio) botao.scrollIntoView({ block: 'nearest' });  // o aviso empurra-o para baixo: veem-se os dois
       avisoPagamento.scrollIntoView({ block: 'nearest' });
-    }, Math.max(0, 300 - (Date.now() - chegou)));
-    const deVoltaDaStripe = () => {
-      const chegou = Date.now();
+    };
+    const deVoltaDaStripe = (desenhado) => {
+      const quieta = parada(desenhado);
       const q = new URLSearchParams(location.search);
       const pelaMorada = q.get('cancelado') && q.get('c') ? { e: q.get('cancelado'), c: q.get('c') } : null;
       const pendente = pelaMorada || separador.ler(PAGAMENTO);
       if (q.has('cancelado')) history.replaceState(null, '', location.pathname);  // a chave não fica na barra
       if (!pendente && !q.has('cancelado')) return;
-      fecharAMeio(pendente || undefined).then((ficou) => dizerVolta(ficou === 'fechada'
+      fecharAMeio(pendente || undefined).then(async (ficou) => { await quieta; dizerVolta(ficou === 'fechada'
         ? T('O pagamento não se concluiu e não se cobrou nada. Os teus dados estão aqui: confirma e envia outra vez.')
-        : T('Não conseguimos ver se o pagamento ficou feito. Se pagaste, recebes um email com o resumo. Se não, tenta outra vez daqui a pouco.'), chegou));
+        : T('Não conseguimos ver se o pagamento ficou feito. Se pagaste, recebes um email com o resumo. Se não, tenta outra vez daqui a pouco.')); });
       const dados = separador.ler(DADOS);
       if (dados && typeof dados === 'object') {
         for (const k of GUARDADOS) if (typeof dados[k] === 'string' && form.elements[k]) form.elements[k].value = dados[k];
@@ -795,7 +801,9 @@ try { if (!navigator.webdriver) navigator.sendBeacon('/visita', JSON.stringify({
       }
     };
     mostrarEntrega();
-    quandoTextos(() => { deVoltaDaStripe(); desenhar(); });  // as frases (o aviso do pagamento, o resumo) precisam das traduções
+    // as frases (o aviso do pagamento, o resumo) precisam das traduções. O resumo só lê os campos quando o catálogo chega:
+    // até lá, o que a pessoa tinha escrito já lá está outra vez
+    quandoTextos(() => deVoltaDaStripe(desenhar()));
     // ao voltar atrás para esta página (bfcache), ela volta como estava: com o botão em «A enviar…»
     addEventListener('pageshow', (e) => {
       if (!e.persisted) return;
