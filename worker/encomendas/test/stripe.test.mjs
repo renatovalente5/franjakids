@@ -369,6 +369,26 @@ test('o refund.failed que chega antes de o painel gravar o pedido: o reembolso n
   assert.deepEqual([r.status, r.json.stripe.reembolso.estado], [200, 'failed']);
 });
 
+test('o «Reembolso feito» que não seguiu vai na reentrega, uma vez, e o histórico não se repete', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  let emBaixo = false;
+  const { env, encomenda, ler } = await pendente({ resend: () => (emBaixo ? new Response('x', { status: 503 }) : Response.json({ id: 're_1' })) });
+  await webhook(env, sessaoPaga(encomenda));
+  const feito = reembolsada(encomenda);
+  emBaixo = true;
+  assert.equal((await webhook(env, feito)).status, 500, 'a Stripe tem de o entregar outra vez');
+  const enc = await ler();
+  assert.equal(enc.estado, 'reembolsada', 'o estado já ficou gravado');
+  emBaixo = false;
+  rede.chamadas.length = 0;
+  assert.equal((await webhook(env, feito)).status, 200);
+  assert.deepEqual(rede.resend().map((e) => e.subject), [`Reembolso feito — encomenda ${encomenda}`]);
+  // já seguiu: nem o mesmo evento, nem outro da mesma cobrança, o mandam outra vez
+  await webhook(env, feito);
+  await webhook(env, reembolsada(encomenda));
+  assert.deepEqual([rede.resend().length, (await ler()).historico.length], [1, enc.historico.length]);
+});
+
 test('o «O reembolso falhou» que não seguiu vai na reentrega, e o histórico não se repete', async (t) => {
   t.mock.method(console, 'error', () => {});
   let emBaixo = false;

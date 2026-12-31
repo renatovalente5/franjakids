@@ -276,10 +276,12 @@ export function aplicarEvento(enc, evento, em = new Date().toISOString()) {
       const devolvido = Number.isFinite(obj.amount_refunded) ? obj.amount_refunded : 0;
       const total = Number.isFinite(obj.amount) ? obj.amount : enc.total_cents;
       enc.stripe.reembolsado_cents = Math.max(enc.stripe.reembolsado_cents || 0, devolvido);
-      if (devolvido >= total && enc.estado !== 'reembolsada') {
-        mudarEstado(enc, 'reembolsada', { por: 'stripe', em });
+      if (devolvido >= total) {
+        if (enc.estado !== 'reembolsada') mudarEstado(enc, 'reembolsada', { por: 'stripe', em });
+        // Sempre: o webhook só o manda se ainda não foi (enc.avisos). Numa reentrega depois de um email falhar, a
+        // encomenda já está «reembolsada», e o email que falhou tem de ir na mesma.
         avisos.push('reembolsada');
-      } else if (devolvido < total) {
+      } else {
         // Um reembolso parcial é informação, não um estado: fica no histórico.
         anotarHistorico(enc, { por: 'stripe', nota: `Reembolso parcial: ${(devolvido / 100).toFixed(2).replace('.', ',')} €`, em });
       }
