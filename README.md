@@ -9,6 +9,7 @@ https://renatovalente5.github.io/franjakids/ (sem indexação; o pagamento no si
 python3 scripts/imagens.py      # as versões web das fotografias (.cache/imagens; só refaz o que mudou)
 node src/build.mjs              # o site em _site/ (sem dependências)
 PYTHON=python3 node scripts/testar.mjs
+node scripts/testar-voltar.mjs      # no browser: quem volta da página do pagamento sem pagar
 ```
 
 `src/build.mjs` aceita `--base=/franjakids`, `--site=https://…`, `--producao` (indexável; as regras de

@@ -423,6 +423,7 @@ details.aviso-stock { padding-block: 6px; }
 .aviso--consulta { display: grid; gap: 12px; }
 .aviso--consulta .botao { justify-self: start; }
 .resumo__enviar { display: grid; gap: 14px; }
+[data-aviso-pagamento], [data-enviar] { scroll-margin-bottom: 20px; }
 .coracao { color: var(--coral); }
 .dados-legais { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 24px; margin-top: 20px; }
 .dados-legais dt { font-weight: 700; }

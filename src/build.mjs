@@ -17,7 +17,11 @@ import { paginasDeTexto } from './textos.mjs';
 import { LINGUAS, PREFIXO, HTML_LANG } from './i18n/frases.mjs';
 import { criarContextoDeLingua } from './i18n/contexto.mjs';
 
-const SAIDA = RAIZ + '_site/';
+/* --saida=.cache/<nome>: outra pasta, para um ensaio não mexer na _site. A pasta apaga-se antes de construir: por isso, só
+   dentro da .cache. */
+const saida = process.argv.find((a) => a.startsWith('--saida='))?.slice(8);
+if (saida !== undefined && !/^\.cache\/[\w-]+$/.test(saida)) { console.error('--saida só aceita uma pasta dentro da .cache (--saida=.cache/ensaio)'); process.exit(2); }
+const SAIDA = `${RAIZ}${saida || '_site'}/`;
 /* O Worker das encomendas (docs/ENCOMENDAS.md). Sem ele (a pré-visualização, enquanto o Worker não está no
    ar), o finalizar confere tudo e acaba no aviso «Quase a abrir», sem enviar nada. Quando estiver:
    --api=https://franjakids-encomendas.renato-lima-valente-dcb.workers.dev */

@@ -734,30 +734,58 @@ try { if (!navigator.webdriver) navigator.sendBeacon('/visita', JSON.stringify({
     };
     const textoInicial = botao.textContent;
     const avisoPagamento = $('[data-aviso-pagamento]', form);
+    /* Fecha a encomenda que ficou a meio. `a`: o número e a chave que o «Voltar» da Stripe traz; sem eles, a que ficou
+       guardada neste separador. → '' (não havia nenhuma); 'fechada'; ou 'aberta', sem resposta ou se a página da Stripe
+       não se fechou: não se sabe se ficou paga, e guarda-se para tentar outra vez ao pagar.
+       A encomenda pode não se ter desfeito: pagou nesse instante, ou escolheu Multibanco — com o Multibanco a Stripe fica
+       na página da referência e não volta ao site, e o «Voltar» do browser traz a pessoa aqui. O Worker diz-o (`feita`), e
+       a pessoa vai para a «obrigado», que mostra a referência por pagar (11 nov 2026).
+       Enquanto não se fecha, prende o uso do cupão: a encomenda nova espera por esta resposta, senão o cupão era recusado
+       a quem o tinha (31 dez 2026). */
+    let aFechar = null;
+    const fecharAMeio = (a = separador.ler(PAGAMENTO)) => {
+      if (aFechar || !API || !a?.e || !a.c) return aFechar || Promise.resolve('');
+      aFechar = fetch(API + '/encomenda/desistir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ e: a.e, c: a.c }), keepalive: true })
+        .then((r) => (r.ok ? r.json() : r.status === 404 ? {} : null))
+        .catch(() => null)
+        .then((j) => {
+          aFechar = null;
+          // feita, ou já paga (ou mais à frente): nunca «não se cobrou nada» a quem já pagou (22 nov 2026)
+          const feita = j && (j.feita === true || ['paga', 'pronta', 'enviada', 'levantada'].includes(j.estado));
+          if (!j || (j.estado === 'pendente' && !feita)) { separador.gravar(PAGAMENTO, { e: a.e, c: a.c }); return 'aberta'; }
+          separador.largar(PAGAMENTO);
+          if (!feita) return 'fechada';
+          location.replace(`${BASE}${PREFIXO_LINGUA}/obrigado/?e=${encodeURIComponent(a.e)}&c=${encodeURIComponent(a.c)}${typeof j.s === 'string' ? `&s=${encodeURIComponent(j.s)}` : ''}`);
+          return new Promise(() => {});  // a página vai sair: não há mais nada a fazer nela
+        });
+      return aFechar;
+    };
+    /* O aviso a quem voltou sem pagar vê-se onde a pessoa está: no topo; ou, se voltou com a seta do browser ao pé do botão
+       de enviar, por cima dele (com o resumo ao lado, preso ao ecrã, no princípio do resumo: numa janela baixa, o fundo
+       dele não se vê). No iPhone, a página volta ao topo e só uns 100 ms depois desce para onde estava: antes de 300 ms não
+       se sabe (31 dez 2026). */
+    const topoDoAviso = avisoPagamento.nextElementSibling;
+    const resumo = erroEnvio.closest('.resumo');
+    const dizerVolta = (texto, chegou) => setTimeout(() => {
+      if (botao.disabled) return;  // já carregou outra vez em enviar
+      const noTopo = form.getBoundingClientRect().top >= (parseFloat(getComputedStyle(raiz).scrollPaddingTop) || 0);
+      const sitio = noTopo ? topoDoAviso : getComputedStyle(resumo).position === 'sticky' ? resumo.firstElementChild : erroEnvio;
+      sitio.before(avisoPagamento);
+      avisoPagamento.textContent = texto;
+      avisoPagamento.hidden = false;
+      if (sitio === erroEnvio) botao.scrollIntoView({ block: 'nearest' });  // o aviso empurra-o para baixo: veem-se os dois
+      avisoPagamento.scrollIntoView({ block: 'nearest' });
+    }, Math.max(0, 300 - (Date.now() - chegou)));
     const deVoltaDaStripe = () => {
+      const chegou = Date.now();
       const q = new URLSearchParams(location.search);
       const pelaMorada = q.get('cancelado') && q.get('c') ? { e: q.get('cancelado'), c: q.get('c') } : null;
       const pendente = pelaMorada || separador.ler(PAGAMENTO);
       if (q.has('cancelado')) history.replaceState(null, '', location.pathname);  // a chave não fica na barra
-      separador.largar(PAGAMENTO);
       if (!pendente && !q.has('cancelado')) return;
-      const naoConcluido = () => {
-        avisoPagamento.textContent = T('O pagamento não se concluiu e não se cobrou nada. Os teus dados estão aqui: confirma e envia outra vez.');
-        avisoPagamento.hidden = false;
-      };
-      /* A encomenda pode não se ter desfeito: pagou nesse instante, ou escolheu Multibanco — com o Multibanco a
-         Stripe fica na página da referência e não volta ao site, e o «Voltar» do browser traz a pessoa aqui. O
-         Worker diz-o (`feita`), e a pessoa vai para a «obrigado», que mostra a referência por pagar (11 nov 2026). */
-      if (pendente && API) {
-        fetch(API + '/encomenda/desistir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ e: pendente.e, c: pendente.c }), keepalive: true })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((j) => {
-            // feita, ou já paga (ou mais à frente): nunca «não se cobrou nada» a quem já pagou (22 nov 2026)
-            if (j && (j.feita === true || ['paga', 'pronta', 'enviada', 'levantada'].includes(j.estado))) location.replace(`${BASE}${PREFIXO_LINGUA}/obrigado/?e=${encodeURIComponent(pendente.e)}&c=${encodeURIComponent(pendente.c)}${typeof j.s === 'string' ? `&s=${encodeURIComponent(j.s)}` : ''}`);
-            else naoConcluido();
-          })
-          .catch(naoConcluido);
-      } else naoConcluido();
+      fecharAMeio(pendente || undefined).then((ficou) => dizerVolta(ficou === 'fechada'
+        ? T('O pagamento não se concluiu e não se cobrou nada. Os teus dados estão aqui: confirma e envia outra vez.')
+        : T('Não conseguimos ver se o pagamento ficou feito. Se pagaste, recebes um email com o resumo. Se não, tenta outra vez daqui a pouco.'), chegou));
       const dados = separador.ler(DADOS);
       if (dados && typeof dados === 'object') {
         for (const k of GUARDADOS) if (typeof dados[k] === 'string' && form.elements[k]) form.elements[k].value = dados[k];
@@ -895,7 +923,9 @@ try { if (!navigator.webdriver) navigator.sendBeacon('/visita', JSON.stringify({
       botao.disabled = true;
       const textoBotao = botao.textContent;
       botao.textContent = T('A enviar…');
+      avisoPagamento.hidden = true;
       try {
+        await fecharAMeio();
         const r = await fetch(API + '/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pedido) });
         const resposta = await r.json().catch(() => ({}));
         if (r.ok && resposta.url) {

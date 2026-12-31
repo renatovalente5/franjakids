@@ -306,6 +306,7 @@ export default {
   'Grátis (cupão)': 'Sans frais (code de réduction)',
   '{total} + portes': '{total} + livraison',
   'O pagamento não se concluiu e não se cobrou nada. Os teus dados estão aqui: confirma e envia outra vez.': 'Le paiement n’a pas abouti et rien n’a été débité. Vos informations ont été conservées\u00a0: vérifiez-les et renvoyez votre commande.',
+  'Não conseguimos ver se o pagamento ficou feito. Se pagaste, recebes um email com o resumo. Se não, tenta outra vez daqui a pouco.': 'Nous n’avons pas pu vérifier si le paiement a abouti. Si vous avez payé, vous recevrez un email récapitulatif. Sinon, réessayez dans un instant.',
   'Em Portugal continental o código postal começa por 1 a 8. Para os Açores e a Madeira, escolhe essa entrega.': 'Au Portugal continental, le code postal commence par un chiffre de 1 à 8. Pour les Açores et Madère, choisissez cette livraison.',
   'Nos Açores e na Madeira o código postal começa por 9. Para Portugal continental, escolhe essa entrega.': 'Aux Açores et à Madère, le code postal commence par 9. Pour le Portugal continental, choisissez cette livraison.',
   'Escreve o teu nome.': 'Saisissez votre nom.',

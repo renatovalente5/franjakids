@@ -99,7 +99,10 @@ e o finalizar leva a pessoa à «obrigado» com a sessão, que mostra a referên
 passa a `expirou` como se fechasse agora. Uma encomenda que já está paga (ou pronta, enviada, levantada) — pagou o
 Multibanco no banco e voltou com o «voltar» do browser — responde `{ "estado": "paga"|…, "feita": true, "s": "<sessão>" }`
 sem mexer em nada (22 nov 2026). → `{ "estado": "…" }`; sem a chave certa, 404. Sem `feita` (e sem um estado pago),
-o finalizar repõe os dados escritos (menos os termos) e diz que não se cobrou nada.
+o finalizar repõe os dados escritos (menos os termos) e diz que não se cobrou nada. Desde 31 dez 2026: di-lo onde a
+pessoa está (no topo, ou por cima do botão se voltou aí com a seta do browser); sem resposta, ou com `pendente`, diz que não
+conseguiu ver se o pagamento ficou feito, e tenta outra vez ao enviar; e a encomenda nova espera por esta resposta, porque a
+que ficou a meio prende o uso do cupão. A prova, no browser: `node scripts/testar-voltar.mjs`.
 
 CORS: só as origens de `ALLOWED_ORIGINS` (a pré-visualização `https://renatovalente5.github.io`, o
 `http://127.0.0.1:8985` do build local e, depois, o domínio); `OPTIONS` responde às duas rotas
